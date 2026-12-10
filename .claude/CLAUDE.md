@@ -270,7 +270,7 @@ Antes de crear cualquier artefacto (`proposal.md`, `design.md`, `specs/*.md`), l
 - Enmascararlos en reportes, capturas y salidas no productivas (por ejemplo `261-***-**34`).
 - No usar datos reales en tests ni fixtures: usar datos inventados.
 - No exponerlos en URLs ni en parámetros de consulta.
-Se aplica cuando `## Datos` declara un dato `personal` y el change lo toca. La normativa aplicable es la Ley 25.326; ante dudas legales, consultar al área responsable.
+Se aplica cuando `## Datos` declara un dato `personal` y el change lo toca.
 
 ## Arquitectura del proyecto
 

@@ -284,3 +284,7 @@ pwsh $env:SDD_CONFIG_REPO\scripts\instalar.ps1
 ```
 El espejo no se arma a mano. Para saber si está al día: `pwsh $env:SDD_CONFIG_REPO\scripts\instalar.ps1 -Comprobar`.
 
+## Licencia
+
+Este repositorio se distribuye bajo la licencia MIT. Ver [LICENSE](LICENSE). Copyright (c) 2026 Lautaro Montecchiani.
+

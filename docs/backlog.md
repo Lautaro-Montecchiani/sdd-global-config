@@ -8,7 +8,7 @@ Generado el 14/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 
 | Issue | Título | Tipo |
 |---|---|---|
-| [#90](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/90) | [feat] Plantilla de agy en always-proceed conservando los bloqueos | feature |
+| [#92](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/92) | [feat] Instalar auto compact al 40% de Claude Code y agy desde instalar.ps1 | feature |
 
 ## Prioridad media
 

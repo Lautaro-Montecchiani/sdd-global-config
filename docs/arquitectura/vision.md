@@ -28,6 +28,7 @@ Configuración global del workflow SDD Híbrido (Claude arquitecto + Agente cons
 - [0006. Tablero Scrumban en un GitHub Project de usuario](../adr/0006-tablero-scrumban-en-github-project-de-usuario.md)
 - [0007. Un tablero por dueño del repo con WIP y métricas globales](../adr/0007-un-tablero-por-dueno-del-repo.md)
 - [0008. Huella de skills y comandos en el espejo del vault](../adr/0008-huella-de-skills-y-comandos-en-el-espejo.md)
+- [0009. Permisos del Agente por listas explícitas](../adr/0009-permisos-del-agente-por-lista-explicita.md)
 
 ## Hoja de ruta
 - [baja] `scripts/instalar.ps1` está en el umbral de aviso de `tamaño` (500 líneas) y mezcla la clasificación del espejo con lecturas de archivos y `git` — origen: ADR 0003 — propuesta: si pasa de 1000 líneas, evaluar `1-nucleo-funcional` y llevar la clasificación a funciones de `scripts/comun.ps1` — issue: #56
@@ -35,3 +36,4 @@ Configuración global del workflow SDD Híbrido (Claude arquitecto + Agente cons
 - [media] el CI de los proyectos no detecta reglas del Agente atrasadas ni editadas a mano y no controla la presencia de la línea Issue: en el proposal — origen: aviso-proyecto-atrasado — propuesta: huella (versión y hash) en los archivos generados, controlada por `pr-check.yml`, en un change aparte — issue: #58
 - [baja] el flujo ODD no controla los criterios de aceptación que corre el usuario — origen: tareas-del-usuario-sin-marcar — propuesta: la misma marca `(lo corre el usuario)` en `docs/odd/<nombre>.md` y su control en `/odd:verify`, en un change aparte — issue: #59
 - [baja] la barra de estado de Cursor CLI no se instala (sin claves oficiales documentadas) — origen: ADR 0005 — propuesta: confirmar las claves en un Cursor CLI instalado y sumarla a barra-estado.ps1 — issue: #63
+- [baja] la fusión de los permisos de Antigravity en un settings.json existente es manual — origen: ADR 0009 — propuesta: que instalar.ps1 la haga con -Permisos cuando se pague #56

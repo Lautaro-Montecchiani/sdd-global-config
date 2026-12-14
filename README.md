@@ -58,6 +58,8 @@ Seguí a continuación **solo el bloque del agente que uses** (Antigravity, Curs
 
 `templates\antigravity\GEMINI.md` se instala automáticamente en `~/.gemini/GEMINI.md` con `scripts\instalar.ps1` si la carpeta `~/.gemini` existe en la máquina.
 
+La plantilla trae los permisos del workflow: el Agente corre solo la lectura, git de solo lectura, `git add`/`git commit` con archivos, `openspec` y los tests, y no corre `git push`, deploys ni lecturas de credenciales. En una máquina que ya tiene `settings.json`, seguí "Actualizar una máquina que ya tiene settings.json" de `templates/antigravity/README.md`.
+
 ```powershell
 # Instalar la baseline de permisos del CLI del Agente
 # Si ya existe un settings.json NO se sobrescribe: fusionar a mano con la plantilla.

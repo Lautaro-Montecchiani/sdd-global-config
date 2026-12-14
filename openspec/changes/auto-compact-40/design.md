@@ -11,7 +11,7 @@ Lo que dice la documentación oficial de Claude Code ([variables de entorno](htt
 
 - `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` acepta valores de 1 a 100. Es el porcentaje de la *ventana de auto compact* en el que se dispara la compactación. Los valores altos no la retrasan más allá del umbral por defecto. Vale para la conversación principal y para los subagentes.
 - `modelSettings.<modelo>.autoCompactWindow` fija esa ventana en tokens (100000 o más, o `"auto"`). En esta PC vale 400000 para `claude-opus-5-5`.
-- La documentación no dice si `autoCompactEnabled: false` anula el porcentaje, ni cómo se combinan exactamente el porcentaje y una ventana numérica. Por eso el change deja las dos claves de Claude juntas y verifica el efecto a mano (M01).
+- La documentación no dice si `autoCompactEnabled: false` anula el porcentaje, ni cómo se combinan exactamente el porcentaje y una ventana numérica. Por eso el change deja las dos claves de Claude juntas y verifica la instalación (M01) y el efecto en una sesión real (M02).
 
 `tests/ejecutar.ps1` corre cada test en un proceso con `HOME` y `USERPROFILE` apuntando a una carpeta temporal. Eso aísla los archivos, pero no las variables de entorno de usuario de Windows, que viven en el registro.
 
@@ -120,8 +120,8 @@ Comando: `pwsh -NoProfile -File tests/ejecutar.ps1` (timeout 5 min). Se fuerza l
 | S12 | Simular y Comprobar / Comprobar con la compactación apagada | auto | `tests/auto-compact-40.Tests.ps1` |
 | S13 | Simular y Comprobar / Comprobar con todo igual | auto | `tests/auto-compact-40.Tests.ps1` |
 | S14 | La compactación está documentada / Guías con la compactación | auto | `tests/auto-compact-40.Tests.ps1` |
-| M01 | Efecto real en Claude Code y agy | manual: (lo corre el usuario) en la PC del trabajo, después del merge: `git pull`, `pwsh scripts/instalar.ps1`, reiniciar Claude Code y agy; en Claude Code, `/context` muestra el auto compact activo y el umbral cerca del 40% de la ventana; en una consola nueva, `[Environment]::GetEnvironmentVariable('AGY_CLI_AUTO_COMPACT_OVERRIDE','User')` devuelve `40%`; `pwsh scripts/instalar.ps1 -Comprobar` termina en 0 | — |
-| M02 | Verificar que el cambio aplica en un proyecto de prueba | manual: (lo corre el usuario) abrir Claude Code en otro proyecto (por ejemplo, uno de los de la empresa) y confirmar que el inicio de sesión no muestra filas de compactación pendientes y que `/context` muestra el auto compact activo | — |
+| M01 | Instalación real en la máquina | manual: lo corre el Agente en la PC del trabajo desde la rama del change: `pwsh scripts/instalar.ps1`; en un proceso `pwsh -NoProfile` nuevo, `[Environment]::GetEnvironmentVariable('AGY_CLI_AUTO_COMPACT_OVERRIDE','User')` devuelve `40%` y `pwsh scripts/instalar.ps1 -Comprobar` termina en 0; `~/.claude/settings.json` tiene `autoCompactEnabled: true` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: "40"` | — |
+| M02 | Efecto real en las sesiones | manual: (lo corre el usuario) después de M01, reiniciar Claude Code y agy; `/context` muestra el auto compact activo con el umbral cerca del 40% de la ventana; abrir Claude Code en otro proyecto (por ejemplo, uno de los de la empresa) y confirmar que el inicio de sesión no muestra filas de compactación pendientes y que `/context` muestra el auto compact activo. Necesita una sesión real, por eso no la corre el Agente | — |
 
 Las filas en `S07`, `S08`, `S10` y `S11` leen el archivo de `SDD_ENTORNO_USUARIO_ARCHIVO` para comprobar la variable de agy, nunca el registro.
 
@@ -136,12 +136,12 @@ Los tests existentes `tests/statusline-instalable.Tests.ps1` e `tests/instalar.T
 
 ## Risks / Trade-offs
 
-- [La documentación no dice si `autoCompactEnabled: false` anula el porcentaje] → se escriben las dos claves juntas y M01 confirma el efecto en una sesión real.
-- [El 40% se calcula sobre `autoCompactWindow` (400000 en esta PC) y no sobre la ventana completa del modelo, así que se compacta cerca de los 160.000 tokens] → no se toca `modelSettings` (non-goal). M01 muestra el umbral real en `/context`, y si la persona quiere otro umbral efectivo, ajusta la ventana con `/autocompact`.
+- [La documentación no dice si `autoCompactEnabled: false` anula el porcentaje] → se escriben las dos claves juntas y M02 confirma el efecto en una sesión real.
+- [El 40% se calcula sobre `autoCompactWindow` (400000 en esta PC) y no sobre la ventana completa del modelo, así que se compacta cerca de los 160.000 tokens] → no se toca `modelSettings` (non-goal). M02 muestra el umbral real en `/context`, y si la persona quiere otro umbral efectivo, ajusta la ventana con `/autocompact`.
 - [Toda máquina va a ver el aviso al iniciar sesión hasta correr `instalar.ps1`] → es el comportamiento buscado, y el README dice qué correr.
 - [Escribir una variable de usuario en Windows no la ve una consola ya abierta] → `Escribir-VariableUsuario` también fija la variable del proceso actual, y el README pide reiniciar los CLI.
 - [Punto de prueba (`SDD_ENTORNO_USUARIO_ARCHIVO`) en el código de producción] → nombre explícito, documentado y usado solo por el runner (D4).
 
 ## Open Questions
 
-- Ninguna que bloquee el apply. Lo no documentado (cómo se combinan `autoCompactEnabled` y la ventana) se resuelve con M01.
+- Ninguna que bloquee el apply. Lo no documentado (cómo se combinan `autoCompactEnabled` y la ventana) se resuelve con M02.

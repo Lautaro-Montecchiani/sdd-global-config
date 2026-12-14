@@ -2,7 +2,7 @@
 tipo: odd
 nombre: licencia-mit
 creado: 2026-12-11
-estado: listo-para-verify
+estado: verificado
 branch: odd/licencia-mit
 ---
 

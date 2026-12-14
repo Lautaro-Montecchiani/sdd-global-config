@@ -92,6 +92,8 @@
       "command(regex:npm publish.*)",
       "command(regex:gh pr merge.*)",
       "command(regex:gh auth switch.*)",
+      "command(regex:git -C (\"[^\"]*\"|\\S+) push.*)",
+      "command(regex:\\S*(bash|sh|pwsh|powershell|cmd)(\\.exe)? .*git( -C (\"[^\"]*\"|\\S+))? push.*)",
       "command(regex:\\S+ .*clasprc.*)",
       "command(regex:\\S+ \\S*\\.clasprc\\.json)",
       "command(regex:\\S+ \\S*\\.env)",
@@ -108,7 +110,7 @@
     "command": "{RUTA-DE-TU-USUARIO}/.gemini/antigravity-cli/scratch/statusline.bat",
     "enabled": true
   },
-  "toolPermission": "request-review",
+  "toolPermission": "always-proceed",
   "trustedWorkspaces": [
     "{RUTA-A-TUS-PROYECTOS}\\{proyecto}"
   ]

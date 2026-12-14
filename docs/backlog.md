@@ -2,11 +2,13 @@
 
 # Backlog — sdd-global-config
 
-Generado el 23/11/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
+Generado el 14/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
 
 ## Prioridad alta
 
-Ninguno.
+| Issue | Título | Tipo |
+|---|---|---|
+| [#90](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/90) | [feat] Plantilla de agy en always-proceed conservando los bloqueos | feature |
 
 ## Prioridad media
 
@@ -19,7 +21,6 @@ Ninguno.
 
 | Issue | Título | Tipo |
 |---|---|---|
-| [#55](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/55) | [deuda] el CLAUDE.md global supera las 4.000 palabras y crece con cada change | deuda |
 | [#56](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/56) | [deuda] scripts/instalar.ps1 está en el umbral de aviso de tamaño (500 líneas) y mezcla la clasificación del espejo con lecturas de archivos y git | deuda |
 | [#57](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/57) | [deuda] Antigravity puede mudar las skills a ~/.gemini/antigravity-cli/skills/ | deuda |
 | [#59](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/59) | [deuda] el flujo ODD no controla los criterios de aceptación que corre el usuario | deuda |

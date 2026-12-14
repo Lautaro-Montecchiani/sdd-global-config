@@ -5,8 +5,9 @@ actor "Claude (arquitecto de software)" as A1
 rectangle "agent-cli-permissions" {
   usecase "CU-3.5.1.1.1 `.gemini/` fuera de git" as UC_3_5_1_1_1
   usecase "CU-3.5.1.1.2 Los archivos locales se conservan" as UC_3_5_1_1_2
-  usecase "CU-3.5.1.2.1 Permisos replicados desde la plantilla" as UC_3_5_1_2_1
-  usecase "CU-3.5.1.3.1 Allowlist genérica" as UC_3_5_1_3_1
+  usecase "CU-3.5.1.3.1 Comandos del workflow permitidos" as UC_3_5_1_3_1
+  usecase "CU-3.5.1.3.2 Sin shells en la allowlist" as UC_3_5_1_3_2
+  usecase "CU-3.5.1.3.3 Allowlist genérica" as UC_3_5_1_3_3
   usecase "CU-3.5.1.4.1 Cada máquina declara los suyos" as UC_3_5_1_4_1
   usecase "CU-3.5.1.5.1 Línea con datos completos" as UC_3_5_1_5_1
   usecase "CU-3.5.1.5.2 Selección de la cuota" as UC_3_5_1_5_2
@@ -15,14 +16,26 @@ rectangle "agent-cli-permissions" {
   usecase "CU-3.5.1.5.5 Scripts versionados sin rutas de la máquina" as UC_3_5_1_5_5
   usecase "CU-3.5.1.6.1 Pasos de instalación visibles" as UC_3_5_1_6_1
   usecase "CU-3.5.1.6.2 Prompt para generar la barra de estado" as UC_3_5_1_6_2
+  usecase "CU-3.5.1.6.3 Actualizar una máquina que ya tiene settings.json" as UC_3_5_1_6_3
+  usecase "CU-3.5.1.6.4 Riesgo y vuelta atrás documentados" as UC_3_5_1_6_4
+  usecase "CU-3.5.1.6.5 Guías sin la descripción vieja" as UC_3_5_1_6_5
+  usecase "CU-3.5.1.6.6 Comando de tests de un proyecto" as UC_3_5_1_6_6
   usecase "CU-3.5.1.7.1 Allowlist documentada" as UC_3_5_1_7_1
   usecase "CU-3.5.1.7.2 Advertencia sobre shells" as UC_3_5_1_7_2
   usecase "CU-3.5.1.7.3 Antigravity conserva su configuración" as UC_3_5_1_7_3
+  usecase "CU-3.5.1.8.1 Push bloqueado" as UC_3_5_1_8_1
+  usecase "CU-3.5.1.8.2 Push con rodeos bloqueado" as UC_3_5_1_8_2
+  usecase "CU-3.5.1.8.3 Commits masivos bloqueados" as UC_3_5_1_8_3
+  usecase "CU-3.5.1.8.4 Deploys y credenciales bloqueados" as UC_3_5_1_8_4
+  usecase "CU-3.5.1.8.5 Sin pregunta universal" as UC_3_5_1_8_5
+  usecase "CU-3.5.1.9.1 Permisos replicados desde la plantilla" as UC_3_5_1_9_1
+  usecase "CU-3.5.1.9.2 Sin preguntas en la plantilla" as UC_3_5_1_9_2
 }
 A1 --> UC_3_5_1_1_1
 A1 --> UC_3_5_1_1_2
-A1 --> UC_3_5_1_2_1
 A1 --> UC_3_5_1_3_1
+A1 --> UC_3_5_1_3_2
+A1 --> UC_3_5_1_3_3
 A1 --> UC_3_5_1_4_1
 A1 --> UC_3_5_1_5_1
 A1 --> UC_3_5_1_5_2
@@ -31,7 +44,18 @@ A1 --> UC_3_5_1_5_4
 A1 --> UC_3_5_1_5_5
 A1 --> UC_3_5_1_6_1
 A1 --> UC_3_5_1_6_2
+A1 --> UC_3_5_1_6_3
+A1 --> UC_3_5_1_6_4
+A1 --> UC_3_5_1_6_5
+A1 --> UC_3_5_1_6_6
 A1 --> UC_3_5_1_7_1
 A1 --> UC_3_5_1_7_2
 A1 --> UC_3_5_1_7_3
+A1 --> UC_3_5_1_8_1
+A1 --> UC_3_5_1_8_2
+A1 --> UC_3_5_1_8_3
+A1 --> UC_3_5_1_8_4
+A1 --> UC_3_5_1_8_5
+A1 --> UC_3_5_1_9_1
+A1 --> UC_3_5_1_9_2
 @enduml

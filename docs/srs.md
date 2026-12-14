@@ -3,9 +3,9 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | sdd-global-config |
-| Fecha de generación | 23/11/2026 |
+| Fecha de generación | 14/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 552 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 564 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -277,16 +277,22 @@ Fuente: [CAP-3.5.1.puml](diagramas/CAP-3.5.1.puml)
 - **THEN** los archivos de `.gemini/` siguen existiendo en el disco
 - **AND** la configuración real del CLI en `~/.gemini/antigravity-cli/` no se modifica
 
-**CU-3.5.1.2.1 [3.5.1.2] Permisos replicados desde la plantilla** — Actor: Claude (arquitecto de software)
-
-- **WHEN** se instala `templates/antigravity/settings.json` en una máquina nueva
-- **THEN** el `settings.json` resultante contiene los tres valores de permisos anteriores
-
-**CU-3.5.1.3.1 [3.5.1.3] Allowlist genérica** — Actor: Claude (arquitecto de software)
+**CU-3.5.1.3.1 [3.5.1.3] Comandos del workflow permitidos** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se lee `permissions.allow` de `templates/antigravity/settings.json`
-- **THEN** contiene esos siete comandos
-- **AND** no contiene rutas de sesión ni comandos específicos de un proyecto
+- **THEN** contiene `command(git status)`, `command(git add)`, `command(git commit)`, `command(openspec)` y `command(npm test)`
+- **AND** contiene una regla `regex:` que cubre la línea completa `git status --short` y ninguna que cubra `git status; git push`
+
+**CU-3.5.1.3.2 [3.5.1.3] Sin shells en la allowlist** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee `permissions.allow` de `templates/antigravity/settings.json`
+- **THEN** no contiene `command(powershell)`, `command(cmd\.exe)`, `command(cmd.exe)`, `command(pwsh)`, `command(bash)`, `command(sh)` ni `command(*)`
+- **AND** ninguna regla `regex:` de `allow` contiene `.*` ni un espacio dentro de paréntesis
+
+**CU-3.5.1.3.3 [3.5.1.3] Allowlist genérica** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee `templates/antigravity/settings.json`
+- **THEN** no contiene rutas de sesión, `C:\Users`, `C:/Users` ni comandos específicos de un proyecto distinto de este repositorio
 
 **CU-3.5.1.4.1 [3.5.1.4] Cada máquina declara los suyos** — Actor: Claude (arquitecto de software)
 
@@ -335,6 +341,29 @@ Fuente: [CAP-3.5.1.puml](diagramas/CAP-3.5.1.puml)
 - **THEN** no incluye un prompt para que el CLI genere `statusline.bat` ni `statusline_new.ps1`
 - **AND** indica que, si la barra no aparece, hay que correr `instalar.ps1` y reiniciar el CLI
 
+**CU-3.5.1.6.3 [3.5.1.6] Actualizar una máquina que ya tiene settings.json** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee `templates/antigravity/README.md`
+- **THEN** explica que hay que reemplazar `permissions`, `toolPermission` y `agentMode` por los de la plantilla
+- **AND** advierte que `command(*)` en `ask` hace que agy pregunte por todos los comandos, aunque estén en `allow`
+
+**CU-3.5.1.6.4 [3.5.1.6] Riesgo y vuelta atrás documentados** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee `templates/antigravity/README.md`
+- **THEN** nombra `always-proceed` y `request-review`
+- **AND** tiene una línea que advierte que `deny` se puede esquivar
+
+**CU-3.5.1.6.5 [3.5.1.6] Guías sin la descripción vieja** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se leen `README.md` y `docs/modo-de-uso.md`
+- **THEN** nombran `always-proceed`
+- **AND** no dicen que el Agente "corre solo" la lectura, git, `openspec` y los tests
+
+**CU-3.5.1.6.6 [3.5.1.6] Comando de tests de un proyecto** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee `templates/antigravity/README.md`
+- **THEN** muestra cómo sumar a `allow` el comando de tests de un proyecto en forma de prefijo y en forma `regex:` con la clase `[^;&|<>$\x60\r\n]*`
+
 **CU-3.5.1.7.1 [3.5.1.7] Allowlist documentada** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se lee la sección de setup por máquina de `README.md` y de `docs/modo-de-uso.md`
@@ -350,6 +379,46 @@ Fuente: [CAP-3.5.1.puml](diagramas/CAP-3.5.1.puml)
 
 - **WHEN** se lee esta spec después del change
 - **THEN** siguen vigentes los requisitos de baseline de permisos, allowlist, workspaces de confianza, barra de estado e instalación por máquina de Antigravity
+
+**CU-3.5.1.8.1 [3.5.1.8] Push bloqueado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se evalúan las reglas `regex:` de `deny` contra la línea completa `git push origin change/x`
+- **THEN** alguna la cubre
+- **AND** `deny` contiene `command(git push)`
+
+**CU-3.5.1.8.2 [3.5.1.8] Push con rodeos bloqueado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se evalúan las reglas `regex:` de `deny` contra `git -C C:/x/repo push origin main`, `git -C "C:/mis proyectos/repo" push`, `bash -c "git push"`, `pwsh -Command "git push origin x"` y `cmd.exe /c git push`
+- **THEN** alguna cubre cada una
+- **AND** ninguna cubre `git -C C:/x/repo status`, `git commit -m "feat: push de la barra"` ni `pwsh -NoProfile -File tests/ejecutar.ps1`
+
+**CU-3.5.1.8.3 [3.5.1.8] Commits masivos bloqueados** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se evalúan las reglas `regex:` de `deny` contra `git add -A`, `git add .`, `git commit -am x` y `git commit -m x -a`
+- **THEN** alguna cubre cada una
+- **AND** ninguna cubre `git add src/a.js` ni `git commit -m "feat: algo"`
+
+**CU-3.5.1.8.4 [3.5.1.8] Deploys y credenciales bloqueados** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se evalúan las reglas `regex:` de `deny` contra `npx clasp push`, `clasp deploy`, `Get-Content C:/x/.clasprc.json` y `cat .env`
+- **THEN** alguna cubre cada una
+- **AND** ninguna cubre `cat .env.example`
+
+**CU-3.5.1.8.5 [3.5.1.8] Sin pregunta universal** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee `permissions.ask` de `templates/antigravity/settings.json`
+- **THEN** no contiene `command(*)`
+
+**CU-3.5.1.9.1 [3.5.1.9] Permisos replicados desde la plantilla** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se instala `templates/antigravity/settings.json` en una máquina nueva
+- **THEN** el `settings.json` resultante tiene `toolPermission` en `always-proceed`, `agentMode` en `accept-edits`, `artifactReviewPolicy` en `always-proceed` y `allowNonWorkspaceAccess` en `true`
+
+**CU-3.5.1.9.2 [3.5.1.9] Sin preguntas en la plantilla** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se leen `toolPermission` y `permissions.ask` de `templates/antigravity/settings.json`
+- **THEN** `toolPermission` no es `request-review` ni `strict`
+- **AND** `permissions.ask` no tiene ninguna regla
 
 #### Casos de uso de doc-folder-structure [3.5.2]
 
@@ -3429,20 +3498,18 @@ El repositorio SHALL NOT versionar la carpeta `.gemini/` con archivos de configu
 - Escenarios: 2
 - Origen: `openspec/specs/agent-cli-permissions/spec.md`
 
-**3.5.1.2 Baseline de permisos del Agente en una máquina nueva**
-
-Una máquina que use esta configuración SHALL tener en `~/.gemini/antigravity-cli/settings.json` los valores `toolPermission` en `always-proceed`, `artifactReviewPolicy` en `always-proceed` y `allowNonWorkspaceAccess` en `true`.
-
-- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 1
-- Origen: `openspec/specs/agent-cli-permissions/spec.md`
-
 **3.5.1.3 Allowlist base de comandos**
 
-La plantilla SHALL incluir en `permissions.allow` únicamente los comandos genéricos `cmd.exe`, `git status`, `git diff`, `git branch`, `git restore`, `openspec` y `powershell`. La plantilla SHALL NOT incluir comandos puntuales, como un `git commit` con archivos de un proyecto o scripts de una sesión identificados por un id.
+La plantilla SHALL incluir en `permissions.allow` los comandos que el workflow le pide al Agente, cada uno en dos formas:
+- prefijo `command(<comando>)`, que agy compara palabra por palabra en shells POSIX;
+- `command(regex:<comando><SEGURO>)`, que agy compara contra la línea entera en las shells de Windows, donde `<SEGURO>` es la clase `[^;&|<>$\x60\r\n]*`, que acepta argumentos pero no un segundo comando encadenado, una tubería, una redirección, una variable ni una sustitución.
+
+Los comandos SHALL ser: de lectura (`echo`, `pwd`, `ls`, `cat`, `head`, `tail`, `wc`, `grep`, `rg`, `which`, y en Windows también `dir`, `type`, `Get-ChildItem`, `Get-Content`, `Get-Location`, `Select-String`, `Test-Path` y `Write-Output`), de git (`git status`, `git diff`, `git log`, `git show`, `git branch`, `git check-ignore`, `git rev-parse`, `git ls-files`, `git restore`, `git add` y `git commit`), `openspec`, y de tests (`npm test`, `npm run test`, `npx jest`, `pytest`, `python -m pytest`, `python3 -m pytest` y `pwsh -NoProfile -File tests/ejecutar.ps1`).
+
+La plantilla SHALL NOT incluir en `allow` una shell (`powershell`, `pwsh` sin argumentos, `cmd.exe`, `bash`, `sh`), `command(*)`, comandos puntuales de un proyecto ni scripts de una sesión. Una regla `regex:` de `allow` SHALL NOT tener espacios dentro de un grupo entre paréntesis ni `.*`, para que en un shell POSIX, que separa la regla por palabras, no termine permitiendo más que su forma de prefijo.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 1
+- Escenarios: 3
 - Origen: `openspec/specs/agent-cli-permissions/spec.md`
 
 **3.5.1.4 Workspaces de confianza declarados por máquina**
@@ -3471,10 +3538,10 @@ La barra SHALL NOT fallar ante una entrada vacía o un JSON inválido.
 
 **3.5.1.6 La instalación por máquina está documentada**
 
-El `README.md`, `templates/antigravity/README.md` y la guía de uso (`docs/modo-de-uso.md`) SHALL describir la instalación por máquina de la plantilla de permisos, indicando el destino y los valores que hay que completar, y SHALL decir que la barra de estado (scripts y `statusLine`) la instala `scripts/instalar.ps1`, sin pedirle al CLI que la genere. SHALL indicar qué hacer si la barra no aparece: correr `instalar.ps1`, que vuelve a poner `statusLine.enabled` en `true` cuando es la barra del repo, y reiniciar el CLI.
+El `README.md`, `templates/antigravity/README.md` y la guía de uso (`docs/modo-de-uso.md`) SHALL describir la instalación por máquina de la plantilla de permisos, indicando el destino y los valores que hay que completar, y SHALL decir que la barra de estado (scripts y `statusLine`) la instala `scripts/instalar.ps1`, sin pedirle al CLI que la genere. SHALL indicar qué hacer si la barra no aparece: correr `instalar.ps1`, que vuelve a poner `statusLine.enabled` en `true` cuando es la barra del repo, y reiniciar el CLI. `README.md` y `docs/modo-de-uso.md` SHALL decir que con la plantilla el Agente corre sin preguntar salvo lo que bloquea `deny`. `templates/antigravity/README.md` SHALL explicar además qué bloquea la plantilla; que con `always-proceed` la allowlist no decide y `deny` se puede esquivar escribiendo el comando de otra forma; cómo volver a `request-review` cambiando solo `toolPermission`; cómo actualizar un `settings.json` que ya existe (reemplazar `permissions`, `toolPermission` y `agentMode` por los de la plantilla y quitar `command(*)` de `ask`); cómo completar los placeholders `{RUTA-DE-TU-USUARIO}` de `deny` (con barras `/` y sin letra de unidad en Windows), y cómo sumar el comando de tests de un proyecto en las dos formas.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 2
+- Escenarios: 6
 - Origen: `openspec/specs/agent-cli-permissions/spec.md`
 
 **3.5.1.7 Permisos de ejecución del Agente en Cursor documentados**
@@ -3484,6 +3551,33 @@ El setup por máquina de `README.md`, `templates/cursor/README.md` y `docs/modo-
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 3
 - Origen: `openspec/specs/agent-cli-permissions/spec.md`
+
+**3.5.1.8 Comandos y archivos bloqueados para el Agente**
+
+La plantilla SHALL incluir en `permissions.deny`, en forma de prefijo y en forma `regex:` de línea completa:
+- `git push` con cualquier argumento;
+- commits masivos: `git add -A`, `git add --all`, `git add .`, `git commit -a`, `git commit -am` y `git commit --all`;
+- deploys y sesiones de despliegue: `clasp push`, `clasp deploy`, `clasp create-deployment`, `clasp login`, `clasp logout`, `npx clasp`, `npx @google/clasp` y `npm publish`;
+- acciones que son del usuario: `gh pr merge` y `gh auth switch`;
+- comandos cuyo argumento es `.clasprc.json` o `.env`.
+
+SHALL incluir además, solo en forma `regex:` de línea completa, `git push` escrito con `git -C <ruta>` (con la ruta entre comillas o sin ellas) y `git push` dentro de una shell (`bash`, `sh`, `pwsh`, `powershell` o `cmd`, con o sin `.exe`), porque con `always-proceed` esas formas correrían sin preguntar.
+
+SHALL incluir también `read_file(.clasprc.json)`, `read_file({RUTA-DE-TU-USUARIO}/.clasprc.json)`, `read_file(.env)`, `write_file(.claude/settings.json)` y `write_file({RUTA-DE-TU-USUARIO}/.gemini/antigravity-cli/settings.json)`. `permissions.ask` SHALL NOT contener `command(*)`. Como agy evalúa deny antes que ask y allow, un comando bloqueado no corre aunque empiece con un comando permitido.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 5
+- Origen: `openspec/specs/agent-cli-permissions/spec.md`
+- Issue: #88
+
+**3.5.1.9 Baseline de permisos sin preguntas en una máquina nueva**
+
+Una máquina que use esta configuración SHALL tener en `~/.gemini/antigravity-cli/settings.json` los valores `toolPermission` en `always-proceed`, `agentMode` en `accept-edits`, `artifactReviewPolicy` en `always-proceed` y `allowNonWorkspaceAccess` en `true`. Con `always-proceed`, el CLI corre sin preguntar todo comando que no coincida con `ask` o `deny`: la allowlist no decide y queda para la máquina que prefiera `request-review`. La plantilla SHALL dejar `permissions.ask` vacío, para que el Agente no se frene a pedir confirmación en medio de un apply.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/agent-cli-permissions/spec.md`
+- Issue: #90
 
 #### 3.5.2 doc-folder-structure
 
@@ -5146,8 +5240,9 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 |---|---|---|
 | CU-3.5.1.1.1 | `.gemini/` fuera de git | 3.5.1.1 |
 | CU-3.5.1.1.2 | Los archivos locales se conservan | 3.5.1.1 |
-| CU-3.5.1.2.1 | Permisos replicados desde la plantilla | 3.5.1.2 |
-| CU-3.5.1.3.1 | Allowlist genérica | 3.5.1.3 |
+| CU-3.5.1.3.1 | Comandos del workflow permitidos | 3.5.1.3 |
+| CU-3.5.1.3.2 | Sin shells en la allowlist | 3.5.1.3 |
+| CU-3.5.1.3.3 | Allowlist genérica | 3.5.1.3 |
 | CU-3.5.1.4.1 | Cada máquina declara los suyos | 3.5.1.4 |
 | CU-3.5.1.5.1 | Línea con datos completos | 3.5.1.5 |
 | CU-3.5.1.5.2 | Selección de la cuota | 3.5.1.5 |
@@ -5156,9 +5251,20 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.1.5.5 | Scripts versionados sin rutas de la máquina | 3.5.1.5 |
 | CU-3.5.1.6.1 | Pasos de instalación visibles | 3.5.1.6 |
 | CU-3.5.1.6.2 | Prompt para generar la barra de estado | 3.5.1.6 |
+| CU-3.5.1.6.3 | Actualizar una máquina que ya tiene settings.json | 3.5.1.6 |
+| CU-3.5.1.6.4 | Riesgo y vuelta atrás documentados | 3.5.1.6 |
+| CU-3.5.1.6.5 | Guías sin la descripción vieja | 3.5.1.6 |
+| CU-3.5.1.6.6 | Comando de tests de un proyecto | 3.5.1.6 |
 | CU-3.5.1.7.1 | Allowlist documentada | 3.5.1.7 |
 | CU-3.5.1.7.2 | Advertencia sobre shells | 3.5.1.7 |
 | CU-3.5.1.7.3 | Antigravity conserva su configuración | 3.5.1.7 |
+| CU-3.5.1.8.1 | Push bloqueado | 3.5.1.8 |
+| CU-3.5.1.8.2 | Push con rodeos bloqueado | 3.5.1.8 |
+| CU-3.5.1.8.3 | Commits masivos bloqueados | 3.5.1.8 |
+| CU-3.5.1.8.4 | Deploys y credenciales bloqueados | 3.5.1.8 |
+| CU-3.5.1.8.5 | Sin pregunta universal | 3.5.1.8 |
+| CU-3.5.1.9.1 | Permisos replicados desde la plantilla | 3.5.1.9 |
+| CU-3.5.1.9.2 | Sin preguntas en la plantilla | 3.5.1.9 |
 | CU-3.5.2.1.1 | Directorio creado | 3.5.2.1 |
 | CU-3.5.2.2.1 | Workflow accesible desde `docs/` | 3.5.2.2 |
 | CU-3.5.2.2.2 | Archivo raíz eliminado | 3.5.2.2 |
@@ -5703,7 +5809,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 763 | 93,8 % |
+| Specs formales | 776 | 93,9 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 6,2 % |
+| Entrevista guiada | 50 | 6,1 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

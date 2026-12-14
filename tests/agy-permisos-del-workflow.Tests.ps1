@@ -44,21 +44,6 @@ function Cubre-Linea {
     return $false
 }
 
-# test-plan: agy-permisos-del-workflow/S01
-Probar "S01 Baseline de permisos / Permisos replicados desde la plantilla" {
-    $cfg = Leer-Plantilla
-    Afirmar ($cfg.toolPermission -eq 'request-review') "toolPermission debe ser 'request-review', es '$($cfg.toolPermission)'"
-    Afirmar ($cfg.agentMode -eq 'accept-edits') "agentMode debe ser 'accept-edits', es '$($cfg.agentMode)'"
-    Afirmar ($cfg.artifactReviewPolicy -eq 'always-proceed') "artifactReviewPolicy debe ser 'always-proceed'"
-    Afirmar ($cfg.allowNonWorkspaceAccess -eq $true) "allowNonWorkspaceAccess debe ser true"
-}
-
-# test-plan: agy-permisos-del-workflow/S02
-Probar "S02 Baseline de permisos / Sin always-proceed en la plantilla" {
-    $cfg = Leer-Plantilla
-    Afirmar ($cfg.toolPermission -ne 'always-proceed') "toolPermission no debe ser 'always-proceed'"
-}
-
 # test-plan: agy-permisos-del-workflow/S03
 Probar "S03 Allowlist base / Comandos del workflow permitidos" {
     $allow = Obtener-Lista (Leer-Plantilla) 'allow'

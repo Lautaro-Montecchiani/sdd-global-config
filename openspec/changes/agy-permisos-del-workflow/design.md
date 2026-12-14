@@ -275,5 +275,5 @@ Comando: `pwsh -NoProfile -File tests/ejecutar.ps1` (suite completa, timeout 5 m
 
 ## Open Questions
 
-- Decisión de Lautaro (D1): `request-review` con allowlist (recomendado: lo peligroso no corre aunque el Agente lo escriba de otra forma, y lo desconocido pregunta) o seguir con `always-proceed` más `deny` (nunca pregunta, pero el bloqueo se puede esquivar). Si elige la segunda, en el apply se cambian `toolPermission` y `agentMode` de D6 y los escenarios S01 y S02.
+- ~~Decisión de Lautaro (D1)~~ Resuelta el 2026-12-14: Lautaro pidió aprobar el issue #88 e implementar el change sin elegir otro modo, así que queda el recomendado, `request-review` con allowlist. D6, S01 y S02 no cambian.
 - `allowNonWorkspaceAccess`: la documentación de agy lo lista con valores `"on"`/`"off"`; la plantilla y la spec usan `true`. No se cambia en este change; M01 y M02 anotan si agy lo respeta.

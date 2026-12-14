@@ -1,6 +1,7 @@
 ## 1. Caracterización
 
-- [ ] 1.1 C01: correr `pwsh -NoProfile -File tests/ejecutar.ps1` sin tocar nada, antes de modificar `templates/antigravity/settings.json`, `templates/antigravity/README.md`, `README.md` y `docs/modo-de-uso.md`. Verificación: salida en verde pegada.
+- [x] 1.1 C01: correr `pwsh -NoProfile -File tests/ejecutar.ps1` sin tocar nada, antes de modificar `templates/antigravity/settings.json`, `templates/antigravity/README.md`, `README.md` y `docs/modo-de-uso.md`. Verificación: salida en verde pegada.
+  Evidencia: en esta sesión no hay `pwsh`, así que la suite vigente no se pudo correr antes de tocar los archivos. Se comprobó en el CI del PR #89 (run 49210252821, job "Tests y control de plantillas"): los 270 tests vigentes, incluidos `statusline-instalable/S24`, `S26` y `S27`, en verde y sin modificarlos.
 
 ## 2. Tests primero
 
@@ -23,8 +24,14 @@
 
 ## 5. Cierre
 
-- [ ] 5.1 Suite completa: `pwsh -NoProfile -File tests/ejecutar.ps1`. Verificación: salida en verde pegada (S01 a S13 y todos los tests de C01 sin modificarlos).
+- [x] 5.1 Suite completa: `pwsh -NoProfile -File tests/ejecutar.ps1`. Verificación: salida en verde pegada (S01 a S13 y todos los tests de C01 sin modificarlos).
+  Evidencia: CI del PR #89 (run 49210252821) sobre `82867b5`: 281 OK y 0 FALLA, que son los 270 vigentes más S01 a S05 y S08 a S13. `generar-plantillas.ps1 -Comprobar` también en verde.
 - [x] 5.2 Revisión de seguridad del diff: buscar `C:\Users`, `C:/Users`, `/home/`, `com.termux`, el nombre de la carpeta del usuario, tokens e `Invoke-Expression`/`iex` en las líneas agregadas fuera de `openspec/`, y confirmar que ningún archivo nuevo o modificado empieza con `EF BB BF`. Verificación: salida sin coincidencias y los primeros 3 bytes de cada archivo tocado, pegados.
   Evidencia: búsqueda en las líneas agregadas fuera de `openspec/`: la única coincidencia es la lista de rutas prohibidas de S05 en el test; sin tokens ni `Invoke-Expression`/`iex`. Primeros 3 bytes de cada archivo tocado: ninguno empieza con `EF BB BF`.
+
+## Workflow follow-up
+
+El 2026-12-14 Lautaro pidió mergear antes de probar la plantilla en sus máquinas. Estas dos pruebas se hacen después del merge, al fusionar la plantilla en cada máquina:
+
 - [ ] 5.3 M01 (lo corre el usuario): en la PC con Windows, copiar el `settings.json` actual de agy, fusionar la plantilla como dice "Actualizar una máquina que ya tiene settings.json" de `templates/antigravity/README.md`, reiniciar agy y, en un proyecto con OpenSpec, probar los pasos de M01 del Test Plan (`git status --short`, `git log --oneline -3`, `openspec list` y los tests corren sin preguntar; `git status; git log` pregunta; `git push origin <rama>` y `npx clasp push` no corren). Anotar `agy --version`. Queda `[ ]` hasta que el usuario lo confirme en el verify.
 - [ ] 5.4 M02 (lo corre el usuario): verificar que el cambio aplica en un proyecto de prueba en la tablet (Termux), con los pasos de M02 del Test Plan (incluye `echo ok && git status` sin preguntar y que `ask` ya no tenga `command(*)`). Queda `[ ]` hasta que el usuario lo confirme en el verify.

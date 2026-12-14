@@ -22,5 +22,10 @@
 
 - [x] 5.1 Suite completa: `pwsh -NoProfile -File tests/ejecutar.ps1`. Verificación: salida en verde pegada (S01 a S05 y los tests vigentes de S06, S07 y C01).
 - [x] 5.2 Revisión de seguridad del diff: buscar `C:\Users`, `C:/Users`, `/home/`, `com.termux`, el nombre de la carpeta del usuario, tokens e `Invoke-Expression`/`iex` en las líneas agregadas fuera de `openspec/`, y confirmar que ningún archivo nuevo o modificado empieza con `EF BB BF`. Verificación: salida sin coincidencias (salvo los textos de ejemplo de los tests) y los primeros 3 bytes de cada archivo tocado, pegados.
+
+## Workflow follow-up
+
+El 2026-12-14, en el verify, el usuario pidió pasar M01 y M02 a después del merge: se prueban al aplicar la plantilla en cada máquina.
+
 - [ ] 5.3 M01 (lo corre el usuario): en la PC con Windows, sumar las dos reglas de D3 al `~/.gemini/antigravity-cli/settings.json` (ya tiene `always-proceed`), reiniciar agy y probar los pasos de M01 del Test Plan en un proyecto con OpenSpec. Anotar `agy --version`. Queda `[ ]` hasta que el usuario lo confirme en el verify.
 - [ ] 5.4 M02 (lo corre el usuario): verificar que el cambio aplica en un proyecto de prueba en la tablet (Termux), con los pasos de M02 del Test Plan. Queda `[ ]` hasta que el usuario lo confirme en el verify.

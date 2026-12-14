@@ -89,6 +89,7 @@ Probar "S04 Instalación documentada / Riesgo y vuelta atrás documentados" {
     Afirmar ($readmeAgy.Contains('request-review')) "templates/antigravity/README.md debe contener 'request-review'"
     $lineas = @($readmeAgy -split "`n" | Where-Object { $_.Contains('deny') -and $_.Contains('esquiv') })
     Afirmar ($lineas.Count -ge 1) "templates/antigravity/README.md debe tener una línea que contenga 'deny' y 'esquiv'"
+    Afirmar ($readmeAgy.Contains('cambiá solo `toolPermission` a `request-review`')) "templates/antigravity/README.md debe contener 'cambiá solo ``toolPermission`` a ``request-review``'"
 }
 
 # test-plan: agy-always-proceed/S05

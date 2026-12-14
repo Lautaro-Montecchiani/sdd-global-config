@@ -1,5 +1,5 @@
 # scripts/instalar.ps1
-# Instala las reglas globales, skills, comandos, barra de estado y espejo del vault
+# Instala las reglas globales, skills, comandos, barra de estado, compactación y espejo del vault
 # Uso: pwsh scripts/instalar.ps1 [-Destino <ruta>] [-Vault <ruta>] [-SinVault] [-Simular] [-Forzar] [-Comprobar]
 
 param(
@@ -15,6 +15,7 @@ $ErrorActionPreference = "Stop"
 
 . "$PSScriptRoot/comun.ps1"
 . "$PSScriptRoot/barra-estado.ps1"
+. "$PSScriptRoot/compactacion.ps1"
 
 $repoRoot = Obtener-RepoRoot
 
@@ -464,6 +465,38 @@ foreach ($b in $barrasEsperadas) {
     }
 }
 
+# Evaluar y clasificar compactación automática de los CLI
+$compactacionesEsperadas = Obtener-CompactacionesEsperadas -Destino $Destino
+$avisosCompactacion = [System.Collections.Generic.List[string]]::new()
+$compactacionesAEscribir = [System.Collections.Generic.List[hashtable]]::new()
+$compactacionesDifierenComprobar = [System.Collections.Generic.List[hashtable]]::new()
+
+foreach ($c in $compactacionesEsperadas) {
+    $estadoComp = Clasificar-Compactacion -Compactacion $c
+    $c["Estado"] = $estadoComp
+    $esIgualComp = if ($estadoComp -eq "igual") { "sí" } else { "no" }
+
+    $filasTabla.Add(@{
+        "Archivo" = $c.FilaTabla
+        "Estado previo" = $estadoComp
+        "Hash repo" = "-"
+        "Hash instalado" = "-"
+        "Igual" = $esIgualComp
+    })
+
+    if ($estadoComp -eq "json inválido") {
+        $avisosCompactacion.Add("Aviso: $($c.RutaRelativa): json inválido, no se cambia")
+    } elseif ($estadoComp -eq "no soportado") {
+        $avisosCompactacion.Add("Aviso: $($c.Variable): variable de usuario no soportada en este sistema, no se cambia")
+    } elseif ($estadoComp -eq "falta" -or $estadoComp -eq "distinta") {
+        $compactacionesAEscribir.Add($c)
+        $compactacionesDifierenComprobar.Add(@{
+            "Archivo" = $c.FilaTabla
+            "Estado previo" = $estadoComp
+        })
+    }
+}
+
 # 4. Mostrar tabla
 Write-Host "Estado de instalación en $Destino"
 $formateada = $filasTabla | Select-Object "Archivo", "Estado previo", "Hash repo", "Hash instalado", "Igual"
@@ -494,9 +527,12 @@ if ($Comprobar) {
     foreach ($aviso in $avisosBarras) {
         Write-Host $aviso
     }
+    foreach ($aviso in $avisosCompactacion) {
+        Write-Host $aviso
+    }
     $archivosDifieren = [System.Collections.Generic.List[hashtable]]::new()
     foreach ($f in $filasTabla) {
-        if ($f["Archivo"] -like "settings: barra *") {
+        if ($f["Archivo"] -like "settings: barra *" -or $f["Archivo"] -like "settings: compactación *" -or $f["Archivo"] -like "entorno: compactación *") {
             continue
         }
         if ($f["Igual"] -ne "sí") {
@@ -505,6 +541,9 @@ if ($Comprobar) {
     }
     foreach ($bd in $barrasDifierenComprobar) {
         $archivosDifieren.Add($bd)
+    }
+    foreach ($cd in $compactacionesDifierenComprobar) {
+        $archivosDifieren.Add($cd)
     }
     if ($archivosDifieren.Count -gt 0) {
         Write-Host "`nError: Los siguientes archivos no están sincronizados:"
@@ -545,6 +584,9 @@ if ($cambiosLocales.Count -gt 0) {
 # 6. Si es simulación, terminar
 if ($Simular) {
     foreach ($aviso in $avisosBarras) {
+        Write-Host $aviso
+    }
+    foreach ($aviso in $avisosCompactacion) {
         Write-Host $aviso
     }
     Write-Host "`nSimular: No se realizaron cambios en destino, manifiesto ni vault."
@@ -592,12 +634,18 @@ $manifiestoJson = $manifiestoObj | ConvertTo-Json -Depth 5
 Escribir-ArchivoUtf8SinBom -Ruta $manifiestoPath -Texto $manifiestoJson
 Write-Host "Manifiesto actualizado en: $manifiestoPath"
 
-# 9. Escribir barras de estado y mostrar avisos
+# 9. Escribir barras de estado, compactación y mostrar avisos
 foreach ($aviso in $avisosBarras) {
     Write-Host $aviso
 }
 foreach ($b in $barrasAEscribir) {
     Escribir-Barra -Barra $b | Out-Null
+}
+foreach ($aviso in $avisosCompactacion) {
+    Write-Host $aviso
+}
+foreach ($c in $compactacionesAEscribir) {
+    Escribir-Compactacion -Compactacion $c | Out-Null
 }
 
 Write-Host "Instalación completada con éxito."

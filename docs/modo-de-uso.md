@@ -179,6 +179,10 @@ Si la barra de estado no aparece o deja de mostrarse en algún CLI:
 3. Reiniciar el CLI (cerrar la terminal/sesión y volver a abrirlo).
 4. En Copilot CLI, activar las funciones experimentales con `/experimental on` si la versión instalada lo pide.
 
+## Compactación automática
+
+`scripts/instalar.ps1` deja la compactación automática al 40% en Claude Code (`autoCompactEnabled: true` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: "40"` en `~/.claude/settings.json`) y en Antigravity CLI (variable de entorno de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE=40%` si existe `~/.gemini/antigravity-cli/`). El umbral se define en un solo lugar, `scripts/compactacion.ps1`. Después de correr `instalar.ps1`, hay que reiniciar Claude Code y agy para que tomen la configuración.
+
 ---
 
 ## Flujo por change

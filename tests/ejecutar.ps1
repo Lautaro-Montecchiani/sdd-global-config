@@ -35,6 +35,7 @@ try {
         $psi.EnvironmentVariables["HOME"] = $tempHome
         $psi.EnvironmentVariables["USERPROFILE"] = $tempHome
         $psi.EnvironmentVariables["OBSIDIAN_VAULT"] = $tempVault
+        $psi.EnvironmentVariables["SDD_ENTORNO_USUARIO_ARCHIVO"] = Join-Path $tempBase "entorno-usuario.json"
 
         $proc = [System.Diagnostics.Process]::Start($psi)
         $stdout = $proc.StandardOutput.ReadToEnd()

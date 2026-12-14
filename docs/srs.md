@@ -5,7 +5,7 @@
 | Proyecto | sdd-global-config |
 | Fecha de generación | 14/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 564 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 578 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -41,6 +41,8 @@
     - [Casos de uso de change-archive [3.5.19]](#casos-de-uso-de-change-archive-3519)
     - [Casos de uso de product-backlog [3.5.20]](#casos-de-uso-de-product-backlog-3520)
     - [Casos de uso de agent-status-line [3.5.21]](#casos-de-uso-de-agent-status-line-3521)
+    - [Casos de uso de scrumban-board [3.5.22]](#casos-de-uso-de-scrumban-board-3522)
+    - [Casos de uso de context-compaction [3.5.23]](#casos-de-uso-de-context-compaction-3523)
     - [Casos de uso de security-layer-matrix [3.6.1]](#casos-de-uso-de-security-layer-matrix-361)
   - [3.5 Requisitos Funcionales](#35-requisitos-funcionales)
     - [3.5.1 agent-cli-permissions](#351-agent-cli-permissions)
@@ -65,6 +67,7 @@
     - [3.5.20 product-backlog](#3520-product-backlog)
     - [3.5.21 agent-status-line](#3521-agent-status-line)
     - [3.5.22 scrumban-board](#3522-scrumban-board)
+    - [3.5.23 context-compaction](#3523-context-compaction)
   - [3.6 Requisitos No Funcionales](#36-requisitos-no-funcionales)
     - [3.6.1 security-layer-matrix](#361-security-layer-matrix)
   - [3.7 Matriz de Trazabilidad](#37-matriz-de-trazabilidad)
@@ -3433,6 +3436,94 @@ Fuente: [CAP-3.5.22.puml](diagramas/CAP-3.5.22.puml)
 - **AND** `docs/workflow.md` nombra `cadencia-retro` y `/retro`, sin rutas absolutas
 - **AND** `generar-plantillas.ps1 -Comprobar` no informa diferencias
 
+#### Casos de uso de context-compaction [3.5.23]
+
+![Diagrama CAP-3.5.23](diagramas/CAP-3.5.23.svg)
+Fuente: [CAP-3.5.23.puml](diagramas/CAP-3.5.23.puml)
+
+**CU-3.5.23.1.1 [3.5.23.1] Un único lugar con el umbral** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se buscan en `scripts/` y `templates/` las asignaciones del umbral de compactación
+- **THEN** solo `scripts/compactacion.ps1` lo define
+- **AND** los valores esperados para Claude Code y agy son `"40"` y `"40%"`
+
+**CU-3.5.23.2.1 [3.5.23.2] Destino sin settings.json** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `instalar.ps1 -Destino <carpeta> -SinVault` sobre una carpeta sin `.claude/settings.json`
+- **THEN** el archivo resultante tiene `autoCompactEnabled` en `true` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` en `"40"`
+
+**CU-3.5.23.2.2 [3.5.23.2] Auto compact apagado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `.claude/settings.json` tiene `autoCompactEnabled` en `false`, una clave `model`, una clave `permissions` y `env` con otra variable `OTRA_VARIABLE`
+- **THEN** la fila `settings: compactación Claude` muestra `distinta` antes de escribir
+- **AND** después de `instalar.ps1`, `autoCompactEnabled` es `true`, `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` es `"40"`, y `model`, `permissions` y `env.OTRA_VARIABLE` no cambian
+
+**CU-3.5.23.2.3 [3.5.23.2] Umbral distinto** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `.claude/settings.json` tiene `autoCompactEnabled` en `true` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` en `"70"`
+- **THEN** la fila muestra `distinta`
+- **AND** después de `instalar.ps1` el valor es `"40"`
+
+**CU-3.5.23.2.4 [3.5.23.2] Dato inválido: settings.json que no es JSON** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `.claude/settings.json` tiene un texto que no es JSON válido
+- **THEN** la fila muestra `json inválido`
+- **AND** `instalar.ps1` no modifica el archivo y muestra el aviso `Aviso: .claude/settings.json: json inválido, no se cambia`
+
+**CU-3.5.23.2.5 [3.5.23.2] Instalar dos veces** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `instalar.ps1` dos veces seguidas sobre el mismo destino
+- **THEN** la segunda corrida muestra `igual` en la fila `settings: compactación Claude`
+- **AND** el contenido de `.claude/settings.json` no cambia entre la primera y la segunda corrida
+
+**CU-3.5.23.3.1 [3.5.23.3] agy sin la variable** — Actor: Claude (arquitecto de software)
+
+- **WHEN** existe `.gemini/antigravity-cli/` en el destino y la variable de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE` no existe
+- **THEN** la fila `entorno: compactación agy` muestra `falta`
+- **AND** después de `instalar.ps1` la variable vale `40%`
+
+**CU-3.5.23.3.2 [3.5.23.3] agy con otro valor** — Actor: Claude (arquitecto de software)
+
+- **WHEN** la variable de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE` vale `80%`
+- **THEN** la fila muestra `distinta`
+- **AND** después de `instalar.ps1` la variable vale `40%`
+
+**CU-3.5.23.3.3 [3.5.23.3] Máquina sin agy** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el destino no tiene `.gemini/antigravity-cli/`
+- **THEN** la tabla no tiene la fila `entorno: compactación agy`
+- **AND** `instalar.ps1` no escribe la variable
+
+**CU-3.5.23.3.4 [3.5.23.3] Tests aislados del registro** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `tests/ejecutar.ps1` corre los tests
+- **THEN** cada proceso de test tiene `SDD_ENTORNO_USUARIO_ARCHIVO` apuntando a un archivo dentro de la carpeta temporal de la corrida
+- **AND** la variable de usuario real `AGY_CLI_AUTO_COMPACT_OVERRIDE` de la máquina no cambia
+
+**CU-3.5.23.4.1 [3.5.23.4] Comprobar con la compactación apagada** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `instalar.ps1 -Comprobar` con todos los archivos instalados y `autoCompactEnabled` en `false`
+- **THEN** termina con código 1
+- **AND** la salida contiene `settings: compactación Claude (distinta)`
+
+**CU-3.5.23.4.2 [3.5.23.4] Comprobar con todo igual** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `instalar.ps1 -Comprobar` después de `instalar.ps1`
+- **THEN** termina con código 0
+- **AND** la salida no nombra ninguna fila de compactación como no sincronizada
+
+**CU-3.5.23.4.3 [3.5.23.4] Simular no escribe** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `instalar.ps1 -Simular` sobre un destino sin `.claude/settings.json` y con `.gemini/antigravity-cli/`
+- **THEN** no se crea `.claude/settings.json` por la compactación
+- **AND** la variable `AGY_CLI_AUTO_COMPACT_OVERRIDE` del archivo de entorno de prueba no se crea
+
+**CU-3.5.23.5.1 [3.5.23.5] Guías con la compactación** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se leen `README.md` y `docs/modo-de-uso.md`
+- **THEN** cada uno nombra `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`, `AGY_CLI_AUTO_COMPACT_OVERRIDE` y `scripts/compactacion.ps1`
+- **AND** dice que hay que reiniciar Claude Code y agy
+
 #### Casos de uso de security-layer-matrix [3.6.1]
 
 ![Diagrama CAP-3.6.1](diagramas/CAP-3.6.1.svg)
@@ -5169,6 +5260,56 @@ La skill SHALL escribir `$vault/retros/AAAA-MM-DD.md` sin BOM, con frontmatter (
 - Escenarios: 1
 - Origen: `openspec/specs/scrumban-board/spec.md`
 - Issue: #70
+#### 3.5.23 context-compaction
+
+Clasificación: Funcional (heurística de palabras clave).
+
+Propósito: Instalar por máquina, con `scripts/instalar.ps1`, la compactación automática del contexto de Claude Code y de agy al mismo umbral, definido en un solo lugar (`scripts/compactacion.ps1`). `instalar.ps1 -Comprobar` controla que siga aplicada.
+
+**3.5.23.1 Umbral de compactación definido en un solo lugar**
+
+El umbral de compactación automática SHALL definirse una sola vez en el repositorio, como el valor entero `40` en `scripts/compactacion.ps1`. Los valores que `scripts/instalar.ps1` escribe para Claude Code (`"40"`) y para agy (`"40%"`) SHALL derivarse de ese valor, sin repetir el número en otro script ni en las plantillas.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/context-compaction/spec.md`
+- Issue: #92
+
+**3.5.23.2 Compactación de Claude Code instalada por máquina**
+
+`scripts/instalar.ps1` SHALL dejar en `<Destino>/.claude/settings.json` la clave `autoCompactEnabled` en `true` y la clave `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` en el umbral como texto (`"40"`). SHALL conservar todas las demás claves del archivo, incluidas las demás claves de `env`, y SHALL crear el archivo si no existe. La fila `settings: compactación Claude` de la tabla de estado SHALL mostrar `igual` cuando las dos claves tienen el valor esperado, `falta` cuando el archivo o alguna de las dos claves no existe, `distinta` cuando alguna tiene otro valor y `json inválido` cuando el archivo no es JSON válido. Con `falta` o `distinta`, `instalar.ps1` SHALL escribir las dos claves. Con `json inválido` SHALL NOT escribir el archivo y SHALL mostrar el aviso `Aviso: .claude/settings.json: json inválido, no se cambia`.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 5
+- Origen: `openspec/specs/context-compaction/spec.md`
+- Issue: #92
+
+**3.5.23.3 Compactación de agy instalada por máquina**
+
+Cuando existe `<Destino>/.gemini/antigravity-cli/`, `scripts/instalar.ps1` SHALL dejar la variable de entorno de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE` en el umbral seguido de `%` (`40%`). La fila `entorno: compactación agy` de la tabla de estado SHALL mostrar `igual`, `falta` o `distinta`, y con `falta` o `distinta` `instalar.ps1` SHALL escribir la variable. Cuando la carpeta de agy no existe, la fila SHALL NOT aparecer y la variable SHALL NOT escribirse. En un sistema que no es Windows, la fila SHALL mostrar `no soportado`, `instalar.ps1` SHALL NOT escribir la variable y SHALL mostrar el aviso `Aviso: AGY_CLI_AUTO_COMPACT_OVERRIDE: variable de usuario no soportada en este sistema, no se cambia`. Las variables de entorno de usuario SHALL leerse y escribirse con funciones de `scripts/compactacion.ps1` que, cuando está definida la variable de proceso `SDD_ENTORNO_USUARIO_ARCHIVO`, usan ese archivo JSON en lugar de las variables reales del usuario.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 4
+- Origen: `openspec/specs/context-compaction/spec.md`
+- Issue: #92
+
+**3.5.23.4 Simular y Comprobar cubren la compactación**
+
+`instalar.ps1 -Simular` SHALL mostrar las filas de compactación sin escribir `settings.json` ni la variable. `instalar.ps1 -Comprobar` SHALL terminar con código 1 y nombrar en la lista `Error: Los siguientes archivos no están sincronizados:` cada fila de compactación con estado `falta` o `distinta`, con su estado entre paréntesis. Las filas con `json inválido` o `no soportado` SHALL mostrar solo su aviso y SHALL NOT hacer fallar `-Comprobar` por sí solas.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/context-compaction/spec.md`
+- Issue: #92
+
+**3.5.23.5 La compactación está documentada**
+
+`README.md` y `docs/modo-de-uso.md` SHALL describir que `scripts/instalar.ps1` deja la compactación automática al 40% en Claude Code (`autoCompactEnabled` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` en `~/.claude/settings.json`) y en agy (variable de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE`), que el umbral se cambia solo en `scripts/compactacion.ps1`, y que hay que reiniciar Claude Code y agy para que tomen la configuración.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/context-compaction/spec.md`
+- Issue: #92
 ### 3.6 Requisitos No Funcionales
 
 #### 3.6.1 security-layer-matrix
@@ -5794,6 +5935,20 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.22.18.1 | Formato de la nota | 3.5.22.18 |
 | CU-3.5.22.18.2 | Sin vault | 3.5.22.18 |
 | CU-3.5.22.19.1 | Reglas y guía | 3.5.22.19 |
+| CU-3.5.23.1.1 | Un único lugar con el umbral | 3.5.23.1 |
+| CU-3.5.23.2.1 | Destino sin settings.json | 3.5.23.2 |
+| CU-3.5.23.2.2 | Auto compact apagado | 3.5.23.2 |
+| CU-3.5.23.2.3 | Umbral distinto | 3.5.23.2 |
+| CU-3.5.23.2.4 | Dato inválido: settings.json que no es JSON | 3.5.23.2 |
+| CU-3.5.23.2.5 | Instalar dos veces | 3.5.23.2 |
+| CU-3.5.23.3.1 | agy sin la variable | 3.5.23.3 |
+| CU-3.5.23.3.2 | agy con otro valor | 3.5.23.3 |
+| CU-3.5.23.3.3 | Máquina sin agy | 3.5.23.3 |
+| CU-3.5.23.3.4 | Tests aislados del registro | 3.5.23.3 |
+| CU-3.5.23.4.1 | Comprobar con la compactación apagada | 3.5.23.4 |
+| CU-3.5.23.4.2 | Comprobar con todo igual | 3.5.23.4 |
+| CU-3.5.23.4.3 | Simular no escribe | 3.5.23.4 |
+| CU-3.5.23.5.1 | Guías con la compactación | 3.5.23.5 |
 | CU-3.6.1.1.1 | Matriz presente en el CLAUDE.md global | 3.6.1.1 (no funcional) |
 | CU-3.6.1.2.1 | Claude lee el tipo de proyecto antes de crear artefactos | 3.6.1.2 (no funcional) |
 | CU-3.6.1.3.1 | design.md incluye la sección Security Layer | 3.6.1.3 (no funcional) |
@@ -5809,7 +5964,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 776 | 93,9 % |
+| Specs formales | 796 | 94,1 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 6,1 % |
+| Entrevista guiada | 50 | 5,9 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

@@ -50,6 +50,8 @@ pwsh scripts\instalar.ps1
 
 **Reglas en este repo.** `.claude/settings.json` excluye `.claude/CLAUDE.md` con `claudeMdExcludes`, así Claude Code carga las reglas una sola vez: las instaladas por `instalar.ps1` (el espejo del vault). Por eso el clon tiene que estar en una carpeta `sdd-global-config`; con otro nombre el patrón no coincide y las reglas se cargan dos veces. Para probar con Claude reglas editadas en una rama, corré `pwsh scripts\instalar.ps1` desde esa rama.
 
+**Compactación automática.** `scripts/instalar.ps1` deja la compactación automática al 40% en Claude Code (`autoCompactEnabled: true` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: "40"` en `~/.claude/settings.json`) y en Antigravity CLI (variable de entorno de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE=40%` si existe `~/.gemini/antigravity-cli/`). El umbral se cambia en un solo lugar: `scripts/compactacion.ps1`. Después de correr `instalar.ps1`, hay que reiniciar Claude Code y agy para que tomen la configuración. La variable de proceso `SDD_ENTORNO_USUARIO_ARCHIVO` es solo para aislar los tests y no se usa fuera de `tests/ejecutar.ps1`.
+
 Java 11+ es opcional y solo hace falta para que `srs-generate` renderice los diagramas de caso de uso a SVG. Sin Java, el SRS sale en "borrador" con links a los `.puml`.
 
 Seguí a continuación **solo el bloque del agente que uses** (Antigravity, Cursor o Copilot):

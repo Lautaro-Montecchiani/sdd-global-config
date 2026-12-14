@@ -23,6 +23,11 @@
 - [x] 5.1 Suite completa: `pwsh -NoProfile -File tests/ejecutar.ps1`. Verificación: salida en verde pegada (S01 a S05 y los tests vigentes de S06, S07 y C01).
 - [x] 5.2 Revisión de seguridad del diff: buscar `C:\Users`, `C:/Users`, `/home/`, `com.termux`, el nombre de la carpeta del usuario, tokens e `Invoke-Expression`/`iex` en las líneas agregadas fuera de `openspec/`, y confirmar que ningún archivo nuevo o modificado empieza con `EF BB BF`. Verificación: salida sin coincidencias (salvo los textos de ejemplo de los tests) y los primeros 3 bytes de cada archivo tocado, pegados.
 
+## 6. Arreglos del verify
+
+- [ ] 6.1 Test primero, S04 en `tests/agy-always-proceed.Tests.ps1`: sumar una aserción que exija que `templates/antigravity/README.md` contenga el texto literal ``cambiá solo `toolPermission` a `request-review` `` (sin el espacio final), como dice la fila S04 del Test Plan. Comprobar el rojo contra el README anterior: en un worktree temporal de `master` fuera del repo, copiar el test nuevo y correr `pwsh -NoProfile -File tests/agy-always-proceed.Tests.ps1`; S04 tiene que fallar por esa aserción. Borrar el worktree. Después, en la rama, S04 en verde. Commit: `test: S04 exige la vuelta atrás de always-proceed`, con `Spec-ID: agy-always-proceed`. Verificación: salida en rojo (worktree de `master`) y en verde (rama) pegadas.
+- [ ] 6.2 En `templates/antigravity/README.md`, en la oración que presenta la baseline ("Lo que sí se replica en cada máquina es esta baseline (spec `agent-cli-permissions`, ADR 0009)"): cambiar `ADR 0009` por `ADR 0010`. Commit: `docs: la plantilla de Antigravity cita el ADR 0010`, con `Spec-ID: agy-always-proceed`. Verificación: diff pegado y suite completa `pwsh -NoProfile -File tests/ejecutar.ps1` en verde, con la salida (resumen de OK y FALLA) pegada.
+
 ## Workflow follow-up
 
 El 2026-12-14, en el verify, el usuario pidió pasar M01 y M02 a después del merge: se prueban al aplicar la plantilla en cada máquina.

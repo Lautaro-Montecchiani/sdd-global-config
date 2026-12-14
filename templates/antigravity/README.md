@@ -23,7 +23,7 @@ Configuración por máquina para **Antigravity CLI** (`agy`).
    (o con `-Simular` para revisar previamente).
 
 2. **Instalar la baseline de permisos de Antigravity CLI:**  
-   Si ya existe un `settings.json` NO se sobrescribe: fusionar a mano con la plantilla:
+   Si ya existe un `settings.json` NO se sobrescribe: seguir "Actualizar una máquina que ya tiene settings.json" más abajo. Si no existe:
    ```powershell
    $ag = "$env:USERPROFILE\.gemini\antigravity-cli"
    New-Item -ItemType Directory -Force $ag | Out-Null
@@ -32,18 +32,46 @@ Configuración por máquina para **Antigravity CLI** (`agy`).
 
 ## Baseline de permisos del Agente (`settings.json`)
 
-La configuración personal del CLI del Agente (`.gemini/`) no se versiona en este repo: contiene rutas de la máquina, workspaces y permisos. Lo que sí se replica en una PC o notebook nueva es esta baseline (spec `agent-cli-permissions`):
+La configuración personal del CLI del Agente (`.gemini/`) no se versiona en este repo: contiene rutas de la máquina, workspaces y permisos. Lo que sí se replica en cada máquina es esta baseline (spec `agent-cli-permissions`, ADR 0009):
 
-- `toolPermission` y `artifactReviewPolicy` en `always-proceed`, y `allowNonWorkspaceAccess` en `true`.
-- Allowlist base de comandos: `cmd.exe`, `git status`, `git diff`, `git branch`, `git restore`, `openspec` y `powershell`.
+- `toolPermission` en `request-review` y `agentMode` en `accept-edits`: lo que no está en `allow` pregunta antes de correr, y las ediciones de archivos del workspace se aprueban solas.
+- `artifactReviewPolicy` en `always-proceed` y `allowNonWorkspaceAccess` en `true`.
+- `allow`: lectura (`cat`, `ls`, `grep`, `Get-Content` y parecidos), git de solo lectura (`git status`, `git diff`, `git log`, `git show`, `git branch`, `git check-ignore`, `git rev-parse`, `git ls-files`), `git restore`, `git add` y `git commit` con archivos explícitos, `openspec` y los comandos de tests (`npm test`, `npx jest`, `pytest`, `pwsh -NoProfile -File tests/ejecutar.ps1`). No hay shells (`powershell`, `cmd.exe`, `bash`) en la lista.
+- `deny`: `git push`, commits masivos (`git add -A`, `git add .`, `git commit -a`), deploys de Apps Script (`clasp push`, `clasp deploy`, `npx clasp`), `clasp login`, `npm publish`, `gh pr merge`, `gh auth switch`, la lectura de `.clasprc.json` y `.env`, y la escritura de la configuración de Claude y de agy.
+- `ask`: vacío. Un `command(*)` en `ask` hace preguntar por todo, aunque el comando esté en `allow`.
 - Entrada `statusLine`: la instala y configura automáticamente `scripts/instalar.ps1` con `"enabled": true` apuntando a `scratch/statusline.bat`.
+
+**Dos formas de cada regla.** Cada comando permitido va dos veces:
+- `command(git status)`: en Linux, Mac y Termux el CLI compara por prefijo, palabra por palabra, así que también cubre `git status --short`. En una cadena (`&&`, `;`, `|`) evalúa cada comando por separado.
+- `command(regex:git status[^;&|<>$\x60\r\n]*)`: en Windows la regla tiene que cubrir la línea completa. La clase `[^;&|<>$\x60\r\n]*` acepta argumentos pero no `;`, `&`, `|`, `<`, `>`, `$`, backticks ni saltos de línea, así una línea encadenada o con `$(...)` pregunta en vez de correr.
 
 **Completar después de copiar la plantilla** (los valores reales no se versionan):
 - `trustedWorkspaces`: reemplazar el ejemplo (`{RUTA-A-TUS-PROYECTOS}\\{proyecto}`) por una entrada por cada carpeta de proyecto de confianza de esa máquina (barras invertidas dobles en JSON). La ruta de `statusLine` la resuelve automáticamente `scripts/instalar.ps1`.
+- `{RUTA-DE-TU-USUARIO}` en `deny`: la carpeta de usuario de la máquina, con `/` y sin letra de unidad.
 
-**No incluye** el modelo (`model`), el esquema de colores (`colorScheme`) ni comandos puntuales: son preferencias o restos de una sesión.
+**No incluye** el modelo (`model`) ni el esquema de colores (`colorScheme`): son preferencias de cada máquina.
 
-> **Ojo:** esta baseline es permisiva por decisión. Con `always-proceed`, `allowNonWorkspaceAccess` y `powershell`/`cmd.exe` en la allowlist, el Agente ejecuta cualquier comando, en cualquier carpeta, sin pedir confirmación. En un equipo compartido conviene evaluar quitar `powershell`, `cmd.exe` o `allowNonWorkspaceAccess`.
+### Actualizar una máquina que ya tiene settings.json
+
+`scripts/instalar.ps1` solo toca `statusLine`: los permisos se fusionan a mano.
+
+1. Copiar el `settings.json` actual de `~/.gemini/antigravity-cli/` a un respaldo.
+2. Reemplazar `permissions`, `toolPermission` y `agentMode` por los de `templates/antigravity/settings.json`.
+3. Conservar `trustedWorkspaces`, `statusLine`, `model` y `colorScheme` de la máquina.
+4. Si `ask` tiene `command(*)`, quitarlo: hace preguntar por todo, aunque el comando esté en `allow`.
+5. Completar `{RUTA-DE-TU-USUARIO}` en `deny` con `/` y sin letra de unidad.
+6. Reiniciar el CLI.
+
+### Sumar el comando de tests de un proyecto
+
+Si un proyecto corre sus tests con un comando que no está en la plantilla, se suma a `allow` en cada máquina, en las dos formas. Por ejemplo, para `uv run pytest`:
+
+- `command(uv run pytest)`
+- `command(regex:uv run pytest[^;&|<>$\x60\r\n]*)`
+
+En el archivo JSON las barras invertidas van dobles, como en la plantilla: `"command(regex:uv run pytest[^;&|<>$\\x60\\r\\n]*)"`.
+
+> **Ojo:** la plantilla ya no es permisiva: lo que no está en `allow` pregunta y lo de `deny` no corre. Si se vuelve a `toolPermission: always-proceed`, `allow` deja de decidir y solo frenan `ask` y `deny`, que se pueden esquivar escribiendo el comando de otra forma.
 
 ## Barra de estado
 

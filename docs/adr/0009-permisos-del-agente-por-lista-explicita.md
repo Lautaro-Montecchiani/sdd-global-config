@@ -1,6 +1,6 @@
 # 0009. Permisos del Agente por listas explícitas
 
-Estado: aceptada
+Estado: reemplazada por 0010
 Fecha: 2026-12-14
 Change: agy-permisos-del-workflow
 

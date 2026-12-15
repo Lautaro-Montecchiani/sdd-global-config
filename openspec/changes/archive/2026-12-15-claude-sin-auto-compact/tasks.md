@@ -20,4 +20,4 @@
 
 - [x] 4.1 Correr la suite completa `pwsh -NoProfile -File tests/ejecutar.ps1` y verificar que pasa en verde.
 - [x] 4.2 Correr `pwsh -NoProfile -File scripts/instalar.ps1` en esta máquina y después `-Comprobar` (salida `0`); verificar que `~/.claude/settings.json` tiene `autoCompactEnabled` en `false` sin `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`, y que la variable de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE` sigue en `40%`.
-- [ ] 4.3 (lo corre el usuario) `M01`: verificar que el cambio aplica en un proyecto de prueba: reiniciar Claude Code, abrir otro proyecto y comprobar en `/config` que el auto-compact figura apagado. Queda `[ ]` hasta que el usuario lo confirme en el verify.
+- [x] 4.3 (lo corre el usuario) `M01`: verificar que el cambio aplica en un proyecto de prueba: reiniciar Claude Code, abrir otro proyecto y comprobar en `/config` que el auto-compact figura apagado. Queda `[ ]` hasta que el usuario lo confirme en el verify.

@@ -263,10 +263,10 @@ ids:
     cap_id: "3.5.23"
     reqs:
       Umbral de compactación definido en un solo lugar: "3.5.23.1"
-      Compactación de Claude Code instalada por máquina: "3.5.23.2"
       Compactación de agy instalada por máquina: "3.5.23.3"
       Simular y Comprobar cubren la compactación: "3.5.23.4"
       La compactación está documentada: "3.5.23.5"
+      Compactación de Claude Code apagada por máquina: "3.5.23.6"
 
 # Prioridades para Requisitos No Funcionales (indexadas por ID de capability o requirement)
 priorities:
@@ -326,7 +326,7 @@ issues:
   "3.5.16.24": 55
   "3.5.16.25": 55
   "3.5.23.1": 92
-  "3.5.23.2": 92
   "3.5.23.3": 92
   "3.5.23.4": 92
   "3.5.23.5": 92
+  "3.5.23.6": 95

@@ -2,13 +2,13 @@
 
 # Backlog — sdd-global-config
 
-Generado el 14/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
+Generado el 15/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
 
 ## Prioridad alta
 
 | Issue | Título | Tipo |
 |---|---|---|
-| [#92](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/92) | [feat] Instalar auto compact al 40% de Claude Code y agy desde instalar.ps1 | feature |
+| [#95](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/95) | [chore] Apagar la compactación automática de Claude Code en instalar.ps1 | feature |
 
 ## Prioridad media
 

@@ -181,7 +181,7 @@ Si la barra de estado no aparece o deja de mostrarse en algún CLI:
 
 ## Compactación automática
 
-`scripts/instalar.ps1` deja la compactación automática al 40% en Claude Code (`autoCompactEnabled: true` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: "40"` en `~/.claude/settings.json`) y en Antigravity CLI (variable de entorno de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE=40%` si existe `~/.gemini/antigravity-cli/`). El umbral se define en un solo lugar, `scripts/compactacion.ps1`. Después de correr `instalar.ps1`, hay que reiniciar Claude Code y agy para que tomen la configuración.
+`scripts/instalar.ps1` deja la compactación automática apagada en Claude Code (`autoCompactEnabled: false` en `~/.claude/settings.json`, quitando el umbral anterior si existía) y al 40% en Antigravity CLI (variable de entorno de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE=40%` si existe `~/.gemini/antigravity-cli/`). En Claude Code conviene usar `/clear` al cambiar de tema o `/compact` para seguir en el mismo chat. El umbral de agy se define en un solo lugar, `scripts/compactacion.ps1`. Después de correr `instalar.ps1`, hay que reiniciar Claude Code y agy para que tomen la configuración.
 
 ---
 

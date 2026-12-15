@@ -3,9 +3,9 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | sdd-global-config |
-| Fecha de generación | 14/12/2026 |
+| Fecha de generación | 15/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 578 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 579 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -3445,36 +3445,7 @@ Fuente: [CAP-3.5.23.puml](diagramas/CAP-3.5.23.puml)
 
 - **WHEN** se buscan en `scripts/` y `templates/` las asignaciones del umbral de compactación
 - **THEN** solo `scripts/compactacion.ps1` lo define
-- **AND** los valores esperados para Claude Code y agy son `"40"` y `"40%"`
-
-**CU-3.5.23.2.1 [3.5.23.2] Destino sin settings.json** — Actor: Claude (arquitecto de software)
-
-- **WHEN** se corre `instalar.ps1 -Destino <carpeta> -SinVault` sobre una carpeta sin `.claude/settings.json`
-- **THEN** el archivo resultante tiene `autoCompactEnabled` en `true` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` en `"40"`
-
-**CU-3.5.23.2.2 [3.5.23.2] Auto compact apagado** — Actor: Claude (arquitecto de software)
-
-- **WHEN** `.claude/settings.json` tiene `autoCompactEnabled` en `false`, una clave `model`, una clave `permissions` y `env` con otra variable `OTRA_VARIABLE`
-- **THEN** la fila `settings: compactación Claude` muestra `distinta` antes de escribir
-- **AND** después de `instalar.ps1`, `autoCompactEnabled` es `true`, `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` es `"40"`, y `model`, `permissions` y `env.OTRA_VARIABLE` no cambian
-
-**CU-3.5.23.2.3 [3.5.23.2] Umbral distinto** — Actor: Claude (arquitecto de software)
-
-- **WHEN** `.claude/settings.json` tiene `autoCompactEnabled` en `true` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` en `"70"`
-- **THEN** la fila muestra `distinta`
-- **AND** después de `instalar.ps1` el valor es `"40"`
-
-**CU-3.5.23.2.4 [3.5.23.2] Dato inválido: settings.json que no es JSON** — Actor: Claude (arquitecto de software)
-
-- **WHEN** `.claude/settings.json` tiene un texto que no es JSON válido
-- **THEN** la fila muestra `json inválido`
-- **AND** `instalar.ps1` no modifica el archivo y muestra el aviso `Aviso: .claude/settings.json: json inválido, no se cambia`
-
-**CU-3.5.23.2.5 [3.5.23.2] Instalar dos veces** — Actor: Claude (arquitecto de software)
-
-- **WHEN** se corre `instalar.ps1` dos veces seguidas sobre el mismo destino
-- **THEN** la segunda corrida muestra `igual` en la fila `settings: compactación Claude`
-- **AND** el contenido de `.claude/settings.json` no cambia entre la primera y la segunda corrida
+- **AND** el valor esperado para agy es `"40%"` y el de Claude Code no incluye umbral
 
 **CU-3.5.23.3.1 [3.5.23.3] agy sin la variable** — Actor: Claude (arquitecto de software)
 
@@ -3500,19 +3471,25 @@ Fuente: [CAP-3.5.23.puml](diagramas/CAP-3.5.23.puml)
 - **THEN** cada proceso de test tiene `SDD_ENTORNO_USUARIO_ARCHIVO` apuntando a un archivo dentro de la carpeta temporal de la corrida
 - **AND** la variable de usuario real `AGY_CLI_AUTO_COMPACT_OVERRIDE` de la máquina no cambia
 
-**CU-3.5.23.4.1 [3.5.23.4] Comprobar con la compactación apagada** — Actor: Claude (arquitecto de software)
+**CU-3.5.23.4.1 [3.5.23.4] Comprobar con la compactación prendida** — Actor: Claude (arquitecto de software)
 
-- **WHEN** se corre `instalar.ps1 -Comprobar` con todos los archivos instalados y `autoCompactEnabled` en `false`
+- **WHEN** se corre `instalar.ps1 -Comprobar` con todos los archivos instalados y `autoCompactEnabled` en `true`
 - **THEN** termina con código 1
 - **AND** la salida contiene `settings: compactación Claude (distinta)`
 
-**CU-3.5.23.4.2 [3.5.23.4] Comprobar con todo igual** — Actor: Claude (arquitecto de software)
+**CU-3.5.23.4.2 [3.5.23.4] Comprobar con la compactación apagada** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `instalar.ps1 -Comprobar` con todos los archivos instalados, `autoCompactEnabled` en `false` y sin `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`
+- **THEN** termina con código 0
+- **AND** la salida no contiene `settings: compactación Claude (`
+
+**CU-3.5.23.4.3 [3.5.23.4] Comprobar con todo igual** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se corre `instalar.ps1 -Comprobar` después de `instalar.ps1`
 - **THEN** termina con código 0
 - **AND** la salida no nombra ninguna fila de compactación como no sincronizada
 
-**CU-3.5.23.4.3 [3.5.23.4] Simular no escribe** — Actor: Claude (arquitecto de software)
+**CU-3.5.23.4.4 [3.5.23.4] Simular no escribe** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se corre `instalar.ps1 -Simular` sobre un destino sin `.claude/settings.json` y con `.gemini/antigravity-cli/`
 - **THEN** no se crea `.claude/settings.json` por la compactación
@@ -3521,8 +3498,38 @@ Fuente: [CAP-3.5.23.puml](diagramas/CAP-3.5.23.puml)
 **CU-3.5.23.5.1 [3.5.23.5] Guías con la compactación** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se leen `README.md` y `docs/modo-de-uso.md`
-- **THEN** cada uno nombra `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`, `AGY_CLI_AUTO_COMPACT_OVERRIDE` y `scripts/compactacion.ps1`
+- **THEN** cada uno nombra `autoCompactEnabled: false`, `/clear`, `/compact`, `AGY_CLI_AUTO_COMPACT_OVERRIDE` y `scripts/compactacion.ps1`
+- **AND** ninguno dice que la compactación automática de Claude Code queda prendida ni al 40%
 - **AND** dice que hay que reiniciar Claude Code y agy
+
+**CU-3.5.23.6.1 [3.5.23.6] Destino sin settings.json** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `instalar.ps1 -Destino <carpeta> -SinVault` sobre una carpeta sin `.claude/settings.json`
+- **THEN** el archivo resultante tiene `autoCompactEnabled` en `false` y no tiene `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`
+
+**CU-3.5.23.6.2 [3.5.23.6] Auto compact prendido por una instalación anterior** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `.claude/settings.json` tiene `autoCompactEnabled` en `true`, una clave `model`, una clave `permissions` y `env` con `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` en `"40"` y otra variable `OTRA_VARIABLE`
+- **THEN** la fila `settings: compactación Claude` muestra `distinta` antes de escribir
+- **AND** después de `instalar.ps1`, `autoCompactEnabled` es `false`, `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` no existe, y `model`, `permissions` y `env.OTRA_VARIABLE` no cambian
+
+**CU-3.5.23.6.3 [3.5.23.6] Apagado con el umbral anterior** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `.claude/settings.json` tiene `autoCompactEnabled` en `false` y `env` solo con `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`
+- **THEN** la fila muestra `distinta`
+- **AND** después de `instalar.ps1` el archivo no tiene la clave `env`
+
+**CU-3.5.23.6.4 [3.5.23.6] Dato inválido: settings.json que no es JSON** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `.claude/settings.json` tiene un texto que no es JSON válido
+- **THEN** la fila muestra `json inválido`
+- **AND** `instalar.ps1` no modifica el archivo y muestra el aviso `Aviso: .claude/settings.json: json inválido, no se cambia`
+
+**CU-3.5.23.6.5 [3.5.23.6] Instalar dos veces** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `instalar.ps1` dos veces seguidas sobre el mismo destino
+- **THEN** la segunda corrida muestra `igual` en la fila `settings: compactación Claude`
+- **AND** el contenido de `.claude/settings.json` no cambia entre la primera y la segunda corrida
 
 #### Casos de uso de security-layer-matrix [3.6.1]
 
@@ -5264,23 +5271,14 @@ La skill SHALL escribir `$vault/retros/AAAA-MM-DD.md` sin BOM, con frontmatter (
 
 Clasificación: Funcional (heurística de palabras clave).
 
-Propósito: Instalar por máquina, con `scripts/instalar.ps1`, la compactación automática del contexto de Claude Code y de agy al mismo umbral, definido en un solo lugar (`scripts/compactacion.ps1`). `instalar.ps1 -Comprobar` controla que siga aplicada.
+Propósito: Configurar por máquina, con `scripts/instalar.ps1`, la compactación automática del contexto: apagada en Claude Code y con umbral en agy, definido en un solo lugar (`scripts/compactacion.ps1`). `instalar.ps1 -Comprobar` controla que siga aplicada.
 
 **3.5.23.1 Umbral de compactación definido en un solo lugar**
 
-El umbral de compactación automática SHALL definirse una sola vez en el repositorio, como el valor entero `40` en `scripts/compactacion.ps1`. Los valores que `scripts/instalar.ps1` escribe para Claude Code (`"40"`) y para agy (`"40%"`) SHALL derivarse de ese valor, sin repetir el número en otro script ni en las plantillas.
+El umbral de compactación automática de agy SHALL definirse una sola vez en el repositorio, como el valor entero `40` en `scripts/compactacion.ps1`. El valor que `scripts/instalar.ps1` escribe para agy (`"40%"`) SHALL derivarse de ese valor, sin repetir el número en otro script ni en las plantillas. Claude Code SHALL NOT tener umbral configurado por el repositorio.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 1
-- Origen: `openspec/specs/context-compaction/spec.md`
-- Issue: #92
-
-**3.5.23.2 Compactación de Claude Code instalada por máquina**
-
-`scripts/instalar.ps1` SHALL dejar en `<Destino>/.claude/settings.json` la clave `autoCompactEnabled` en `true` y la clave `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` en el umbral como texto (`"40"`). SHALL conservar todas las demás claves del archivo, incluidas las demás claves de `env`, y SHALL crear el archivo si no existe. La fila `settings: compactación Claude` de la tabla de estado SHALL mostrar `igual` cuando las dos claves tienen el valor esperado, `falta` cuando el archivo o alguna de las dos claves no existe, `distinta` cuando alguna tiene otro valor y `json inválido` cuando el archivo no es JSON válido. Con `falta` o `distinta`, `instalar.ps1` SHALL escribir las dos claves. Con `json inválido` SHALL NOT escribir el archivo y SHALL mostrar el aviso `Aviso: .claude/settings.json: json inválido, no se cambia`.
-
-- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 5
 - Origen: `openspec/specs/context-compaction/spec.md`
 - Issue: #92
 
@@ -5298,18 +5296,28 @@ Cuando existe `<Destino>/.gemini/antigravity-cli/`, `scripts/instalar.ps1` SHALL
 `instalar.ps1 -Simular` SHALL mostrar las filas de compactación sin escribir `settings.json` ni la variable. `instalar.ps1 -Comprobar` SHALL terminar con código 1 y nombrar en la lista `Error: Los siguientes archivos no están sincronizados:` cada fila de compactación con estado `falta` o `distinta`, con su estado entre paréntesis. Las filas con `json inválido` o `no soportado` SHALL mostrar solo su aviso y SHALL NOT hacer fallar `-Comprobar` por sí solas.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 3
+- Escenarios: 4
 - Origen: `openspec/specs/context-compaction/spec.md`
 - Issue: #92
 
 **3.5.23.5 La compactación está documentada**
 
-`README.md` y `docs/modo-de-uso.md` SHALL describir que `scripts/instalar.ps1` deja la compactación automática al 40% en Claude Code (`autoCompactEnabled` y `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` en `~/.claude/settings.json`) y en agy (variable de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE`), que el umbral se cambia solo en `scripts/compactacion.ps1`, y que hay que reiniciar Claude Code y agy para que tomen la configuración.
+`README.md` y `docs/modo-de-uso.md` SHALL describir que `scripts/instalar.ps1` deja la compactación automática apagada en Claude Code (`autoCompactEnabled` en `false` en `~/.claude/settings.json`) y al 40% en agy (variable de usuario `AGY_CLI_AUTO_COMPACT_OVERRIDE`), que en Claude Code conviene usar `/clear` al cambiar de tema o `/compact` para seguir en el mismo chat, que el umbral de agy se cambia solo en `scripts/compactacion.ps1`, y que hay que reiniciar Claude Code y agy para que tomen la configuración.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 1
 - Origen: `openspec/specs/context-compaction/spec.md`
 - Issue: #92
+
+**3.5.23.6 Compactación de Claude Code apagada por máquina**
+
+`scripts/instalar.ps1` SHALL dejar en `<Destino>/.claude/settings.json` la clave `autoCompactEnabled` en `false` y SHALL quitar la clave `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` si existe; si `env` queda vacío por eso, SHALL quitar también `env`. SHALL conservar todas las demás claves del archivo, incluidas las demás claves de `env`, y SHALL crear el archivo si no existe. La fila `settings: compactación Claude` SHALL mostrar `igual` cuando `autoCompactEnabled` es `false` y la clave de umbral no existe, `distinta` cuando `autoCompactEnabled` tiene otro valor o la clave de umbral existe, `falta` cuando el archivo o `autoCompactEnabled` no existe y no hay clave de umbral, y `json inválido` cuando el archivo no es JSON válido. Con `falta` o `distinta`, `instalar.ps1` SHALL aplicar el cambio. Con `json inválido` SHALL NOT escribir el archivo y SHALL mostrar el aviso `Aviso: .claude/settings.json: json inválido, no se cambia`.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 5
+- Origen: `openspec/specs/context-compaction/spec.md`
+- Issue: #95
+
 ### 3.6 Requisitos No Funcionales
 
 #### 3.6.1 security-layer-matrix
@@ -5936,19 +5944,20 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.22.18.2 | Sin vault | 3.5.22.18 |
 | CU-3.5.22.19.1 | Reglas y guía | 3.5.22.19 |
 | CU-3.5.23.1.1 | Un único lugar con el umbral | 3.5.23.1 |
-| CU-3.5.23.2.1 | Destino sin settings.json | 3.5.23.2 |
-| CU-3.5.23.2.2 | Auto compact apagado | 3.5.23.2 |
-| CU-3.5.23.2.3 | Umbral distinto | 3.5.23.2 |
-| CU-3.5.23.2.4 | Dato inválido: settings.json que no es JSON | 3.5.23.2 |
-| CU-3.5.23.2.5 | Instalar dos veces | 3.5.23.2 |
 | CU-3.5.23.3.1 | agy sin la variable | 3.5.23.3 |
 | CU-3.5.23.3.2 | agy con otro valor | 3.5.23.3 |
 | CU-3.5.23.3.3 | Máquina sin agy | 3.5.23.3 |
 | CU-3.5.23.3.4 | Tests aislados del registro | 3.5.23.3 |
-| CU-3.5.23.4.1 | Comprobar con la compactación apagada | 3.5.23.4 |
-| CU-3.5.23.4.2 | Comprobar con todo igual | 3.5.23.4 |
-| CU-3.5.23.4.3 | Simular no escribe | 3.5.23.4 |
+| CU-3.5.23.4.1 | Comprobar con la compactación prendida | 3.5.23.4 |
+| CU-3.5.23.4.2 | Comprobar con la compactación apagada | 3.5.23.4 |
+| CU-3.5.23.4.3 | Comprobar con todo igual | 3.5.23.4 |
+| CU-3.5.23.4.4 | Simular no escribe | 3.5.23.4 |
 | CU-3.5.23.5.1 | Guías con la compactación | 3.5.23.5 |
+| CU-3.5.23.6.1 | Destino sin settings.json | 3.5.23.6 |
+| CU-3.5.23.6.2 | Auto compact prendido por una instalación anterior | 3.5.23.6 |
+| CU-3.5.23.6.3 | Apagado con el umbral anterior | 3.5.23.6 |
+| CU-3.5.23.6.4 | Dato inválido: settings.json que no es JSON | 3.5.23.6 |
+| CU-3.5.23.6.5 | Instalar dos veces | 3.5.23.6 |
 | CU-3.6.1.1.1 | Matriz presente en el CLAUDE.md global | 3.6.1.1 (no funcional) |
 | CU-3.6.1.2.1 | Claude lee el tipo de proyecto antes de crear artefactos | 3.6.1.2 (no funcional) |
 | CU-3.6.1.3.1 | design.md incluye la sección Security Layer | 3.6.1.3 (no funcional) |
@@ -5964,7 +5973,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 796 | 94,1 % |
+| Specs formales | 797 | 94,1 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
 | Entrevista guiada | 50 | 5,9 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

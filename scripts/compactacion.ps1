@@ -84,8 +84,7 @@ function Obtener-CompactacionesEsperadas {
         RutaRelativa = ".claude/settings.json"
         Ruta = Join-Path $Destino ".claude/settings.json"
         ClaveEnv = "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"
-        ValorPct = "$UmbralCompactacion"
-        ValorEnabled = $true
+        ValorEnabled = $false
     })
 
     # 2. Antigravity CLI (solo si existe <Destino>/.gemini/antigravity-cli)
@@ -132,7 +131,7 @@ function Clasificar-Compactacion {
         }
 
         $tieneEnabled = $data.Contains("autoCompactEnabled") -and $null -ne $data["autoCompactEnabled"]
-        $tienePct = $data.Contains("env") -and ($data["env"] -is [System.Collections.IDictionary]) -and $data["env"].Contains($Compactacion.ClaveEnv) -and ($null -ne $data["env"][$Compactacion.ClaveEnv])
+        $tieneClaveEnv = $data.Contains("env") -and ($data["env"] -is [System.Collections.IDictionary]) -and $data["env"].Contains($Compactacion.ClaveEnv)
 
         if ($tieneEnabled) {
             $enabledOk = ($data["autoCompactEnabled"] -is [bool]) -and ($data["autoCompactEnabled"] -eq $Compactacion.ValorEnabled)
@@ -141,14 +140,11 @@ function Clasificar-Compactacion {
             }
         }
 
-        if ($tienePct) {
-            $pctOk = ([string]$data["env"][$Compactacion.ClaveEnv] -eq $Compactacion.ValorPct)
-            if (-not $pctOk) {
-                return "distinta"
-            }
+        if ($tieneClaveEnv) {
+            return "distinta"
         }
 
-        if (-not $tieneEnabled -or -not $tienePct) {
+        if (-not $tieneEnabled) {
             return "falta"
         }
 
@@ -203,14 +199,19 @@ function Escribir-Compactacion {
 
         $data["autoCompactEnabled"] = $Compactacion.ValorEnabled
 
-        $envObj = [ordered]@{}
         if ($data.Contains("env") -and ($data["env"] -is [System.Collections.IDictionary])) {
+            $envObj = [ordered]@{}
             foreach ($k in $data["env"].Keys) {
-                $envObj[$k] = $data["env"][$k]
+                if ($k -ne $Compactacion.ClaveEnv) {
+                    $envObj[$k] = $data["env"][$k]
+                }
+            }
+            if ($envObj.Count -gt 0) {
+                $data["env"] = $envObj
+            } else {
+                $data.Remove("env") | Out-Null
             }
         }
-        $envObj[$Compactacion.ClaveEnv] = $Compactacion.ValorPct
-        $data["env"] = $envObj
 
         $jsonTxt = $data | ConvertTo-Json -Depth 32
         Escribir-ArchivoUtf8SinBom -Ruta $ruta -Texto $jsonTxt

@@ -43,8 +43,8 @@ function Leer-EntornoPrueba {
     return ($raw | ConvertFrom-Json -AsHashtable)
 }
 
-# test-plan: auto-compact-40/S01
-Probar "auto-compact-40/S01 Umbral definido en un solo lugar / Un unico lugar con el umbral" {
+# test-plan: claude-sin-auto-compact/S01
+Probar "claude-sin-auto-compact/S01 Umbral definido en un solo lugar / Un unico lugar con el umbral" {
     $compactacionScript = "$repoRoot/scripts/compactacion.ps1"
     Afirmar (Test-Path $compactacionScript) "Debe existir scripts/compactacion.ps1"
 
@@ -65,39 +65,42 @@ Probar "auto-compact-40/S01 Umbral definido en un solo lugar / Un unico lugar co
         $esperadas = Obtener-CompactacionesEsperadas -Destino $temp
         $claude = $esperadas | Where-Object { $_.CLI -eq "claude" } | Select-Object -First 1
         $agy = $esperadas | Where-Object { $_.CLI -eq "agy" } | Select-Object -First 1
-        Afirmar ($null -ne $claude -and $claude.ValorPct -eq "40") "Valor esperado para Claude debe ser '40'"
+        Afirmar ($null -ne $claude -and $claude.ValorEnabled -eq $false) "ValorEnabled para Claude debe ser false"
+        Afirmar (-not $claude.ContainsKey("ValorPct")) "Claude no debe incluir ValorPct"
         Afirmar ($null -ne $agy -and $agy.Valor -eq "40%") "Valor esperado para agy debe ser '40%'"
     }
 }
 
-# test-plan: auto-compact-40/S02
-Probar "auto-compact-40/S02 Compactacion de Claude Code / Destino sin settings.json" {
+# test-plan: claude-sin-auto-compact/S02
+Probar "claude-sin-auto-compact/S02 Compactacion de Claude Code / Destino sin settings.json" {
     Limpiar-EntornoPrueba
     Con-CarpetaTemporal { param($temp)
         $res = Ejecutar-Instalar "-Destino `"$temp`" -SinVault"
         Afirmar ($res.ExitCode -eq 0) "ExitCode debe ser 0: $($res.Output)"
         $settingsPath = Join-Path $temp ".claude/settings.json"
         Afirmar (Test-Path $settingsPath) "Debe crearse .claude/settings.json"
-        $json = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        Afirmar ($json.autoCompactEnabled -eq $true) "autoCompactEnabled debe ser true"
-        Afirmar ($json.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE -eq "40") "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE debe ser '40'"
+        $json = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+        Afirmar ($json["autoCompactEnabled"] -eq $false) "autoCompactEnabled debe ser false"
+        $tieneUmbral = $json.ContainsKey("env") -and ($json["env"] -is [System.Collections.IDictionary]) -and $json["env"].ContainsKey("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE")
+        Afirmar (-not $tieneUmbral) "No debe tener env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"
     }
 }
 
-# test-plan: auto-compact-40/S03
-Probar "auto-compact-40/S03 Compactacion de Claude Code / Auto compact apagado" {
+# test-plan: claude-sin-auto-compact/S03
+Probar "claude-sin-auto-compact/S03 Compactacion de Claude Code / Auto compact prendido por una instalacion anterior" {
     Limpiar-EntornoPrueba
     Con-CarpetaTemporal { param($temp)
         $claudeDir = Join-Path $temp ".claude"
         New-Item -ItemType Directory -Path $claudeDir -Force | Out-Null
         $settingsPath = Join-Path $claudeDir "settings.json"
         $inicial = [ordered]@{
-            autoCompactEnabled = $false
+            autoCompactEnabled = $true
             model = "modelo-ejemplo"
             permissions = @{
                 allow = @("command(git status)")
             }
             env = @{
+                CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = "40"
                 OTRA_VARIABLE = "valor-ejemplo"
             }
         } | ConvertTo-Json -Depth 5
@@ -107,26 +110,26 @@ Probar "auto-compact-40/S03 Compactacion de Claude Code / Auto compact apagado" 
         Afirmar ($res.ExitCode -eq 0) "ExitCode debe ser 0: $($res.Output)"
         Afirmar ($res.Output -match "settings:\s*compactación Claude\s+distinta") "La fila debe mostrar distinta antes de escribir: $($res.Output)"
 
-        $json = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        Afirmar ($json.autoCompactEnabled -eq $true) "autoCompactEnabled debe quedar en true"
-        Afirmar ($json.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE -eq "40") "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE debe ser '40'"
-        Afirmar ($json.model -eq "modelo-ejemplo") "model no debe cambiar"
-        Afirmar ($json.permissions.allow[0] -eq "command(git status)") "permissions no debe cambiar"
-        Afirmar ($json.env.OTRA_VARIABLE -eq "valor-ejemplo") "OTRA_VARIABLE en env no debe cambiar"
+        $json = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+        Afirmar ($json["autoCompactEnabled"] -eq $false) "autoCompactEnabled debe quedar en false"
+        Afirmar (-not $json["env"].ContainsKey("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE")) "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE debe quitarse"
+        Afirmar ($json["model"] -eq "modelo-ejemplo") "model no debe cambiar"
+        Afirmar ($json["permissions"]["allow"][0] -eq "command(git status)") "permissions no debe cambiar"
+        Afirmar ($json["env"]["OTRA_VARIABLE"] -eq "valor-ejemplo") "OTRA_VARIABLE en env no debe cambiar"
     }
 }
 
-# test-plan: auto-compact-40/S04
-Probar "auto-compact-40/S04 Compactacion de Claude Code / Umbral distinto" {
+# test-plan: claude-sin-auto-compact/S04
+Probar "claude-sin-auto-compact/S04 Compactacion de Claude Code / Apagado con el umbral anterior" {
     Limpiar-EntornoPrueba
     Con-CarpetaTemporal { param($temp)
         $claudeDir = Join-Path $temp ".claude"
         New-Item -ItemType Directory -Path $claudeDir -Force | Out-Null
         $settingsPath = Join-Path $claudeDir "settings.json"
         $inicial = [ordered]@{
-            autoCompactEnabled = $true
+            autoCompactEnabled = $false
             env = @{
-                CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = "70"
+                CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = "40"
             }
         } | ConvertTo-Json -Depth 5
         Set-Content -LiteralPath $settingsPath -Value $inicial -Encoding UTF8
@@ -135,13 +138,14 @@ Probar "auto-compact-40/S04 Compactacion de Claude Code / Umbral distinto" {
         Afirmar ($res.ExitCode -eq 0) "ExitCode debe ser 0: $($res.Output)"
         Afirmar ($res.Output -match "settings:\s*compactación Claude\s+distinta") "La fila debe mostrar distinta"
 
-        $json = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        Afirmar ($json.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE -eq "40") "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE debe actualizarse a '40'"
+        $json = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+        Afirmar ($json["autoCompactEnabled"] -eq $false) "autoCompactEnabled debe seguir en false"
+        Afirmar (-not $json.ContainsKey("env")) "env debe quitarse al quedar vacio"
     }
 }
 
-# test-plan: auto-compact-40/S05
-Probar "auto-compact-40/S05 Compactacion de Claude Code / Dato invalido: settings.json que no es JSON" {
+# test-plan: claude-sin-auto-compact/S05
+Probar "claude-sin-auto-compact/S05 Compactacion de Claude Code / Dato invalido: settings.json que no es JSON" {
     Limpiar-EntornoPrueba
     Con-CarpetaTemporal { param($temp)
         $claudeDir = Join-Path $temp ".claude"
@@ -159,8 +163,8 @@ Probar "auto-compact-40/S05 Compactacion de Claude Code / Dato invalido: setting
     }
 }
 
-# test-plan: auto-compact-40/S06
-Probar "auto-compact-40/S06 Compactacion de Claude Code / Instalar dos veces" {
+# test-plan: claude-sin-auto-compact/S06
+Probar "claude-sin-auto-compact/S06 Compactacion de Claude Code / Instalar dos veces" {
     Limpiar-EntornoPrueba
     Con-CarpetaTemporal { param($temp)
         $res1 = Ejecutar-Instalar "-Destino `"$temp`" -SinVault"
@@ -219,8 +223,8 @@ Probar "auto-compact-40/S09 Compactacion de agy / Maquina sin agy" {
     }
 }
 
-# test-plan: auto-compact-40/S10
-Probar "auto-compact-40/S10 Simular y Comprobar / Simular no escribe" {
+# test-plan: claude-sin-auto-compact/S07
+Probar "claude-sin-auto-compact/S07 Simular y Comprobar / Simular no escribe" {
     Limpiar-EntornoPrueba
     Con-CarpetaTemporal { param($temp)
         New-Item -ItemType Directory -Path (Join-Path $temp ".gemini/antigravity-cli") -Force | Out-Null
@@ -254,8 +258,8 @@ Probar "auto-compact-40/S11 Compactacion de agy / Tests aislados del registro" {
     }
 }
 
-# test-plan: auto-compact-40/S12
-Probar "auto-compact-40/S12 Simular y Comprobar / Comprobar con la compactacion apagada" {
+# test-plan: claude-sin-auto-compact/S08
+Probar "claude-sin-auto-compact/S08 Simular y Comprobar / Comprobar con la compactacion prendida" {
     Limpiar-EntornoPrueba
     Con-CarpetaTemporal { param($temp)
         $res1 = Ejecutar-Instalar "-Destino `"$temp`" -SinVault"
@@ -263,7 +267,7 @@ Probar "auto-compact-40/S12 Simular y Comprobar / Comprobar con la compactacion 
 
         $settingsPath = Join-Path $temp ".claude/settings.json"
         $json = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
-        $json["autoCompactEnabled"] = $false
+        $json["autoCompactEnabled"] = $true
         ($json | ConvertTo-Json -Depth 10) | Set-Content -LiteralPath $settingsPath -Encoding UTF8
 
         $res2 = Ejecutar-Instalar "-Destino `"$temp`" -SinVault -Comprobar"
@@ -272,8 +276,8 @@ Probar "auto-compact-40/S12 Simular y Comprobar / Comprobar con la compactacion 
     }
 }
 
-# test-plan: auto-compact-40/S13
-Probar "auto-compact-40/S13 Simular y Comprobar / Comprobar con todo igual" {
+# test-plan: claude-sin-auto-compact/S09
+Probar "claude-sin-auto-compact/S09 Simular y Comprobar / Comprobar con todo igual" {
     Limpiar-EntornoPrueba
     Con-CarpetaTemporal { param($temp)
         New-Item -ItemType Directory -Path (Join-Path $temp ".gemini/antigravity-cli") -Force | Out-Null
@@ -287,14 +291,17 @@ Probar "auto-compact-40/S13 Simular y Comprobar / Comprobar con todo igual" {
     }
 }
 
-# test-plan: auto-compact-40/S14
-Probar "auto-compact-40/S14 La compactacion esta documentada / Guias con la compactacion" {
+# test-plan: claude-sin-auto-compact/S10
+Probar "claude-sin-auto-compact/S10 La compactacion esta documentada / Guias con la compactacion" {
     $readme = Get-Content -LiteralPath "$repoRoot/README.md" -Raw -Encoding UTF8
     $modoUso = Get-Content -LiteralPath "$repoRoot/docs/modo-de-uso.md" -Raw -Encoding UTF8
     foreach ($guia in @(@{ Nombre = "README.md"; Texto = $readme }, @{ Nombre = "docs/modo-de-uso.md"; Texto = $modoUso })) {
-        Afirmar ($guia.Texto.Contains("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE")) "$($guia.Nombre) debe nombrar CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"
+        Afirmar ($guia.Texto.Contains("autoCompactEnabled: false")) "$($guia.Nombre) debe nombrar autoCompactEnabled: false"
+        Afirmar ($guia.Texto.Contains("/clear")) "$($guia.Nombre) debe nombrar /clear"
+        Afirmar ($guia.Texto.Contains("/compact")) "$($guia.Nombre) debe nombrar /compact"
         Afirmar ($guia.Texto.Contains("AGY_CLI_AUTO_COMPACT_OVERRIDE")) "$($guia.Nombre) debe nombrar AGY_CLI_AUTO_COMPACT_OVERRIDE"
         Afirmar ($guia.Texto -match "scripts[/\\]compactacion\.ps1") "$($guia.Nombre) debe nombrar scripts/compactacion.ps1"
+        Afirmar (-not $guia.Texto.Contains("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE")) "$($guia.Nombre) no debe decir que Claude Code queda al 40% con CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"
         Afirmar ($guia.Texto -match "reiniciar.*Claude Code.*agy|reiniciar.*agy.*Claude Code") "$($guia.Nombre) debe indicar que hay que reiniciar Claude Code y agy"
     }
 }

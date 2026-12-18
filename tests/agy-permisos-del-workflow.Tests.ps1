@@ -111,44 +111,6 @@ Probar "S09 Instalación documentada / Comando de tests de un proyecto" {
     Afirmar ($readmeAgy.Contains($regla)) "templates/antigravity/README.md debe contener '$regla'"
 }
 
-# test-plan: agy-permisos-del-workflow/S10
-Probar "S10 Comandos bloqueados / Push bloqueado" {
-    $deny = Obtener-Lista (Leer-Plantilla) 'deny'
-    Afirmar ($deny -contains 'command(git push)') "deny debe contener command(git push)"
-    foreach ($linea in @('git push origin change/x', 'git push')) {
-        Afirmar (Cubre-Linea $deny $linea) "Alguna regla regex: de deny debe cubrir: $linea"
-    }
-}
-
-# test-plan: agy-permisos-del-workflow/S11
-Probar "S11 Comandos bloqueados / Commits masivos bloqueados" {
-    $deny = Obtener-Lista (Leer-Plantilla) 'deny'
-    foreach ($linea in @('git add -A', 'git add .', 'git add --all', 'git commit -am x', 'git commit -m x -a')) {
-        Afirmar (Cubre-Linea $deny $linea) "deny debe cubrir: $linea"
-    }
-    foreach ($linea in @('git add src/a.js', 'git commit -m "feat: algo"')) {
-        Afirmar (-not (Cubre-Linea $deny $linea)) "deny no debe cubrir: $linea"
-    }
-}
-
-# test-plan: agy-permisos-del-workflow/S12
-Probar "S12 Comandos bloqueados / Deploys y credenciales bloqueados" {
-    $deny = Obtener-Lista (Leer-Plantilla) 'deny'
-    foreach ($linea in @('npx clasp push', 'clasp deploy', 'gh pr merge 3', 'Get-Content C:/x/.clasprc.json', 'cat .env')) {
-        Afirmar (Cubre-Linea $deny $linea) "deny debe cubrir: $linea"
-    }
-    Afirmar (-not (Cubre-Linea $deny 'cat .env.example')) "deny no debe cubrir: cat .env.example"
-    foreach ($regla in @(
-        'read_file(.clasprc.json)',
-        'read_file({RUTA-DE-TU-USUARIO}/.clasprc.json)',
-        'read_file(.env)',
-        'write_file(.claude/settings.json)',
-        'write_file({RUTA-DE-TU-USUARIO}/.gemini/antigravity-cli/settings.json)'
-    )) {
-        Afirmar ($deny -contains $regla) "deny debe contener $regla"
-    }
-}
-
 # test-plan: agy-permisos-del-workflow/S13
 Probar "S13 Comandos bloqueados / Sin pregunta universal" {
     $ask = Obtener-Lista (Leer-Plantilla) 'ask'

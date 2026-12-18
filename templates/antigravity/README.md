@@ -32,12 +32,12 @@ Configuración por máquina para **Antigravity CLI** (`agy`).
 
 ## Baseline de permisos del Agente (`settings.json`)
 
-La configuración personal del CLI del Agente (`.gemini/`) no se versiona en este repo: contiene rutas de la máquina, workspaces y permisos. Lo que sí se replica en cada máquina es esta baseline (spec `agent-cli-permissions`, ADR 0010):
+La configuración personal del CLI del Agente (`.gemini/`) no se versiona en este repo: contiene rutas de la máquina, workspaces y permisos. Lo que sí se replica en cada máquina es esta baseline (spec `agent-cli-permissions`, ADR 0011):
 
-- `toolPermission` en `always-proceed` y `agentMode` en `accept-edits`: el Agente corre todos los comandos y ediciones sin preguntar, salvo lo que bloquea `deny`.
+- `toolPermission` en `always-proceed`, `agentMode` en `accept-edits` y `deny` vacío: el Agente corre todos los comandos y ediciones sin preguntar y sin bloqueos.
 - `artifactReviewPolicy` en `always-proceed` y `allowNonWorkspaceAccess` en `true`.
 - `allow`: lectura (`cat`, `ls`, `grep`, `Get-Content` y parecidos), git de solo lectura (`git status`, `git diff`, `git log`, `git show`, `git branch`, `git check-ignore`, `git rev-parse`, `git ls-files`), `git restore`, `git add` y `git commit` con archivos explícitos, `openspec` y los comandos de tests (`npm test`, `npx jest`, `pytest`, `pwsh -NoProfile -File tests/ejecutar.ps1`). No hay shells (`powershell`, `cmd.exe`, `bash`) en la lista. Con `always-proceed` esta lista no decide: queda armada para la máquina que vuelva a `request-review`.
-- `deny`: `git push` (literal, con `git -C` o dentro de una shell como `bash -c`, `pwsh -Command`, `cmd /c`), commits masivos (`git add -A`, `git add .`, `git commit -a`), deploys de Apps Script (`clasp push`, `clasp deploy`, `npx clasp`), `clasp login`, `npm publish`, `gh pr merge`, `gh auth switch`, la lectura de `.clasprc.json` y `.env`, y la escritura de la configuración de Claude y de agy.
+- `deny`: vacío (ADR 0011). El Agente puede pushear, deployar, mergear, cambiar la cuenta de `gh` y leer credenciales sin preguntar; eso queda en manos de las reglas del Agente y del verify.
 - `ask`: vacío. Cualquier regla en `ask` vuelve a frenar el apply, y un `command(*)` en `ask` hace preguntar por todo, aunque el comando esté en `allow`.
 - Entrada `statusLine`: la instala y configura automáticamente `scripts/instalar.ps1` con `"enabled": true` apuntando a `scratch/statusline.bat`.
 
@@ -47,7 +47,6 @@ La configuración personal del CLI del Agente (`.gemini/`) no se versiona en est
 
 **Completar después de copiar la plantilla** (los valores reales no se versionan):
 - `trustedWorkspaces`: reemplazar el ejemplo (`{RUTA-A-TUS-PROYECTOS}\\{proyecto}`) por una entrada por cada carpeta de proyecto de confianza de esa máquina (barras invertidas dobles en JSON). La ruta de `statusLine` la resuelve automáticamente `scripts/instalar.ps1`.
-- `{RUTA-DE-TU-USUARIO}` en `deny`: la carpeta de usuario de la máquina, con `/` y sin letra de unidad.
 
 **No incluye** el modelo (`model`) ni el esquema de colores (`colorScheme`): son preferencias de cada máquina.
 
@@ -59,8 +58,7 @@ La configuración personal del CLI del Agente (`.gemini/`) no se versiona en est
 2. Reemplazar `permissions`, `toolPermission` y `agentMode` por los de `templates/antigravity/settings.json`.
 3. Conservar `trustedWorkspaces`, `statusLine`, `model` y `colorScheme` de la máquina.
 4. Si `ask` tiene `command(*)`, quitarlo: hace preguntar por todo, aunque el comando esté en `allow`.
-5. Completar `{RUTA-DE-TU-USUARIO}` en `deny` con `/` y sin letra de unidad.
-6. Reiniciar el CLI.
+5. Reiniciar el CLI.
 
 ### Sumar el comando de tests de un proyecto
 
@@ -71,7 +69,7 @@ Si un proyecto corre sus tests con un comando que no está en la plantilla, se s
 
 En el archivo JSON las barras invertidas van dobles, como en la plantilla: `"command(regex:uv run pytest[^;&|<>$\\x60\\r\\n]*)"`.
 
-> **Ojo:** con `always-proceed`, `deny` es lo único que frena, y se puede esquivar escribiendo el comando de otra forma (por ejemplo, con `$(...)` o un alias). Si preferís que el Agente pregunte por lo que no está en `allow`, cambiá solo `toolPermission` a `request-review`: la allowlist ya está armada.
+> **Ojo:** con `deny` vacío nada frena al Agente: puede pushear, deployar, mergear y leer credenciales sin preguntar. Para volver a los bloqueos, copiá `permissions.deny` de la plantilla del ADR 0010 (`git show 63dbaaa:templates/antigravity/settings.json`) y completá `{RUTA-DE-TU-USUARIO}`. Si preferís que el Agente pregunte por lo que no está en `allow`, cambiá solo `toolPermission` a `request-review`: la allowlist ya está armada.
 
 ## Barra de estado
 

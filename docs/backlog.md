@@ -2,13 +2,13 @@
 
 # Backlog — sdd-global-config
 
-Generado el 15/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
+Generado el 18/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
 
 ## Prioridad alta
 
 | Issue | Título | Tipo |
 |---|---|---|
-| [#95](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/95) | [chore] Apagar la compactación automática de Claude Code en instalar.ps1 | feature |
+| [#97](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/97) | [chore] Plantilla de Antigravity sin bloqueos (deny vacío) | feature |
 
 ## Prioridad media
 

@@ -1,6 +1,6 @@
 # 0010. Agente sin preguntas, con bloqueos
 
-Estado: aceptada
+Estado: reemplazada por 0011
 Fecha: 2026-12-14
 Change: agy-always-proceed
 Reemplaza a: 0009

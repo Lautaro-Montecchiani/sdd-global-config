@@ -84,7 +84,12 @@ La barra SHALL NOT fallar ante una entrada vacía o un JSON inválido.
 - **AND** ninguno contiene `C:\Users`, `C:/Users` ni un nombre de usuario
 
 ### Requirement: La instalación por máquina está documentada
-El `README.md`, `templates/antigravity/README.md` y la guía de uso (`docs/modo-de-uso.md`) SHALL describir la instalación por máquina de la plantilla de permisos, indicando el destino y los valores que hay que completar, y SHALL decir que la barra de estado (scripts y `statusLine`) la instala `scripts/instalar.ps1`, sin pedirle al CLI que la genere. SHALL indicar qué hacer si la barra no aparece: correr `instalar.ps1`, que vuelve a poner `statusLine.enabled` en `true` cuando es la barra del repo, y reiniciar el CLI. `README.md` y `docs/modo-de-uso.md` SHALL decir que con la plantilla el Agente corre sin preguntar salvo lo que bloquea `deny`. `templates/antigravity/README.md` SHALL explicar además qué bloquea la plantilla; que con `always-proceed` la allowlist no decide y `deny` se puede esquivar escribiendo el comando de otra forma; cómo volver a `request-review` cambiando solo `toolPermission`; cómo actualizar un `settings.json` que ya existe (reemplazar `permissions`, `toolPermission` y `agentMode` por los de la plantilla y quitar `command(*)` de `ask`); cómo completar los placeholders `{RUTA-DE-TU-USUARIO}` de `deny` (con barras `/` y sin letra de unidad en Windows), y cómo sumar el comando de tests de un proyecto en las dos formas.
+El `README.md`, `templates/antigravity/README.md` y la guía de uso (`docs/modo-de-uso.md`) SHALL describir la instalación por máquina de la plantilla de permisos, indicando el destino y los valores que hay que completar, y SHALL decir que la barra de estado (scripts y `statusLine`) la instala `scripts/instalar.ps1`, sin pedirle al CLI que la genere. SHALL indicar qué hacer si la barra no aparece: correr `instalar.ps1`, que vuelve a poner `statusLine.enabled` en `true` cuando es la barra del repo, y reiniciar el CLI. `README.md` y `docs/modo-de-uso.md` SHALL decir que con la plantilla el Agente corre todo sin preguntar y con `deny` vacío. `templates/antigravity/README.md` SHALL explicar además:
+- que `deny` va vacío y que el push, los deploys, el merge, el cambio de cuenta de `gh` y la lectura de credenciales dependen solo de las reglas del Agente y del verify;
+- que con `always-proceed` la allowlist no decide;
+- cómo volver a los bloqueos (los `deny` del ADR 0010) y cómo volver a `request-review` cambiando solo `toolPermission`;
+- cómo actualizar un `settings.json` que ya existe: reemplazar `permissions`, `toolPermission` y `agentMode` por los de la plantilla y quitar `command(*)` de `ask`;
+- cómo sumar el comando de tests de un proyecto en las dos formas.
 
 #### Scenario: Pasos de instalación visibles
 - **WHEN** se lee la sección de setup por máquina del `README.md` y de `docs/modo-de-uso.md`
@@ -101,16 +106,19 @@ El `README.md`, `templates/antigravity/README.md` y la guía de uso (`docs/modo-
 - **WHEN** se lee `templates/antigravity/README.md`
 - **THEN** explica que hay que reemplazar `permissions`, `toolPermission` y `agentMode` por los de la plantilla
 - **AND** advierte que `command(*)` en `ask` hace que agy pregunte por todos los comandos, aunque estén en `allow`
+- **AND** no pide completar `{RUTA-DE-TU-USUARIO}` en `deny`
 
 #### Scenario: Riesgo y vuelta atrás documentados
 - **WHEN** se lee `templates/antigravity/README.md`
 - **THEN** nombra `always-proceed` y `request-review`
-- **AND** tiene una línea que advierte que `deny` se puede esquivar
+- **AND** dice que `deny` va vacío y que el Agente puede pushear, deployar, mergear y leer credenciales sin preguntar
+- **AND** explica cómo volver a los bloqueos del ADR 0010
 
 #### Scenario: Guías sin la descripción vieja
 - **WHEN** se leen `README.md` y `docs/modo-de-uso.md`
-- **THEN** nombran `always-proceed`
+- **THEN** nombran `always-proceed` y dicen que `deny` va vacío
 - **AND** no dicen que el Agente "corre solo" la lectura, git, `openspec` y los tests
+- **AND** no dicen que `deny` le bloquea `git push`
 
 #### Scenario: Comando de tests de un proyecto
 - **WHEN** se lee `templates/antigravity/README.md`
@@ -132,44 +140,8 @@ El setup por máquina de `README.md`, `templates/cursor/README.md` y `docs/modo-
 - **WHEN** se lee esta spec después del change
 - **THEN** siguen vigentes los requisitos de baseline de permisos, allowlist, workspaces de confianza, barra de estado e instalación por máquina de Antigravity
 
-### Requirement: Comandos y archivos bloqueados para el Agente
-La plantilla SHALL incluir en `permissions.deny`, en forma de prefijo y en forma `regex:` de línea completa:
-- `git push` con cualquier argumento;
-- commits masivos: `git add -A`, `git add --all`, `git add .`, `git commit -a`, `git commit -am` y `git commit --all`;
-- deploys y sesiones de despliegue: `clasp push`, `clasp deploy`, `clasp create-deployment`, `clasp login`, `clasp logout`, `npx clasp`, `npx @google/clasp` y `npm publish`;
-- acciones que son del usuario: `gh pr merge` y `gh auth switch`;
-- comandos cuyo argumento es `.clasprc.json` o `.env`.
-
-SHALL incluir además, solo en forma `regex:` de línea completa, `git push` escrito con `git -C <ruta>` (con la ruta entre comillas o sin ellas) y `git push` dentro de una shell (`bash`, `sh`, `pwsh`, `powershell` o `cmd`, con o sin `.exe`), porque con `always-proceed` esas formas correrían sin preguntar.
-
-SHALL incluir también `read_file(.clasprc.json)`, `read_file({RUTA-DE-TU-USUARIO}/.clasprc.json)`, `read_file(.env)`, `write_file(.claude/settings.json)` y `write_file({RUTA-DE-TU-USUARIO}/.gemini/antigravity-cli/settings.json)`. `permissions.ask` SHALL NOT contener `command(*)`. Como agy evalúa deny antes que ask y allow, un comando bloqueado no corre aunque empiece con un comando permitido.
-
-#### Scenario: Push bloqueado
-- **WHEN** se evalúan las reglas `regex:` de `deny` contra la línea completa `git push origin change/x`
-- **THEN** alguna la cubre
-- **AND** `deny` contiene `command(git push)`
-
-#### Scenario: Push con rodeos bloqueado
-- **WHEN** se evalúan las reglas `regex:` de `deny` contra `git -C C:/x/repo push origin main`, `git -C "C:/mis proyectos/repo" push`, `bash -c "git push"`, `pwsh -Command "git push origin x"` y `cmd.exe /c git push`
-- **THEN** alguna cubre cada una
-- **AND** ninguna cubre `git -C C:/x/repo status`, `git commit -m "feat: push de la barra"` ni `pwsh -NoProfile -File tests/ejecutar.ps1`
-
-#### Scenario: Commits masivos bloqueados
-- **WHEN** se evalúan las reglas `regex:` de `deny` contra `git add -A`, `git add .`, `git commit -am x` y `git commit -m x -a`
-- **THEN** alguna cubre cada una
-- **AND** ninguna cubre `git add src/a.js` ni `git commit -m "feat: algo"`
-
-#### Scenario: Deploys y credenciales bloqueados
-- **WHEN** se evalúan las reglas `regex:` de `deny` contra `npx clasp push`, `clasp deploy`, `Get-Content C:/x/.clasprc.json` y `cat .env`
-- **THEN** alguna cubre cada una
-- **AND** ninguna cubre `cat .env.example`
-
-#### Scenario: Sin pregunta universal
-- **WHEN** se lee `permissions.ask` de `templates/antigravity/settings.json`
-- **THEN** no contiene `command(*)`
-
 ### Requirement: Baseline de permisos sin preguntas en una máquina nueva
-Una máquina que use esta configuración SHALL tener en `~/.gemini/antigravity-cli/settings.json` los valores `toolPermission` en `always-proceed`, `agentMode` en `accept-edits`, `artifactReviewPolicy` en `always-proceed` y `allowNonWorkspaceAccess` en `true`. Con `always-proceed`, el CLI corre sin preguntar todo comando que no coincida con `ask` o `deny`: la allowlist no decide y queda para la máquina que prefiera `request-review`. La plantilla SHALL dejar `permissions.ask` vacío, para que el Agente no se frene a pedir confirmación en medio de un apply.
+Una máquina que use esta configuración SHALL tener en `~/.gemini/antigravity-cli/settings.json` los valores `toolPermission` en `always-proceed`, `agentMode` en `accept-edits`, `artifactReviewPolicy` en `always-proceed` y `allowNonWorkspaceAccess` en `true`. Con `always-proceed` y `deny` vacío, el CLI corre sin preguntar y sin bloqueos todo comando que no coincida con `ask`: la allowlist no decide y queda para la máquina que prefiera `request-review`. La plantilla SHALL dejar `permissions.ask` vacío, para que el Agente no se frene a pedir confirmación en medio de un apply.
 
 #### Scenario: Permisos replicados desde la plantilla
 - **WHEN** se instala `templates/antigravity/settings.json` en una máquina nueva
@@ -179,3 +151,18 @@ Una máquina que use esta configuración SHALL tener en `~/.gemini/antigravity-c
 - **WHEN** se leen `toolPermission` y `permissions.ask` de `templates/antigravity/settings.json`
 - **THEN** `toolPermission` no es `request-review` ni `strict`
 - **AND** `permissions.ask` no tiene ninguna regla
+
+### Requirement: Plantilla sin bloqueos
+`templates/antigravity/settings.json` SHALL tener `permissions.deny` como una lista vacía: el Agente no tiene bloqueos técnicos. El push, los deploys, el merge, el cambio de cuenta de `gh` y la lectura de credenciales quedan regidos solo por las reglas de ejecución del Agente y por el verify. `permissions.ask` SHALL NOT contener `command(*)`. `permissions.allow` SHALL conservar sus reglas.
+
+#### Scenario: Deny vacío
+- **WHEN** se lee `permissions.deny` de `templates/antigravity/settings.json`
+- **THEN** la clave existe y es una lista sin reglas
+
+#### Scenario: Allowlist conservada
+- **WHEN** se lee `permissions.allow` de `templates/antigravity/settings.json`
+- **THEN** contiene `command(git status)` y `command(regex:openspec[^;&|<>$\x60\r\n]*)`
+
+#### Scenario: Sin pregunta universal
+- **WHEN** se lee `permissions.ask` de `templates/antigravity/settings.json`
+- **THEN** no contiene `command(*)`

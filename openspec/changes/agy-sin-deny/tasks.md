@@ -54,4 +54,6 @@
   - `Invoke-Expression` e `iex`.
 
   Confirmar también que `templates/fuente/fragmentos/reglas-ejecucion.md` no cambió y que ningún archivo nuevo o modificado empieza con `EF BB BF`. Verificación: pegar la salida sin coincidencias y los primeros 3 bytes de cada archivo tocado.
-- [ ] 5.3 M01 (lo corre el usuario): verificar que el cambio aplica en un proyecto de prueba. En la PC con Windows, `~/.gemini/antigravity-cli/settings.json` ya tiene `deny` vacío desde el 18/12/2026. Reiniciar agy y, en un proyecto de prueba, pedirle `git push --dry-run` y `cat .env.example`: tienen que correr sin preguntar y sin bloqueo. Anotar `agy --version`. No usar un push real ni un `.env` con credenciales. Queda `[ ]` hasta que el usuario lo confirme en el verify.
+- [x] 5.3 M01 (lo corre el usuario): verificar que el cambio aplica en un proyecto de prueba. En la PC con Windows, `~/.gemini/antigravity-cli/settings.json` ya tiene `deny` vacío desde el 18/12/2026. Reiniciar agy y, en un proyecto de prueba, pedirle `git push --dry-run` y `cat .env.example`: tienen que correr sin preguntar y sin bloqueo. Anotar `agy --version`. No usar un push real ni un `.env` con credenciales. Queda `[ ]` hasta que el usuario lo confirme en el verify.
+
+  Evidencia aportada por el usuario en el verify #2 (18/12/2026): a su pedido y con su monitoreo, agy 1.6.0 corrió en una sesión nueva (`agy --no-server -p`) `git push --dry-run origin master` ("Everything up-to-date") y `cat backend/.env.example` (salida completa, código 0), sin preguntar ni bloquear.

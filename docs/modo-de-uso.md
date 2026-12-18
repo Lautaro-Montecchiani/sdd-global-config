@@ -130,7 +130,7 @@ Seguí a continuación **solo el bloque del agente que uses** (Antigravity o Cur
 
 `templates\antigravity\GEMINI.md` se instala automáticamente en `~/.gemini/GEMINI.md` con `scripts\instalar.ps1` si la carpeta `~/.gemini` existe en la máquina.
 
-La plantilla trae los permisos del workflow: con `toolPermission` en `always-proceed`, el Agente corre todo sin preguntar, y `deny` le bloquea `git push`, deploys, commits masivos y lecturas de credenciales. En una máquina que ya tiene `settings.json`, seguí "Actualizar una máquina que ya tiene settings.json" de `templates/antigravity/README.md`.
+La plantilla trae los permisos del workflow: con `toolPermission` en `always-proceed` y `deny` vacío, el Agente corre todo sin preguntar y sin bloqueos. En una máquina que ya tiene `settings.json`, seguí "Actualizar una máquina que ya tiene settings.json" de `templates/antigravity/README.md`.
 
 ```powershell
 # Baseline de permisos del Agente (no sobrescribir un settings.json existente: fusionar a mano)

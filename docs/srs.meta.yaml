@@ -10,8 +10,9 @@ ids:
       Barra de estado especificada por comportamiento: "3.5.1.5"
       La instalación por máquina está documentada: "3.5.1.6"
       Permisos de ejecución del Agente en Cursor documentados: "3.5.1.7"
-      Comandos y archivos bloqueados para el Agente: "3.5.1.8"
+      Comandos y archivos bloqueados para el Agente: "3.5.1.8"  # retirado por agy-sin-deny; el ID no se reasigna
       Baseline de permisos sin preguntas en una máquina nueva: "3.5.1.9"
+      Plantilla sin bloqueos: "3.5.1.10"
   doc-folder-structure:
     cap_id: "3.5.2"
     reqs:
@@ -279,6 +280,7 @@ exceptions: {}
 issues:
   "3.5.1.8": 88
   "3.5.1.9": 90
+  "3.5.1.10": 97
   "3.5.20.1": 52
   "3.5.20.2": 52
   "3.5.20.3": 52

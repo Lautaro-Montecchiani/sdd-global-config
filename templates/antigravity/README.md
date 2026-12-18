@@ -32,7 +32,7 @@ Configuración por máquina para **Antigravity CLI** (`agy`).
 
 ## Baseline de permisos del Agente (`settings.json`)
 
-La configuración personal del CLI del Agente (`.gemini/`) no se versiona en este repo: contiene rutas de la máquina, workspaces y permisos. Lo que sí se replica en cada máquina es esta baseline (spec `agent-cli-permissions`, ADR 0010):
+La configuración personal del CLI del Agente (`.gemini/`) no se versiona en este repo: contiene rutas de la máquina, workspaces y permisos. Lo que sí se replica en cada máquina es esta baseline (spec `agent-cli-permissions`, ADR 0011):
 
 - `toolPermission` en `always-proceed`, `agentMode` en `accept-edits` y `deny` vacío: el Agente corre todos los comandos y ediciones sin preguntar y sin bloqueos.
 - `artifactReviewPolicy` en `always-proceed` y `allowNonWorkspaceAccess` en `true`.

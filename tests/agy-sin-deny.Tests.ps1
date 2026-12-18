@@ -1,4 +1,4 @@
-﻿# tests/agy-sin-deny.Tests.ps1
+# tests/agy-sin-deny.Tests.ps1
 
 . "$PSScriptRoot/apoyo.ps1"
 

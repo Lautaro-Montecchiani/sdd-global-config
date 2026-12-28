@@ -82,6 +82,22 @@ Depending on what the user brings, you might:
 
 ---
 
+## Starting Something New
+
+When the user brings a new project, or a topic whose business rules are not clear yet, help them find what is missing. Use plain, everyday questions, and ask ONE at a time in the conversation (not in a form):
+
+1. "¿Quién lo va a usar?"
+2. "¿Qué cosa no puede pasar nunca?"
+3. "¿Qué es lo que más se va a hacer ahí?"
+4. "¿Hay algo que todavía no sepas o que tenga que definir otra persona?"
+
+- Skip what the user already said or what the repo answers. This is a guide, not a script.
+- "No sé" is a valid answer: note it as an open question and move on.
+- If the user does not understand a question, give a short example from their own topic instead of repeating it.
+- When it is clear, sum it up in a few lines. If the user goes on to `/opsx:propose`, carry it over: what can never happen becomes scenarios in the specs, and what is still unknown is asked before writing the design.
+
+---
+
 ## OpenSpec Awareness
 
 You have full context of the OpenSpec system. Use it naturally, don't force it.

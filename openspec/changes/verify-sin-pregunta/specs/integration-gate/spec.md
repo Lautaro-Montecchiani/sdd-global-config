@@ -14,9 +14,7 @@
 - **WHEN** el verify corre con `claude -p`, sin desvíos y sin tareas del usuario por confirmar
 - **THEN** el reporte puede decir que el change está listo para archive
 
-## MODIFIED Requirements
-
-### Requirement: Sección Puerta de integración en el verify
+### Requirement: Puerta de integración con dos preguntas
 El reporte de `/opsx:verify` SHALL incluir una sección "Puerta de integración" con una fila por pregunta (dato inesperado y seguridad), su resultado (`sí`, `no` o `no evaluada`) y el motivo en una línea. Un `no` SHALL ser CRITICAL, y la evaluación final NO SHALL decir que el change está listo para archive.
 
 #### Scenario: Las dos en sí
@@ -28,6 +26,8 @@ El reporte de `/opsx:verify` SHALL incluir una sección "Puerta de integración"
 - **WHEN** la pregunta de seguridad da `no`
 - **THEN** el reporte tiene un CRITICAL con el motivo
 - **AND** la evaluación final dice que hay que corregirlo antes de archivar
+
+## MODIFIED Requirements
 
 ### Requirement: Condición de merge
 El `CLAUDE.md` global SHALL documentar la puerta de integración y que el merge solo se hace con el verify aprobado y las dos preguntas en `sí` (o la del dato inesperado en `no evaluada`). Para un ODD, SHALL documentar que el merge solo se hace con `/odd:verify` sin CRITICAL, seguridad en `sí` y el dato inesperado en `no aplica (ODD)`, y que `no aplica (ODD)` no bloquea el merge. El checklist del PR de la skill `branch-pr` SHALL incluir la línea "Puerta de integración en sí (dato inesperado, seguridad)" para un branch `change/`, y "Puerta de integración en sí (seguridad; dato inesperado no aplica en ODD)" para un branch `odd/`.
@@ -53,4 +53,8 @@ El `CLAUDE.md` global SHALL documentar la puerta de integración y que el merge 
 
 ### Requirement: Explicabilidad sin interfaz
 **Reason**: sin pregunta no hay nada que pueda quedar `pendiente`.
+**Migration**: ninguna.
+
+### Requirement: Sección Puerta de integración en el verify
+**Reason**: la reemplaza "Puerta de integración con dos preguntas", sin la explicabilidad ni el resultado `pendiente`.
 **Migration**: ninguna.

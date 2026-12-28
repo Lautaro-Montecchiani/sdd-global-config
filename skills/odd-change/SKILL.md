@@ -139,12 +139,12 @@ Evaluar el diff contra la rama principal (`main` o `master`) según la siguiente
 | Test de spec | Si existe change de spec y el proyecto declara `comando` en `## Tests`: el diff no toca el test del requirement modificado | CRITICAL |
 | Re-clasificación | Algún criterio SDD (K1 a K10) no anotado en `## Clasificación` se cumple sobre el diff real (ej. cambio en specs, dependencias nuevas o datos) | CRITICAL "escalar a SDD" |
 | Tests | Si `## Tests` en `openspec/config.yaml` declara comando distinto de `ninguno`: falla algún test en la rama que no falla en la principal | CRITICAL |
-| Puerta de integración | Seguridad o explicabilidad resultan en `no` o `pendiente` | CRITICAL |
+| Puerta de integración | Seguridad resulta en `no` | CRITICAL |
 | Visión | El documento pedía actualizar `docs/arquitectura/vision.md` (por saldar una deuda) y el diff no lo toca | WARNING |
 
 ### Reglas específicas
 
-- **Puerta de integración en ODD:** La pregunta sobre datos externos queda en `no aplica (ODD)` porque K2 prohíbe que un ODD toque datos externos. Seguridad y explicabilidad deben evaluarse obligatoriamente con `sí`. La explicabilidad no evalúa el propio archivo `docs/odd/<nombre>.md`.
+- **Puerta de integración en ODD:** La pregunta sobre datos externos queda en `no aplica (ODD)` porque K2 prohíbe que un ODD toque datos externos. Seguridad debe evaluarse obligatoriamente con `sí`. El reporte incluye la explicación en simple de cada archivo, sin preguntar, salvo la del propio `docs/odd/<nombre>.md`.
 - **Alcance permitido:** El control de alcance permite siempre `openspec/changes/odd-<nombre>/`, `openspec/changes/archive/` y la spec de la capability declarada en el documento, como ya permite el documento `docs/odd/<nombre>.md`. Si existe el change mínimo de spec, también se permiten `docs/srs.md`, `docs/srs.meta.yaml` y `docs/diagramas/`. K7 no cuenta archivos de `openspec/`.
 - **Re-clasificación:** El control de re-clasificación no da CRITICAL por los criterios que `## Clasificación` anota como pasados por alto a pedido del usuario (solo pueden ser K4 a K8). Sí da CRITICAL por cualquier criterio que aparezca en el diff y no esté anotado. Si el diff activa K1 a K10 no anotados, se detiene la verificación con CRITICAL y se procede al escalado a SDD.
 

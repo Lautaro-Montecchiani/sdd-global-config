@@ -81,7 +81,7 @@ Open a Pull Request following the conventions of the SDD / ODD hybrid workflow.
    - [ ] El Agente completó todas las tareas en `tasks.md`
    - [ ] No hay secrets en el diff
    - [ ] Commits con formato `type: descripción` + `Spec-ID:`
-   - [ ] Puerta de integración en sí (dato inesperado, seguridad, explicabilidad)
+   - [ ] Puerta de integración en sí (dato inesperado, seguridad)
    - [ ] `/opsx:verify` pendiente de ejecutar
    - [ ] Archive hecho en la rama (specs sincronizadas y SRS si corresponde)
 
@@ -111,7 +111,7 @@ Open a Pull Request following the conventions of the SDD / ODD hybrid workflow.
    - [ ] El Agente completó todas las tareas en `docs/odd/{nombre}.md`
    - [ ] No hay secrets en el diff
    - [ ] Commits con formato `type: descripción` + `Spec-ID: odd-{nombre}`
-   - [ ] Puerta de integración en sí (seguridad, explicabilidad; dato inesperado no aplica en ODD)
+   - [ ] Puerta de integración en sí (seguridad; dato inesperado no aplica en ODD)
    - [ ] `/odd:verify` pendiente de ejecutar
    - [ ] Archive del change mínimo en el branch (si hay cambio de spec)
 

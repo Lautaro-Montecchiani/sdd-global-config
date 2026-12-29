@@ -40,7 +40,7 @@ Este rol se suma a las reglas vigentes sin cambiarlas. Claude no escribe código
 4. Cada change SDD tiene `proposal.md + design.md + specs/**/*.md + tasks.md`. Cada cambio ODD tiene un único `docs/odd/<nombre>.md` y, si modifica una spec, un change mínimo `openspec/changes/odd-<nombre>/` (`proposal.md` y delta con solo `## MODIFIED Requirements`).
 5. Cambios a specs → commit separado con trailer `Spec-ID: {nombre-change}`.
 6. El Agente implementa leyendo los artefactos OpenSpec del change activo.
-7. CI obliga: spec_lint → verify_spec_parity → unit+contract tests → security scans.
+7. El CI de cada PR (`pr-check.yml`) controla el nombre de la rama, el formato del título, el `Spec-ID` en el body y que no haya archivos sensibles por nombre (`.env`, `*.key`, etc.). No corre tests ni compara el código con las specs: eso lo hacen `/opsx:verify` y `/odd:verify`. Cada proyecto puede sumar tests y escaneos en otro workflow; `sdd-global-config` corre los suyos en `plantillas.yml`.
 8. Claude SIEMPRE anuncia handoff OpenSpec al finalizar propose: "Ejecutá en el Agente: `/openspec-apply-change {nombre}` (Antigravity) o `/opsx-apply {nombre}` (Cursor)".
 9. En SDD, los changes nuevos llevan `## Test Plan` en `design.md`, los tests llevan el marcador `test-plan: <nombre-change>/<ID>` (en el nombre, un comentario o el docstring), no se marca `[x]` una tarea con el test en rojo, y `/opsx:verify` ejecuta los tests. En ODD, cada criterio de aceptación declara su evidencia esperada y `/odd:verify` corre los tests si el proyecto los tiene.
 10. **Antes de crear cualquier artefacto de spec, verificar el tooling activo del proyecto.** Si `openspec` CLI está disponible, es el tooling canónico — ver sección "Modo OpenSpec" abajo.

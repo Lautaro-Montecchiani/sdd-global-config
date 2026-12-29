@@ -5,7 +5,7 @@ Configuración global del workflow SDD Híbrido (Claude arquitecto + Agente cons
 
 ## Contexto e integraciones
 - Actores: usuario del workflow, Claude (arquitecto de software), Agente (constructor: Antigravity, Cursor, Copilot u otro) y mantenedor de este repositorio.
-- Sistemas externos: OpenSpec CLI (artefactos y validación), GitHub (`gh`, PR y Actions), GitHub Projects (uno o más tableros Scrumban de usuario, elegidos por el dueño del repo, con `gh project`), vault de Obsidian versionado en git (contexto, notas y espejo de reglas), Copilot CLI y las carpetas de instalación `~/.claude/`, `~/.gemini/` y `~/.copilot/` de cada máquina.
+- Sistemas externos: OpenSpec CLI (artefactos y validación), GitHub (`gh`, PR y Actions), GitHub Projects (uno o más tableros Scrumban de usuario, elegidos por el dueño del repo, con `gh project`), vault de Obsidian versionado en git (contexto, notas y espejo de reglas), Antigravity CLI (agy -p, modo autónomo), Copilot CLI y las carpetas de instalación `~/.claude/`, `~/.gemini/` y `~/.copilot/` de cada máquina.
 
 ## Componentes
 - `.claude/CLAUDE.md`: reglas globales y única fuente donde se editan. Su bloque de reglas de ejecución del Agente se genera desde `templates/fuente/`. Se espeja en el vault, de donde lo leen Claude y el Agente; en `~/.claude/CLAUDE.md` se instala un archivo de carga (o la copia completa si no hay vault).
@@ -29,6 +29,7 @@ Configuración global del workflow SDD Híbrido (Claude arquitecto + Agente cons
 - [0007. Un tablero por dueño del repo con WIP y métricas globales](../adr/0007-un-tablero-por-dueno-del-repo.md)
 - [0008. Huella de skills y comandos en el espejo del vault](../adr/0008-huella-de-skills-y-comandos-en-el-espejo.md)
 - [0011. Agente sin bloqueos técnicos](../adr/0011-agente-sin-bloqueos-tecnicos.md)
+- [0012. Handoff autónomo con agy](../adr/0012-handoff-autonomo-con-agy.md)
 
 ## Hoja de ruta
 - [baja] `scripts/instalar.ps1` está en el umbral de aviso de `tamaño` (500 líneas) y mezcla la clasificación del espejo con lecturas de archivos y `git` — origen: ADR 0003 — propuesta: si pasa de 1000 líneas, evaluar `1-nucleo-funcional` y llevar la clasificación a funciones de `scripts/comun.ps1` — issue: #56

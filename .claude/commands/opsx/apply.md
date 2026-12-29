@@ -67,7 +67,9 @@ Announce the handoff to the Agent for an OpenSpec change. Claude is the architec
 
 6. **Announce handoff to the Agent — DO NOT write code**
 
-   Claude is the architect. Claude does NOT implement tasks.
+   Si el usuario pidió el modo autónomo (o usó `--auto`), seguí la sección `## Modo autónomo` más abajo en lugar de frenar.
+
+   Si no pidió el modo autónomo, Claude is the architect. Claude does NOT implement tasks.
    Announce the handoff clearly and stop:
 
    ```
@@ -111,6 +113,26 @@ Ejecutá en el Agente: `/openspec-apply-change <change-name>` (Antigravity) o `/
 El Agente deja una copia del resumen en `projects/<proyecto>/apply/` del vault; `/opsx:verify` la lee desde ahí.
 Cuando termine: `/opsx:verify <change-name>` aquí en Claude.
 ```
+
+## Modo autónomo
+
+1. **Cuándo:** el usuario lo pidió en la conversación o usó `--auto`. Si no, handoff manual.
+2. **Controles:** `agy --version` responde; la rama es `change/<nombre>` u `odd/<nombre>`; `git status --porcelain` está vacío. Si algo falla, handoff manual con el motivo.
+3. **Lanzar**, en segundo plano y desde la carpeta del repo (no desde un worktree: la nota de `apply\` usa el nombre de la carpeta):
+   - SDD: `agy -p "/openspec-apply-change <nombre>" --mode accept-edits --output-format json --print-timeout 60m`
+   - ODD: `agy -p "/odd-apply <nombre>" --mode accept-edits --output-format json --print-timeout 60m`
+   Mientras corre, Claude no cambia de rama ni edita el repo.
+4. **Al terminar:** mirar el código de salida, los commits nuevos, las tareas de `tasks.md` y la nota de `apply\`. En ODD, la evidencia está en el documento. Lo que diga el mensaje no alcanza.
+5. **Verificar:** `/branch-pr` si todavía no hay PR, y `/opsx:verify <nombre>` o `/odd:verify <nombre>`.
+6. **Corregir:** si hay observaciones que el Agente puede resolver, sumar `## Corrección del verify <n>` con sus tareas en `tasks.md` (en ODD, en `## Checklist`), commitear solo esos artefactos y volver al paso 2. Máximo 2 reintentos.
+7. **Frenar y avisar** si pasa algo de esta lista:
+   - código distinto de 0 (3 es corte por tiempo);
+   - el Agente pregunta algo o informa un bloqueo;
+   - no hay commits o falta la evidencia;
+   - queda una tarea `(lo corre el usuario)`;
+   - la corrección exige cambiar el alcance o una spec;
+   - se usaron los 2 reintentos.
+8. **Merge:** nunca sin la aprobación explícita del usuario.
 
 **Guardrails**
 - NUNCA escribir código de producción — Claude es arquitecto, no constructor

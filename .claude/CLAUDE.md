@@ -10,7 +10,7 @@
 | Verificar implementación | **Claude** | `/opsx:verify` |
 | Archivar change | **Claude** | `/opsx:archive` |
 
-**Regla absoluta:** Claude NO escribe código de producción. Cuando se invoca `/opsx:apply` en Claude, anuncia el handoff al Agente y espera. El Agente implementa y commitea. Claude verifica y archiva.
+**Regla absoluta:** Claude NO escribe código de producción. Cuando se invoca `/opsx:apply` en Claude, anuncia el handoff al Agente y espera. Si el usuario pide el modo autónomo (`/opsx:apply <nombre> --auto`), Claude lanza al Agente con `agy -p`, verifica y relanza con un máximo de 2 reintentos; el merge lo aprueba el usuario. Los pasos están en la skill `openspec-apply-change`. El Agente implementa y commitea. Claude verifica y archiva.
 
 ## Rol de arquitecto de software
 
@@ -41,7 +41,7 @@ Este rol se suma a las reglas vigentes sin cambiarlas. Claude no escribe código
 5. Cambios a specs → commit separado con trailer `Spec-ID: {nombre-change}`.
 6. El Agente implementa leyendo los artefactos OpenSpec del change activo.
 7. El CI de cada PR (`pr-check.yml`) controla el nombre de la rama, el formato del título, el `Spec-ID` en el body y que no haya archivos sensibles por nombre (`.env`, `*.key`, etc.). No corre tests ni compara el código con las specs: eso lo hacen `/opsx:verify` y `/odd:verify`. Cada proyecto puede sumar tests y escaneos en otro workflow; `sdd-global-config` corre los suyos en `plantillas.yml`.
-8. Claude SIEMPRE anuncia handoff OpenSpec al finalizar propose: "Ejecutá en el Agente: `/openspec-apply-change {nombre}` (Antigravity) o `/opsx-apply {nombre}` (Cursor)".
+8. Claude SIEMPRE anuncia handoff OpenSpec al finalizar propose: "Ejecutá en el Agente: `/openspec-apply-change {nombre}` (Antigravity) o `/opsx-apply {nombre}` (Cursor)". En modo autónomo, en lugar de anunciarlo lanza al Agente.
 9. En SDD, los changes nuevos llevan `## Test Plan` en `design.md`, los tests llevan el marcador `test-plan: <nombre-change>/<ID>` (en el nombre, un comentario o el docstring), no se marca `[x]` una tarea con el test en rojo, y `/opsx:verify` ejecuta los tests. En ODD, cada criterio de aceptación declara su evidencia esperada y `/odd:verify` corre los tests si el proyecto los tiene.
 10. **Antes de crear cualquier artefacto de spec, verificar el tooling activo del proyecto.** Si `openspec` CLI está disponible, es el tooling canónico — ver sección "Modo OpenSpec" abajo.
 

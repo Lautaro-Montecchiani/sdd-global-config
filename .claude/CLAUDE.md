@@ -217,7 +217,7 @@ Distribución a agentes no-Claude: `templates/comun/AGENTS.md` (estándar multi-
 - PR se abre después de que el Agente termina el apply (o handoff ODD), antes del verify
 - Título: `[{nombre-change}] {descripción del change}` (o `[{nombre}] {descripción}` en ODD)
 - Body debe incluir `Spec-ID: {nombre-change}` (o `Spec-ID: odd-{nombre}` en ODD)
-- Merge solo con `/opsx:verify` aprobado, sin desvíos reportados, con la puerta de integración en `sí` (la pregunta del dato inesperado puede quedar `no evaluada` si el proyecto no tiene `## Datos`) y con el archive hecho en la rama. Un ODD se mergea solo con `/odd:verify` sin CRITICAL, seguridad y explicabilidad en `sí` y el dato inesperado en `no aplica (ODD)`. El `/odd:close` se ejecuta después del merge, nunca antes.
+- Merge solo con `/opsx:verify` aprobado, sin desvíos reportados, con la puerta de integración en `sí` (la pregunta del dato inesperado puede quedar `no evaluada` si el proyecto no tiene `## Datos`) y con el archive hecho en la rama. Un ODD se mergea solo con `/odd:verify` sin CRITICAL, seguridad en `sí` y el dato inesperado en `no aplica (ODD)`. El `/odd:close` se ejecuta después del merge, nunca antes.
 - El archive de specs (sync, move y SRS) se ejecuta en la rama del change después del verify aprobado y antes del merge; el cierre en el vault (`/opsx:archive` de nuevo) se ejecuta después del merge, nunca antes. El cambio mínimo de spec de un ODD se archiva en su branch durante `/odd:verify`.
 
 ### .env y .gitignore
@@ -333,7 +333,7 @@ Los ejemplos de cada subsección están en la skill `/ficha`.
 
 ## Puerta de integración
 
-Sección de `/opsx:verify` que evalúa tres preguntas como condición para integrar código:
+Sección de `/opsx:verify` que evalúa dos preguntas como condición para integrar código:
 
 1. **¿Qué pasa si llega un dato inesperado?**
    - Da `no` si algún requirement que toca datos de origen externo declarados en `## Datos` no tiene al menos un escenario `Dato inválido:`, o si la verificación de ese escenario no pasa (test en rojo o manual sin verificar).
@@ -344,17 +344,13 @@ Sección de `/opsx:verify` que evalúa tres preguntas como condición para integ
    - Da `no` si algún control aplicable de la `## Security Layer` no se cumple en el diff, si las líneas agregadas contienen algo con forma de credencial (claves privadas, tokens o passwords/secrets en strings literales), o si falla un check de seguridad del PR (gitleaks, osv, etc.).
    - Da `sí` si los controles se cumplen, no hay credenciales y los checks de seguridad pasan (o no hay escaneos configurados en el repo).
 
-3. **¿Podrías explicar este código a otra persona?**
-   - Claude genera una "Explicación en simple" para cada archivo modificado (fuera de `openspec/`, lockfiles y generados) y pregunta al usuario si la entiende.
-   - Da `sí` si el usuario confirma que entiende todo.
-   - Da `no` si el usuario marca archivos que no entiende, recomendando simplificar el código o pedir una explicación más detallada antes de integrar.
-   - Da `pendiente` si el verify corre sin interfaz interactiva (`AskUserQuestion` no disponible, por ejemplo con `claude -p`), incluso si el pedido incluye una respuesta escrita, porque la confirmación debe ser de una persona en una sesión interactiva.
+Además, el reporte trae una "Explicación en simple" de cada archivo modificado, solo informativa: no pregunta ni bloquea.
 
 ### Resultados y condición de merge
 
-- Resultados posibles: `sí`, `no`, `pendiente`, `no evaluada` o `no aplica (ODD)`.
+- Resultados posibles: `sí`, `no`, `no evaluada` o `no aplica (ODD)`.
 - El resultado `no aplica (ODD)` solo se usa en `/odd:verify` para la pregunta del dato inesperado y no bloquea el merge.
-- Un resultado `no` o `pendiente` es CRITICAL y bloquea el merge y el archive (o close) hasta resolverlo.
+- Un resultado `no` es CRITICAL y bloquea el merge y el archive (o close) hasta resolverlo.
 - `no evaluada` es un WARNING y no bloquea el merge.
 - La puerta de integración opera por convención (visible en el reporte de verify y en el checklist del PR), dado que la protección técnica de ramas en GitHub no está disponible en repos privados del plan gratuito.
 

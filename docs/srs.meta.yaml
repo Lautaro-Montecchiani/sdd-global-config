@@ -136,15 +136,17 @@ ids:
   integration-gate:
     cap_id: "3.5.14"
     reqs:
-      Sección Puerta de integración en el verify: "3.5.14.1"
+      Sección Puerta de integración en el verify: "3.5.14.1"  # retirado por verify-sin-pregunta; el ID no se reasigna
       El propose prepara el dato inválido: "3.5.14.2"
       El verify controla el dato inesperado: "3.5.14.3"
       Dato inesperado sin ficha: "3.5.14.4"
       Cada control de seguridad dice cómo se verifica: "3.5.14.5"
       El verify controla la seguridad: "3.5.14.6"
-      El verify explica el código y pide confirmación: "3.5.14.7"
-      Explicabilidad sin interfaz: "3.5.14.8"
+      El verify explica el código y pide confirmación: "3.5.14.7"  # retirado por verify-sin-pregunta; el ID no se reasigna
+      Explicabilidad sin interfaz: "3.5.14.8"  # retirado por verify-sin-pregunta; el ID no se reasigna
       Condición de merge: "3.5.14.9"
+      El verify explica el código: "3.5.14.10"
+      Puerta de integración con dos preguntas: "3.5.14.11"
   odd-workflow:
     cap_id: "3.5.15"
     reqs:
@@ -183,6 +185,9 @@ ids:
       Documentación de la carga única de las reglas: "3.5.16.23"
       Detalle operativo fuera del CLAUDE.md global: "3.5.16.24"
       El detalle operativo nuevo va en la skill o en el README: "3.5.16.25"
+      pr-check solo en la raíz del repo: "3.5.16.26"
+      Aviso de pr-check fuera de la raíz: "3.5.16.27"
+      Documentación de la ubicación de pr-check: "3.5.16.28"
   software-architect-role:
     cap_id: "3.5.17"
     reqs:
@@ -268,6 +273,12 @@ ids:
       Simular y Comprobar cubren la compactación: "3.5.23.4"
       La compactación está documentada: "3.5.23.5"
       Compactación de Claude Code apagada por máquina: "3.5.23.6"
+  ui-mockup:
+    cap_id: "3.5.24"
+    reqs:
+      Mockup antes del handoff: "3.5.24.1"
+      El mockup guía la implementación: "3.5.24.2"
+      El verify compara la pantalla: "3.5.24.3"
 
 # Prioridades para Requisitos No Funcionales (indexadas por ID de capability o requirement)
 priorities:
@@ -332,3 +343,11 @@ issues:
   "3.5.23.4": 92
   "3.5.23.5": 92
   "3.5.23.6": 95
+  "3.5.14.10": 101
+  "3.5.14.11": 101
+  "3.5.24.1": 100
+  "3.5.24.2": 100
+  "3.5.24.3": 100
+  "3.5.16.26": 106
+  "3.5.16.27": 106
+  "3.5.16.28": 106

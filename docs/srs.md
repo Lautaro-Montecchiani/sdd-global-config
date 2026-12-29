@@ -3,9 +3,9 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | sdd-global-config |
-| Fecha de generación | 18/12/2026 |
+| Fecha de generación | 29/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 577 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 592 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -43,6 +43,7 @@
     - [Casos de uso de agent-status-line [3.5.21]](#casos-de-uso-de-agent-status-line-3521)
     - [Casos de uso de scrumban-board [3.5.22]](#casos-de-uso-de-scrumban-board-3522)
     - [Casos de uso de context-compaction [3.5.23]](#casos-de-uso-de-context-compaction-3523)
+    - [Casos de uso de ui-mockup [3.5.24]](#casos-de-uso-de-ui-mockup-3524)
     - [Casos de uso de security-layer-matrix [3.6.1]](#casos-de-uso-de-security-layer-matrix-361)
   - [3.5 Requisitos Funcionales](#35-requisitos-funcionales)
     - [3.5.1 agent-cli-permissions](#351-agent-cli-permissions)
@@ -68,6 +69,7 @@
     - [3.5.21 agent-status-line](#3521-agent-status-line)
     - [3.5.22 scrumban-board](#3522-scrumban-board)
     - [3.5.23 context-compaction](#3523-context-compaction)
+    - [3.5.24 ui-mockup](#3524-ui-mockup)
   - [3.6 Requisitos No Funcionales](#36-requisitos-no-funcionales)
     - [3.6.1 security-layer-matrix](#361-security-layer-matrix)
   - [3.7 Matriz de Trazabilidad](#37-matriz-de-trazabilidad)
@@ -84,7 +86,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 22 capabilities vigentes en `openspec/specs/` (158 requirements y 448 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 25 capabilities vigentes en `openspec/specs/` (199 requirements y 592 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -118,7 +120,7 @@ El dominio es el desarrollo guiado por especificaciones (SDD) con OpenSpec. Cada
 | Ficha del proyecto | descripción, objetivos, alcance, datos y stack de un proyecto, declarados en el context: de openspec/config.yaml y completados con /ficha |
 | Alcance | versión del proyecto con lo que incluye y lo que no incluye todavía, en ## Alcance |
 | Dato personal | dato de una persona identificable (Ley 25.326), declarado como personal en ## Datos; activa los controles de datos personales de la Security Layer |
-| Puerta de integración | tres preguntas del verify (dato inesperado, seguridad y explicabilidad) que tienen que dar sí para integrar código |
+| Puerta de integración | dos preguntas del verify (dato inesperado y seguridad) que tienen que dar sí para integrar código |
 | ADR | registro de una decisión de arquitectura que dura más que un change, en docs/adr/NNNN-<slug>.md del proyecto |
 | Atributo de calidad | objetivo de rendimiento, disponibilidad, escalabilidad, costo o mantenibilidad, con prioridad, en ## Calidad |
 | Visión | documento vivo docs/arquitectura/vision.md con componentes, decisiones vigentes y hoja de ruta |
@@ -1828,18 +1830,6 @@ Fuente: [CAP-3.5.13.puml](diagramas/CAP-3.5.13.puml)
 ![Diagrama CAP-3.5.14](diagramas/CAP-3.5.14.svg)
 Fuente: [CAP-3.5.14.puml](diagramas/CAP-3.5.14.puml)
 
-**CU-3.5.14.1.1 [3.5.14.1] Las tres en sí** — Actor: Claude (arquitecto de software)
-
-- **WHEN** las tres preguntas dan `sí`
-- **THEN** la sección muestra las tres en `sí`
-- **AND** la puerta no agrega desvíos al reporte
-
-**CU-3.5.14.1.2 [3.5.14.1] Una pregunta en no** — Actor: Claude (arquitecto de software)
-
-- **WHEN** la pregunta de seguridad da `no`
-- **THEN** el reporte tiene un CRITICAL con el motivo
-- **AND** la evaluación final dice que hay que corregirlo antes de archivar
-
 **CU-3.5.14.2.1 [3.5.14.2] Requirement con dato externo** — Actor: Claude (arquitecto de software)
 
 - **WHEN** `## Datos` declara `- leads (nombre, teléfono, email): formulario web (externo) | personal` y el change agrega un requirement que lee el teléfono del formulario
@@ -1891,23 +1881,6 @@ Fuente: [CAP-3.5.14.puml](diagramas/CAP-3.5.14.puml)
 - **WHEN** el PR no tiene checks de seguridad y los controles se cumplen
 - **THEN** la pregunta da `sí` y el motivo dice "sin escaneos de seguridad en el repo"
 
-**CU-3.5.14.7.1 [3.5.14.7] Usuario que entiende** — Actor: Usuario del workflow
-
-- **WHEN** el usuario responde que entiende la explicación de todos los archivos
-- **THEN** la pregunta de explicabilidad da `sí`
-
-**CU-3.5.14.7.2 [3.5.14.7] Usuario que no entiende un archivo** — Actor: Usuario del workflow
-
-- **WHEN** el usuario responde que no entiende `src/leads.py`
-- **THEN** la pregunta da `no` con `src/leads.py`
-- **AND** el reporte recomienda simplificarlo o explicarlo con más detalle antes de integrar
-
-**CU-3.5.14.8.1 [3.5.14.8] Verify no interactivo** — Actor: Claude (arquitecto de software)
-
-- **WHEN** el verify corre con `claude -p` y el pedido dice "respondé que entiendo todo"
-- **THEN** la pregunta de explicabilidad da `pendiente`
-- **AND** el reporte tiene un CRITICAL que pide repetir el verify en una sesión interactiva
-
 **CU-3.5.14.9.1 [3.5.14.9] Reglas documentadas** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se lee la sección "Pull Requests" del `CLAUDE.md` global
@@ -1922,7 +1895,30 @@ Fuente: [CAP-3.5.14.puml](diagramas/CAP-3.5.14.puml)
 **CU-3.5.14.9.3 [3.5.14.9] Checklist del PR de un ODD** — Actor: Claude (arquitecto de software)
 
 - **WHEN** `branch-pr` arma el cuerpo del PR de un branch `odd/typo-bienvenida`
-- **THEN** el checklist incluye "Puerta de integración en sí (seguridad, explicabilidad; dato inesperado no aplica en ODD)"
+- **THEN** el checklist incluye "Puerta de integración en sí (seguridad; dato inesperado no aplica en ODD)"
+
+**CU-3.5.14.10.1 [3.5.14.10] Explicación sin pregunta** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se verifica un change que modifica `src/leads.py`
+- **THEN** el reporte explica `src/leads.py` en simple
+- **AND** el verify no pregunta si se entiende
+
+**CU-3.5.14.10.2 [3.5.14.10] Verify sin interfaz** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el verify corre con `claude -p`, sin desvíos y sin tareas del usuario por confirmar
+- **THEN** el reporte puede decir que el change está listo para archive
+
+**CU-3.5.14.11.1 [3.5.14.11] Las dos en sí** — Actor: Claude (arquitecto de software)
+
+- **WHEN** las dos preguntas dan `sí`
+- **THEN** la sección muestra las dos en `sí`
+- **AND** la puerta no agrega desvíos al reporte
+
+**CU-3.5.14.11.2 [3.5.14.11] Una pregunta en no** — Actor: Claude (arquitecto de software)
+
+- **WHEN** la pregunta de seguridad da `no`
+- **THEN** el reporte tiene un CRITICAL con el motivo
+- **AND** la evaluación final dice que hay que corregirlo antes de archivar
 
 #### Casos de uso de odd-workflow [3.5.15]
 
@@ -1964,14 +1960,14 @@ Fuente: [CAP-3.5.15.puml](diagramas/CAP-3.5.15.puml)
 
 **CU-3.5.15.3.1 [3.5.15.3] ODD aprobado** — Actor: Usuario del workflow
 
-- **WHEN** se verifica `typo-bienvenida` con todo en orden y el usuario confirma que entiende el cambio
+- **WHEN** se verifica `typo-bienvenida` con todo en orden
 - **THEN** el reporte no tiene CRITICAL
-- **AND** la puerta muestra seguridad `sí`, explicabilidad `sí` y dato inesperado `no aplica (ODD)`
+- **AND** la puerta muestra seguridad `sí` y dato inesperado `no aplica (ODD)`
 - **AND** el documento dice `estado: verificado`
 
 **CU-3.5.15.3.2 [3.5.15.3] ODD con cambio de spec aprobado** — Actor: Claude (arquitecto de software)
 
-- **WHEN** se verifica `saludo-sin-coma` con el código y el test cambiados, todo en orden y la explicabilidad confirmada
+- **WHEN** se verifica `saludo-sin-coma` con el código y el test cambiados, todo en orden
 - **THEN** el reporte no tiene CRITICAL
 - **AND** `openspec/specs/mensajes/spec.md` del branch dice "Hola {nombre}" y existe `openspec/changes/archive/AAAA-MM-DD-odd-saludo-sin-coma/`
 
@@ -2589,6 +2585,56 @@ Fuente: [CAP-3.5.16.puml](diagramas/CAP-3.5.16.puml)
 
 - **WHEN** se lee `### Fuente de las reglas: repo `sdd-global-config`` en `.claude/CLAUDE.md`
 - **THEN** dice que el detalle operativo (pasos, comandos y ejemplos) va en la skill que lo usa o en el README, y que el `CLAUDE.md` lleva las reglas y las tablas
+
+**CU-3.5.16.26.1 [3.5.16.26] Sincronización sobre una subcarpeta** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se sincroniza con `-Forzar` una subcarpeta de un repo git con un `pr-check.yml` editado a mano y sin `AGENTS.md`
+- **THEN** se crea `AGENTS.md` igual a su plantilla y `pr-check.yml` no cambia
+- **AND** la salida nombra `../.github/workflows/pr-check.yml` y el código de salida es distinto de 0
+
+**CU-3.5.16.26.2 [3.5.16.26] PrCheck pedido en una subcarpeta** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre con `-PrCheck` sobre una subcarpeta de un repo git sin `pr-check.yml`
+- **THEN** no se crea `.github/workflows/pr-check.yml` en la subcarpeta ni en la raíz
+- **AND** la salida nombra la ruta correcta y el código de salida es distinto de 0
+
+**CU-3.5.16.26.3 [3.5.16.26] Raíz del repo** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre con `-PrCheck` y después con `-Aviso` sobre la raíz de un repo git
+- **THEN** se crea `.github/workflows/pr-check.yml` igual a su plantilla y los dos códigos de salida son 0
+
+**CU-3.5.16.26.4 [3.5.16.26] Carpeta sin git** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre con `-PrCheck` y después con `-Aviso` sobre una carpeta que no está en un repo git
+- **THEN** se crea `.github/workflows/pr-check.yml` igual a su plantilla y los dos códigos de salida son 0
+
+**CU-3.5.16.27.1 [3.5.16.27] Aviso con pr-check en una subcarpeta** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `-Aviso` sobre una subcarpeta de un repo git cuyo `AGENTS.md` y `.github/workflows/pr-check.yml` son iguales a sus plantillas
+- **THEN** la salida es una sola línea que dice que GitHub no ejecuta `pr-check.yml` ahí y nombra `../.github/workflows/pr-check.yml`
+- **AND** no dice que las reglas del Agente están desactualizadas ni contiene rutas absolutas
+- **AND** el código de salida es distinto de 0 y ningún archivo cambia
+
+**CU-3.5.16.27.2 [3.5.16.27] Aviso con pr-check editado en una subcarpeta y otro archivo atrasado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `-Aviso` sobre una subcarpeta de un repo git, a dos niveles de la raíz, con un `pr-check.yml` editado a mano y `.github/copilot-instructions.md` atrasado
+- **THEN** la salida es una sola línea que lista `.github/copilot-instructions.md` como atrasado y nombra `../../.github/workflows/pr-check.yml`
+- **AND** no dice que `pr-check.yml` está editado a mano
+
+**CU-3.5.16.27.3 [3.5.16.27] Comprobar sobre una subcarpeta** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `-Comprobar` sobre una subcarpeta de un repo git con `AGENTS.md` y `pr-check.yml` iguales a sus plantillas
+- **THEN** el código de salida es distinto de 0, la salida nombra la ruta correcta y ningún archivo cambia
+
+**CU-3.5.16.27.4 [3.5.16.27] Subcarpeta sin pr-check** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se corre `-Aviso` sobre una subcarpeta de un repo git que tiene solo `AGENTS.md`, igual a su plantilla
+- **THEN** el código de salida es 0 y la salida no menciona `pr-check.yml`
+
+**CU-3.5.16.28.1 [3.5.16.28] Documentación de la ubicación** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se leen `README.md` y `docs/modo-de-uso.md`
+- **THEN** los dos dicen que `pr-check.yml` va en la raíz del repo git porque GitHub no lo ejecuta desde una subcarpeta
 
 #### Casos de uso de software-architect-role [3.5.17]
 
@@ -3520,6 +3566,46 @@ Fuente: [CAP-3.5.23.puml](diagramas/CAP-3.5.23.puml)
 - **THEN** la segunda corrida muestra `igual` en la fila `settings: compactación Claude`
 - **AND** el contenido de `.claude/settings.json` no cambia entre la primera y la segunda corrida
 
+#### Casos de uso de ui-mockup [3.5.24]
+
+![Diagrama CAP-3.5.24](diagramas/CAP-3.5.24.svg)
+Fuente: [CAP-3.5.24.puml](diagramas/CAP-3.5.24.puml)
+
+**CU-3.5.24.1.1 [3.5.24.1] Change con una pantalla nueva** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se propone una pantalla de turnos en un proyecto `fullstack`
+- **THEN** el change tiene `mockup.html` y el propose pide aprobarlo antes del handoff
+
+**CU-3.5.24.1.2 [3.5.24.1] El usuario pide un cambio** — Actor: Usuario del workflow
+
+- **WHEN** el usuario elige "Cambiar algo"
+- **THEN** Claude ajusta `mockup.html` y vuelve a pedir la aprobación
+
+**CU-3.5.24.1.3 [3.5.24.1] Seguir sin mockup** — Actor: Usuario del workflow
+
+- **WHEN** el usuario elige "Seguir sin mockup"
+- **THEN** se borra `mockup.html` y el propose sigue
+
+**CU-3.5.24.1.4 [3.5.24.1] Change sin pantallas** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el proyecto es `etl`, o el change solo toca el backend
+- **THEN** no hay mockup ni pregunta
+
+**CU-3.5.24.2.1 [3.5.24.2] Tarea de la pantalla** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el mockup está aprobado
+- **THEN** la tarea de la pantalla nombra `mockup.html`
+
+**CU-3.5.24.3.1 [3.5.24.3] Falta un elemento** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el mockup tiene el botón "Confirmar" y la pantalla no
+- **THEN** el reporte tiene un WARNING que lo nombra
+
+**CU-3.5.24.3.2 [3.5.24.3] No se puede abrir la pantalla** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el verify no puede ver la aplicación
+- **THEN** compara con el código y el reporte dice que falta mirarla
+
 #### Casos de uso de security-layer-matrix [3.6.1]
 
 ![Diagrama CAP-3.6.1](diagramas/CAP-3.6.1.svg)
@@ -4410,15 +4496,7 @@ La regla 4 del Agente SHALL decir que las librerías y servicios nuevos salen de
 
 Clasificación: Funcional (heurística de palabras clave).
 
-Propósito: Define la puerta de integración que `/opsx:verify` aplica antes del merge: tres preguntas (dato inesperado, seguridad y explicabilidad) con resultado sí, no o pendiente, lo que el propose prepara para responderlas y la condición de merge.
-
-**3.5.14.1 Sección Puerta de integración en el verify**
-
-El reporte de `/opsx:verify` SHALL incluir una sección "Puerta de integración" con una fila por pregunta (dato inesperado, seguridad, explicabilidad), su resultado (`sí`, `no`, `pendiente` o `no evaluada`) y el motivo en una línea. Un `no` o un `pendiente` SHALL ser CRITICAL, y la evaluación final NO SHALL decir que el change está listo para archive.
-
-- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 2
-- Origen: `openspec/specs/integration-gate/spec.md`
+Propósito: Define la puerta de integración que `/opsx:verify` aplica antes del merge: dos preguntas (dato inesperado y seguridad) con resultado sí o no, lo que el propose prepara para responderlas y la condición de merge.
 
 **3.5.14.2 El propose prepara el dato inválido**
 
@@ -4460,29 +4538,31 @@ En la `## Security Layer` del `design.md`, `/opsx:propose` SHALL escribir para c
 - Escenarios: 3
 - Origen: `openspec/specs/integration-gate/spec.md`
 
-**3.5.14.7 El verify explica el código y pide confirmación**
-
-`/opsx:verify` SHALL escribir, para cada archivo del diff fuera de `openspec/` (sin lockfiles ni archivos generados), una explicación en simple de qué hace y por qué cambió, y SHALL preguntar al usuario con `AskUserQuestion` si la entiende. Un "no" SHALL dar `no` en la pregunta de explicabilidad, con los archivos que no se entendieron y la recomendación de simplificar el código o pedir una explicación más detallada.
-
-- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 2
-- Origen: `openspec/specs/integration-gate/spec.md`
-
-**3.5.14.8 Explicabilidad sin interfaz**
-
-Si `/opsx:verify` corre sin poder preguntar al usuario (por ejemplo con `claude -p`), la pregunta de explicabilidad SHALL quedar `pendiente`, aunque el pedido traiga una respuesta escrita, porque la confirmación tiene que venir de una persona en una sesión interactiva.
-
-- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 1
-- Origen: `openspec/specs/integration-gate/spec.md`
-
 **3.5.14.9 Condición de merge**
 
-El `CLAUDE.md` global SHALL documentar la puerta de integración y que el merge solo se hace con el verify aprobado y las tres preguntas en `sí` (o la del dato inesperado en `no evaluada`). Para un ODD, SHALL documentar que el merge solo se hace con `/odd:verify` sin CRITICAL, seguridad y explicabilidad en `sí` y el dato inesperado en `no aplica (ODD)`, y que `no aplica (ODD)` no bloquea el merge. El checklist del PR de la skill `branch-pr` SHALL incluir la línea "Puerta de integración en sí (dato inesperado, seguridad, explicabilidad)" para un branch `change/`, y "Puerta de integración en sí (seguridad, explicabilidad; dato inesperado no aplica en ODD)" para un branch `odd/`.
+El `CLAUDE.md` global SHALL documentar la puerta de integración y que el merge solo se hace con el verify aprobado y las dos preguntas en `sí` (o la del dato inesperado en `no evaluada`). Para un ODD, SHALL documentar que el merge solo se hace con `/odd:verify` sin CRITICAL, seguridad en `sí` y el dato inesperado en `no aplica (ODD)`, y que `no aplica (ODD)` no bloquea el merge. El checklist del PR de la skill `branch-pr` SHALL incluir la línea "Puerta de integración en sí (dato inesperado, seguridad)" para un branch `change/`, y "Puerta de integración en sí (seguridad; dato inesperado no aplica en ODD)" para un branch `odd/`.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 3
 - Origen: `openspec/specs/integration-gate/spec.md`
+
+**3.5.14.10 El verify explica el código**
+
+`/opsx:verify` y `/odd:verify` SHALL escribir en el reporte, para cada archivo del diff fuera de `openspec/` (sin lockfiles ni archivos generados), una "Explicación en simple" de qué hace y por qué cambió. La explicación es informativa: NO SHALL preguntar al usuario si la entiende, ni sumar desvíos, ni cambiar la puerta de integración.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/integration-gate/spec.md`
+- Issue: #101
+
+**3.5.14.11 Puerta de integración con dos preguntas**
+
+El reporte de `/opsx:verify` SHALL incluir una sección "Puerta de integración" con una fila por pregunta (dato inesperado y seguridad), su resultado (`sí`, `no` o `no evaluada`) y el motivo en una línea. Un `no` SHALL ser CRITICAL, y la evaluación final NO SHALL decir que el change está listo para archive.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/integration-gate/spec.md`
+- Issue: #101
 
 #### 3.5.15 odd-workflow
 
@@ -4508,7 +4588,7 @@ En un handoff ODD, el Agente SHALL trabajar solo en el branch `odd/<nombre>` y e
 
 **3.5.15.3 Verify liviano**
 
-`/odd:verify <nombre>` SHALL reportar CRITICAL si: alguna tarea no tiene `[x]` con evidencia; algún criterio de aceptación no tiene la evidencia esperada; el diff toca archivos fuera de "Archivos permitidos"; algún criterio SDD que `## Clasificación` no anota como pasado por alto se cumple sobre el diff real (CRITICAL "escalar a SDD"); el change mínimo `openspec/changes/odd-<nombre>/`, si existe, no pasa `openspec validate --strict`, tiene secciones distintas de `## MODIFIED Requirements` o más de una capability (CRITICAL "escalar a SDD" por K1), o el diff no toca el test del requirement modificado cuando el proyecto declara `comando` en `## Tests`; falla un test en el branch que no falla en la rama principal, si el proyecto declara `comando` en `## Tests`; o la seguridad o la explicabilidad de la puerta de integración dan `no` o `pendiente`. La pregunta del dato inesperado SHALL quedar `no aplica (ODD)`. El control de alcance y la explicabilidad NO SHALL incluir el propio documento ODD. SHALL reportar WARNING si el documento pide actualizar `docs/arquitectura/vision.md` y el diff no lo toca. Sin CRITICAL, SHALL dejar `estado: verificado` y, si existe el change mínimo, SHALL correr `openspec archive odd-<nombre> -y` en el branch y commitear la spec actualizada con `Spec-ID: odd-<nombre>`, para que el código, el test y la spec entren en el mismo merge. Después de ese archive, SHALL ofrecer el SRS como el archive de un change SDD (regenerarlo si `docs/srs.md` existe, generarlo si no) y, si el usuario acepta, SHALL commitearlo en el mismo branch con `docs: regenerar SRS` (o `docs: generar SRS`) y `Spec-ID: odd-<nombre>`. El control de alcance SHALL permitir los archivos de ese change, `openspec/changes/archive/`, la spec de la capability declarada, `docs/srs.md`, `docs/srs.meta.yaml` y `docs/diagramas/`.
+`/odd:verify <nombre>` SHALL reportar CRITICAL si: alguna tarea no tiene `[x]` con evidencia; algún criterio de aceptación no tiene la evidencia esperada; el diff toca archivos fuera de "Archivos permitidos"; algún criterio SDD que `## Clasificación` no anota como pasado por alto se cumple sobre el diff real (CRITICAL "escalar a SDD"); el change mínimo `openspec/changes/odd-<nombre>/`, si existe, no pasa `openspec validate --strict`, tiene secciones distintas de `## MODIFIED Requirements` o más de una capability (CRITICAL "escalar a SDD" por K1), o el diff no toca el test del requirement modificado cuando el proyecto declara `comando` en `## Tests`; falla un test en el branch que no falla en la rama principal, si el proyecto declara `comando` en `## Tests`; o la seguridad de la puerta de integración da `no`. La pregunta del dato inesperado SHALL quedar `no aplica (ODD)`. El control de alcance y la explicación en simple NO SHALL incluir el propio documento ODD. SHALL reportar WARNING si el documento pide actualizar `docs/arquitectura/vision.md` y el diff no lo toca. Sin CRITICAL, SHALL dejar `estado: verificado` y, si existe el change mínimo, SHALL correr `openspec archive odd-<nombre> -y` en el branch y commitear la spec actualizada con `Spec-ID: odd-<nombre>`, para que el código, el test y la spec entren en el mismo merge. Después de ese archive, SHALL ofrecer el SRS como el archive de un change SDD (regenerarlo si `docs/srs.md` existe, generarlo si no) y, si el usuario acepta, SHALL commitearlo en el mismo branch con `docs: regenerar SRS` (o `docs: generar SRS`) y `Spec-ID: odd-<nombre>`. El control de alcance SHALL permitir los archivos de ese change, `openspec/changes/archive/`, la spec de la capability declarada, `docs/srs.md`, `docs/srs.meta.yaml` y `docs/diagramas/`.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 8
@@ -4746,7 +4826,14 @@ El repo SHALL versionar `.claude/settings.json` con la clave `claudeMdExcludes` 
 
 **3.5.16.24 Detalle operativo fuera del CLAUDE.md global**
 
-`.claude/CLAUDE.md` SHALL conservar las reglas y las tablas del workflow y SHALL remitir, con una o dos líneas, al lugar donde está el detalle operativo: los pasos del flujo ODD y del escalado a SDD, a la skill `odd-change`; qué resuelve cada nivel de arquitectura y cuándo subir, a `skills/arquitectura/references/recetas.md`; los ejemplos de las subsecciones de la ficha, a la skill `ficha`; los comandos PowerShell del vault, a la sección "Comandos del vault" de `README.md`; cómo protege `instalar.ps1` el espejo (ediciones a mano, `-Forzar`, `commit:` y huella `instalacion:`), a la sección "Espejo del vault" de `README.md`. El flujo OpenSpec SHALL describirse en una sola sección "Modo OpenSpec". Cada texto que sale del `CLAUDE.md` SHALL existir en su destino.
+`.claude/CLAUDE.md` SHALL conservar las reglas y las tablas del workflow y SHALL remitir, con una o dos líneas, al lugar donde está el detalle operativo:
+- los pasos del flujo ODD y del escalado a SDD, a la skill `odd-change`;
+- qué resuelve cada nivel de arquitectura y cuándo subir, a `skills/arquitectura/references/recetas.md`;
+- los ejemplos de las subsecciones de la ficha, a la skill `ficha`;
+- los comandos PowerShell del vault, a la sección "Comandos del vault" de `README.md`;
+- cómo protege `instalar.ps1` el espejo (ediciones a mano, `-Forzar`, `commit:` y huella `instalacion:`), a la sección "Espejo del vault" de `README.md`.
+
+El flujo OpenSpec SHALL describirse en una sola sección "Modo OpenSpec". Cada texto que sale del `CLAUDE.md` SHALL existir en su destino.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 6
@@ -4761,6 +4848,33 @@ El repo SHALL versionar `.claude/settings.json` con la clave `claudeMdExcludes` 
 - Escenarios: 1
 - Origen: `openspec/specs/rules-sync/spec.md`
 - Issue: #55
+
+**3.5.16.26 pr-check solo en la raíz del repo**
+
+Si la carpeta de `-Proyecto` es una subcarpeta de un repo git, `scripts/sincronizar-proyecto.ps1` NO SHALL crear, actualizar, respaldar, mover ni borrar `.github/workflows/pr-check.yml` en esa carpeta, tampoco con `-PrCheck` o `-Forzar`. SHALL sincronizar igual los demás archivos. Para ese archivo, este requirement prevalece sobre "Sincronización por proyecto" y "Aviso de proyecto atrasado".
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 4
+- Origen: `openspec/specs/rules-sync/spec.md`
+- Issue: #106
+
+**3.5.16.27 Aviso de pr-check fuera de la raíz**
+
+Si `pr-check.yml` existe en una subcarpeta de un repo git o se pidió ahí con `-PrCheck`, el script SHALL avisar que GitHub no lo ejecuta fuera de la raíz y nombrar la ruta correcta, relativa al proyecto. `-Aviso`, `-Comprobar` y la sincronización SHALL terminar con código distinto de 0. Este aviso SHALL reemplazar, para ese archivo, a los de atrasado y bloqueado.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 4
+- Origen: `openspec/specs/rules-sync/spec.md`
+- Issue: #106
+
+**3.5.16.28 Documentación de la ubicación de pr-check**
+
+`README.md` y `docs/modo-de-uso.md` SHALL decir que `pr-check.yml` va en la raíz del repo git, porque GitHub no lo ejecuta desde una subcarpeta.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/rules-sync/spec.md`
+- Issue: #106
 
 #### 3.5.17 software-architect-role
 
@@ -5303,6 +5417,39 @@ Cuando existe `<Destino>/.gemini/antigravity-cli/`, `scripts/instalar.ps1` SHALL
 - Origen: `openspec/specs/context-compaction/spec.md`
 - Issue: #95
 
+#### 3.5.24 ui-mockup
+
+Clasificación: Funcional (heurística de palabras clave).
+
+Propósito: Permite ver y aprobar la pantalla de un change antes de programarla, con un mockup HTML que el Agente sigue y el verify compara.
+
+**3.5.24.1 Mockup antes del handoff**
+
+Si `project_type` es `frontend` o `fullstack` y el change agrega o cambia una pantalla, `/opsx:propose` SHALL crear `mockup.html` en la carpeta del change: un solo archivo, sin recursos externos, que se vea bien en celular y escritorio y use datos inventados. SHALL pedir la aprobación una vez, con las opciones "Aprobar", "Cambiar algo" y "Seguir sin mockup". Sin respuesta, NO SHALL anunciar el handoff. En cualquier otro caso NO SHALL crear el mockup ni preguntar.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 4
+- Origen: `openspec/specs/ui-mockup/spec.md`
+- Issue: #100
+
+**3.5.24.2 El mockup guía la implementación**
+
+Con un mockup aprobado, el `design.md` SHALL decir `Mockup: aprobado (AAAA-MM-DD)` y `tasks.md` SHALL pedir que la pantalla siga `mockup.html`. El mockup es un artefacto del change, no código de producción, y SHALL archivarse con el change.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/ui-mockup/spec.md`
+- Issue: #100
+
+**3.5.24.3 El verify compara la pantalla**
+
+Si el change tiene `mockup.html`, `/opsx:verify` SHALL comparar la pantalla implementada con el mockup y listar las diferencias como WARNING. Si no puede ver la pantalla, SHALL comparar con el código y decirlo como SUGGESTION. NO SHALL dar CRITICAL por este control.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/ui-mockup/spec.md`
+- Issue: #100
+
 ### 3.6 Requisitos No Funcionales
 
 #### 3.6.1 security-layer-matrix
@@ -5642,8 +5789,6 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.13.5.3 | Cancelar | 3.5.13.5 |
 | CU-3.5.13.6.1 | Librería no prevista | 3.5.13.6 |
 | CU-3.5.13.6.2 | Texto en todas las fuentes | 3.5.13.6 |
-| CU-3.5.14.1.1 | Las tres en sí | 3.5.14.1 |
-| CU-3.5.14.1.2 | Una pregunta en no | 3.5.14.1 |
 | CU-3.5.14.2.1 | Requirement con dato externo | 3.5.14.2 |
 | CU-3.5.14.2.2 | Requirement sin dato externo | 3.5.14.2 |
 | CU-3.5.14.3.1 | Falta el escenario | 3.5.14.3 |
@@ -5654,12 +5799,13 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.14.6.1 | Control incumplido | 3.5.14.6 |
 | CU-3.5.14.6.2 | Credencial en el diff | 3.5.14.6 |
 | CU-3.5.14.6.3 | Repo sin escaneos | 3.5.14.6 |
-| CU-3.5.14.7.1 | Usuario que entiende | 3.5.14.7 |
-| CU-3.5.14.7.2 | Usuario que no entiende un archivo | 3.5.14.7 |
-| CU-3.5.14.8.1 | Verify no interactivo | 3.5.14.8 |
 | CU-3.5.14.9.1 | Reglas documentadas | 3.5.14.9 |
 | CU-3.5.14.9.2 | Checklist del PR | 3.5.14.9 |
 | CU-3.5.14.9.3 | Checklist del PR de un ODD | 3.5.14.9 |
+| CU-3.5.14.10.1 | Explicación sin pregunta | 3.5.14.10 |
+| CU-3.5.14.10.2 | Verify sin interfaz | 3.5.14.10 |
+| CU-3.5.14.11.1 | Las dos en sí | 3.5.14.11 |
+| CU-3.5.14.11.2 | Una pregunta en no | 3.5.14.11 |
 | CU-3.5.15.1.1 | Inicio de un ODD | 3.5.15.1 |
 | CU-3.5.15.1.2 | ODD que paga deuda de la visión | 3.5.15.1 |
 | CU-3.5.15.1.3 | ODD que modifica una spec | 3.5.15.1 |
@@ -5775,6 +5921,15 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.16.24.5 | Flujo ODD en la skill | 3.5.16.24 |
 | CU-3.5.16.24.6 | Espejo del vault en el README | 3.5.16.24 |
 | CU-3.5.16.25.1 | Regla de dónde va el detalle | 3.5.16.25 |
+| CU-3.5.16.26.1 | Sincronización sobre una subcarpeta | 3.5.16.26 |
+| CU-3.5.16.26.2 | PrCheck pedido en una subcarpeta | 3.5.16.26 |
+| CU-3.5.16.26.3 | Raíz del repo | 3.5.16.26 |
+| CU-3.5.16.26.4 | Carpeta sin git | 3.5.16.26 |
+| CU-3.5.16.27.1 | Aviso con pr-check en una subcarpeta | 3.5.16.27 |
+| CU-3.5.16.27.2 | Aviso con pr-check editado en una subcarpeta y otro archivo atrasado | 3.5.16.27 |
+| CU-3.5.16.27.3 | Comprobar sobre una subcarpeta | 3.5.16.27 |
+| CU-3.5.16.27.4 | Subcarpeta sin pr-check | 3.5.16.27 |
+| CU-3.5.16.28.1 | Documentación de la ubicación | 3.5.16.28 |
 | CU-3.5.17.1.1 | Sección presente | 3.5.17.1 |
 | CU-3.5.17.1.2 | Reglas vigentes intactas | 3.5.17.1 |
 | CU-3.5.17.2.1 | Change que toca una integración | 3.5.17.2 |
@@ -5941,6 +6096,13 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.23.6.3 | Apagado con el umbral anterior | 3.5.23.6 |
 | CU-3.5.23.6.4 | Dato inválido: settings.json que no es JSON | 3.5.23.6 |
 | CU-3.5.23.6.5 | Instalar dos veces | 3.5.23.6 |
+| CU-3.5.24.1.1 | Change con una pantalla nueva | 3.5.24.1 |
+| CU-3.5.24.1.2 | El usuario pide un cambio | 3.5.24.1 |
+| CU-3.5.24.1.3 | Seguir sin mockup | 3.5.24.1 |
+| CU-3.5.24.1.4 | Change sin pantallas | 3.5.24.1 |
+| CU-3.5.24.2.1 | Tarea de la pantalla | 3.5.24.2 |
+| CU-3.5.24.3.1 | Falta un elemento | 3.5.24.3 |
+| CU-3.5.24.3.2 | No se puede abrir la pantalla | 3.5.24.3 |
 | CU-3.6.1.1.1 | Matriz presente en el CLAUDE.md global | 3.6.1.1 (no funcional) |
 | CU-3.6.1.2.1 | Claude lee el tipo de proyecto antes de crear artefactos | 3.6.1.2 (no funcional) |
 | CU-3.6.1.3.1 | design.md incluye la sección Security Layer | 3.6.1.3 (no funcional) |
@@ -5956,7 +6118,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 795 | 94,1 % |
+| Specs formales | 816 | 94,2 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 5,9 % |
+| Entrevista guiada | 50 | 5,8 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

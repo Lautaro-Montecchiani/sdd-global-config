@@ -119,6 +119,24 @@ if ($Aviso) {
     }
 }
 
+$avisoPrCheckFueraDeRaiz = $null
+$cdup = ""
+try {
+    $cdupOut = git -C $proyPath rev-parse --show-cdup 2>$null
+    if ($LASTEXITCODE -eq 0 -and $null -ne $cdupOut) {
+        $cdup = ($cdupOut | Out-String).Trim()
+    }
+} catch {
+    $cdup = ""
+}
+
+if ($cdup -ne "" -and ($destinos | Where-Object { $_.Agente -eq "pr-check" })) {
+    $destinos = [System.Collections.Generic.List[hashtable]]::new(
+        [hashtable[]]@($destinos | Where-Object { $_.Agente -ne "pr-check" })
+    )
+    $avisoPrCheckFueraDeRaiz = ".github/workflows/pr-check.yml fuera de la raíz del repo: GitHub no lo ejecuta ahí; va en ${cdup}.github/workflows/pr-check.yml."
+}
+
 # 3. Evaluar cada archivo
 $filas = [System.Collections.Generic.List[hashtable]]::new()
 $bloqueados = [System.Collections.Generic.List[hashtable]]::new()
@@ -240,10 +258,14 @@ foreach ($d in $destinos) {
 
 # 3.1 Modo -Aviso
 if ($Aviso) {
-    $atrasados = $destinos | Where-Object { $_.Estado -eq "actualizado" }
-    $bloqueadosAviso = $destinos | Where-Object { $_.Bloqueado }
+    $atrasados = @($destinos | Where-Object { $_.Estado -eq "actualizado" })
+    $bloqueadosAviso = @($destinos | Where-Object { $_.Bloqueado })
 
     if ($atrasados.Count -eq 0 -and $bloqueadosAviso.Count -eq 0) {
+        if ($avisoPrCheckFueraDeRaiz) {
+            Write-Host "Aviso: $avisoPrCheckFueraDeRaiz"
+            exit 1
+        }
         Write-Host "Reglas del Agente al día en este proyecto."
         exit 0
     }
@@ -268,6 +290,10 @@ if ($Aviso) {
         $partes.Add(".github/workflows/pr-check.yml editado a mano: si la mejora sirve para todos, abrí un issue en sdd-global-config; si es propia del proyecto, pasala a otro workflow y sincronizá con -Forzar.")
     }
 
+    if ($avisoPrCheckFueraDeRaiz) {
+        $partes.Add($avisoPrCheckFueraDeRaiz)
+    }
+
     Write-Host ($partes -join " ")
     exit 1
 }
@@ -276,9 +302,13 @@ if ($Aviso) {
 Write-Host "Sincronización en proyecto: $proyPath"
 $filas | Select-Object "Archivo", "Estado" | Format-Table -AutoSize | Out-String | Write-Host
 
+if ($avisoPrCheckFueraDeRaiz) {
+    Write-Host "Aviso: $avisoPrCheckFueraDeRaiz"
+}
+
 # 5. Si se pidió -Comprobar
 if ($Comprobar) {
-    if ($hayDistintos -or $bloqueados.Count -gt 0) {
+    if ($hayDistintos -or $bloqueados.Count -gt 0 -or $avisoPrCheckFueraDeRaiz) {
         Write-Host "Comprobar: Se encontraron archivos atrasados, modificados o bloqueados."
         exit 1
     }
@@ -317,6 +347,11 @@ if ($Simular) {
 # 8. Escribir archivos
 foreach ($item in $aEscribir) {
     Escribir-ArchivoUtf8SinBom -Ruta $item.TargetPath -Texto $item.ContenidoFinal
+}
+
+if ($avisoPrCheckFueraDeRaiz) {
+    Write-Host "Sincronización completada, salvo .github/workflows/pr-check.yml."
+    exit 1
 }
 
 Write-Host "Sincronización completada."

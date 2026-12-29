@@ -53,7 +53,7 @@ El script también cuenta con el modo `-Aviso`:
 ```powershell
 pwsh "$env:SDD_CONFIG_REPO\scripts\sincronizar-proyecto.ps1" -Proyecto . -Aviso
 ```
-Este modo no escribe en el proyecto: controla solo los archivos del Agente que ya existen y resume su estado en una sola línea. Claude lo corre automáticamente al iniciar cada sesión. Si hay archivos atrasados, indica el comando para sincronizarlos; si hay archivos bloqueados por contenido propio, indica pasar ese contenido debajo de `## Propio del proyecto` y volver a sincronizar.
+Este modo no escribe en el proyecto: controla solo los archivos del Agente que ya existen y resume su estado en una sola línea. Claude lo corre automáticamente al iniciar cada sesión. Si hay archivos atrasados, indica el comando para sincronizarlos; si hay archivos bloqueados por contenido propio, indica pasar ese contenido debajo de `## Propio del proyecto` y volver a sincronizar. `pr-check.yml` va en la raíz del repo git porque GitHub no lo ejecuta desde una subcarpeta; si está en una subcarpeta, el script avisa sin moverlo.
 
 ### Paso 5 — Verificar el `.gitignore`
 

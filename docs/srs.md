@@ -5,7 +5,7 @@
 | Proyecto | sdd-global-config |
 | Fecha de generación | 29/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 592 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 605 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -44,6 +44,7 @@
     - [Casos de uso de scrumban-board [3.5.22]](#casos-de-uso-de-scrumban-board-3522)
     - [Casos de uso de context-compaction [3.5.23]](#casos-de-uso-de-context-compaction-3523)
     - [Casos de uso de ui-mockup [3.5.24]](#casos-de-uso-de-ui-mockup-3524)
+    - [Casos de uso de autonomous-handoff [3.5.25]](#casos-de-uso-de-autonomous-handoff-3525)
     - [Casos de uso de security-layer-matrix [3.6.1]](#casos-de-uso-de-security-layer-matrix-361)
   - [3.5 Requisitos Funcionales](#35-requisitos-funcionales)
     - [3.5.1 agent-cli-permissions](#351-agent-cli-permissions)
@@ -70,6 +71,7 @@
     - [3.5.22 scrumban-board](#3522-scrumban-board)
     - [3.5.23 context-compaction](#3523-context-compaction)
     - [3.5.24 ui-mockup](#3524-ui-mockup)
+    - [3.5.25 autonomous-handoff](#3525-autonomous-handoff)
   - [3.6 Requisitos No Funcionales](#36-requisitos-no-funcionales)
     - [3.6.1 security-layer-matrix](#361-security-layer-matrix)
   - [3.7 Matriz de Trazabilidad](#37-matriz-de-trazabilidad)
@@ -86,7 +88,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 25 capabilities vigentes en `openspec/specs/` (199 requirements y 592 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 26 capabilities vigentes en `openspec/specs/` (205 requirements y 605 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -3606,6 +3608,76 @@ Fuente: [CAP-3.5.24.puml](diagramas/CAP-3.5.24.puml)
 - **WHEN** el verify no puede ver la aplicación
 - **THEN** compara con el código y el reporte dice que falta mirarla
 
+#### Casos de uso de autonomous-handoff [3.5.25]
+
+![Diagrama CAP-3.5.25](diagramas/CAP-3.5.25.svg)
+Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
+
+**CU-3.5.25.1.1 [3.5.25.1] Apply con --auto** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario corre `/opsx:apply saludo --auto`
+- **THEN** Claude lanza `agy -p "/openspec-apply-change saludo" --mode accept-edits` desde la carpeta del repo, en segundo plano
+
+**CU-3.5.25.1.2 [3.5.25.1] Apply sin --auto** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario corre `/opsx:apply saludo` y no pidió el modo autónomo
+- **THEN** Claude anuncia el handoff con los comandos de Antigravity y Cursor, y frena
+
+**CU-3.5.25.1.3 [3.5.25.1] ODD en modo autónomo** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario aprueba el ODD `typo-bienvenida` y pidió el modo autónomo
+- **THEN** Claude lanza `agy -p "/odd-apply typo-bienvenida" --mode accept-edits`
+
+**CU-3.5.25.2.1 [3.5.25.2] Sin agy en la máquina** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se pide el modo autónomo y `agy` no está instalado
+- **THEN** Claude dice que falta `agy` y anuncia el handoff manual
+
+**CU-3.5.25.2.2 [3.5.25.2] Cambios sin commitear** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se pide el modo autónomo y `git status --porcelain` muestra archivos
+- **THEN** Claude los nombra y no lanza al Agente
+
+**CU-3.5.25.3.1 [3.5.25.3] El Agente termina bien** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `agy` termina con código 0 y hay commits nuevos y nota de `apply\`
+- **THEN** Claude abre el PR y corre el verify
+
+**CU-3.5.25.3.2 [3.5.25.3] El Agente dice que terminó sin dejar evidencia** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `agy` termina con código 0, su mensaje dice que terminó y no hay commits nuevos ni nota de `apply\`
+- **THEN** Claude no lo da por implementado, frena y avisa al usuario
+
+**CU-3.5.25.4.1 [3.5.25.4] Desvío corregible** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el primer verify da un CRITICAL porque a un test le falta el marcador
+- **THEN** Claude agrega la tarea de corrección, commitea solo `openspec/` y relanza al Agente
+
+**CU-3.5.25.4.2 [3.5.25.4] Tope alcanzado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** después del segundo reintento el verify sigue con un CRITICAL
+- **THEN** Claude no vuelve a lanzar al Agente y le informa al usuario qué queda sin resolver
+
+**CU-3.5.25.5.1 [3.5.25.5] Tarea del usuario pendiente** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el verify tiene como único CRITICAL una tarea `(lo corre el usuario)`
+- **THEN** Claude no relanza al Agente y le pasa al usuario los pasos de esa tarea
+
+**CU-3.5.25.5.2 [3.5.25.5] agy cortado por tiempo** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `agy` termina con código 3 por el límite de tiempo
+- **THEN** Claude informa qué tareas quedaron hechas y no corre el verify como si hubiera terminado
+
+**CU-3.5.25.5.3 [3.5.25.5] Verify aprobado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el verify queda sin CRITICAL
+- **THEN** Claude deja el PR abierto y verificado, y pide la aprobación del merge
+
+**CU-3.5.25.6.1 [3.5.25.6] Reglas y guías** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se leen `.claude/CLAUDE.md`, `README.md` y `docs/modo-de-uso.md`
+- **THEN** los tres nombran el modo autónomo y `--auto`
+
 #### Casos de uso de security-layer-matrix [3.6.1]
 
 ![Diagrama CAP-3.6.1](diagramas/CAP-3.6.1.svg)
@@ -3631,7 +3703,7 @@ Fuente: [CAP-3.6.1.puml](diagramas/CAP-3.6.1.puml)
 
 **CU-3.6.1.4.1 [3.6.1.4] apply anuncia el handoff en lugar de implementar** — Actor: Claude (arquitecto de software)
 
-- **WHEN** Claude ejecuta `/opsx:apply` sobre un change con tareas pendientes
+- **WHEN** Claude ejecuta `/opsx:apply` sobre un change con tareas pendientes, sin el modo autónomo
 - **THEN** anuncia el handoff al Agente y lista las tareas pendientes
 - **AND** no realiza cambios de código
 
@@ -5450,6 +5522,66 @@ Si el change tiene `mockup.html`, `/opsx:verify` SHALL comparar la pantalla impl
 - Origen: `openspec/specs/ui-mockup/spec.md`
 - Issue: #100
 
+#### 3.5.25 autonomous-handoff
+
+Clasificación: Funcional (heurística de palabras clave).
+
+Propósito: Permite que Claude lance al Agente, espere, verifique y relance con un tope de reintentos cuando el usuario lo pide, sin escribir código ni mergear por su cuenta.
+
+**3.5.25.1 Modo autónomo opcional**
+
+Si el usuario pide el modo autónomo o corre `/opsx:apply <nombre> --auto`, Claude SHALL lanzar al Agente con `agy -p` en vez de frenar en el anuncio del handoff. Sin ese pedido, el handoff SHALL seguir igual. El modo vale para un change con sus artefactos completos y para un ODD aprobado. Claude NO SHALL escribir código en ningún caso.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/autonomous-handoff/spec.md`
+- Issue: #108
+
+**3.5.25.2 Controles antes de lanzar al Agente**
+
+Antes de lanzar, Claude SHALL comprobar que `agy` está instalado, que la rama actual es la del change u ODD y que no hay cambios sin commitear. Si algo falla, SHALL anunciar el handoff manual con el motivo y NO SHALL lanzar al Agente. Mientras el Agente trabaja, Claude NO SHALL cambiar de rama ni editar archivos del repo.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/autonomous-handoff/spec.md`
+- Issue: #108
+
+**3.5.25.3 Verify después del Agente**
+
+Al terminar `agy`, Claude SHALL decidir con el código de salida, `tasks.md`, los commits de la rama y la nota de `apply\` del vault, no con el mensaje del Agente. Si terminó con código 0, SHALL seguir con `/branch-pr` y `/opsx:verify <nombre>` (o `/odd:verify <nombre>`).
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/autonomous-handoff/spec.md`
+- Issue: #108
+
+**3.5.25.4 Reintentos con tope**
+
+Si el verify da observaciones que el Agente puede corregir, Claude SHALL sumar las tareas de corrección en `tasks.md` (o en el documento ODD), commitear solo esos artefactos y volver a lanzar al Agente. El máximo SHALL ser 2 reintentos por change u ODD.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/autonomous-handoff/spec.md`
+- Issue: #108
+
+**3.5.25.5 Cuándo frena el modo autónomo**
+
+Claude SHALL frenar y avisar al usuario si `agy` termina con un código distinto de 0, si el Agente pregunta algo o informa un bloqueo, si queda una tarea `(lo corre el usuario)`, si corregir exige cambiar el alcance o una spec, o si se alcanza el tope de reintentos. NO SHALL mergear sin la aprobación explícita del usuario.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/autonomous-handoff/spec.md`
+- Issue: #108
+
+**3.5.25.6 Modo autónomo documentado**
+
+`.claude/CLAUDE.md` SHALL decir que el modo autónomo existe, que es opcional, que tiene un tope de 2 reintentos y que el merge lo aprueba el usuario, y SHALL remitir a la skill `openspec-apply-change` para los pasos. `README.md` y `docs/modo-de-uso.md` SHALL decir cómo pedirlo.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/autonomous-handoff/spec.md`
+- Issue: #108
+
 ### 3.6 Requisitos No Funcionales
 
 #### 3.6.1 security-layer-matrix
@@ -5495,7 +5627,7 @@ Propósito: Define los controles de seguridad mínimos por tipo de proyecto: la 
 |---|---|
 | ID | 3.6.1.4 |
 | Requisito | Rol de Claude en apply |
-| Descripción | Cuando Claude ejecuta `/opsx:apply`, Claude SHALL NOT escribir código; en cambio, SHALL: 1. Leer los artefactos del change (proposal, specs, design, tasks) 2. Anunciar: "Este change está listo para implementación. Ejecutá en el Agente: `/openspec-apply-change {nombre}` (Antigravity) o `/opsx-apply {nombre}` (Cursor)" 3. Listar las tareas pendientes como resumen para el Agente 4. Recordar: "Cuando el Agente termine, ejecutá `/opsx:verify {nombre}` aquí" |
+| Descripción | Cuando Claude ejecuta `/opsx:apply`, Claude SHALL NOT escribir código; en cambio, SHALL: 1. Leer los artefactos del change (proposal, specs, design, tasks) 2. Anunciar: "Este change está listo para implementación. Ejecutá en el Agente: `/openspec-apply-change {nombre}` (Antigravity) o `/opsx-apply {nombre}` (Cursor)", o lanzar al Agente si el usuario pidió el modo autónomo (capability `autonomous-handoff`) 3. Listar las tareas pendientes como resumen para el Agente 4. Recordar, en el handoff manual: "Cuando el Agente termine, ejecutá `/opsx:verify {nombre}` aquí" |
 | Prioridad | Crítica |
 | Riesgo | Bajo |
 | Dependencia | Ninguna identificada |
@@ -6103,6 +6235,19 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.24.2.1 | Tarea de la pantalla | 3.5.24.2 |
 | CU-3.5.24.3.1 | Falta un elemento | 3.5.24.3 |
 | CU-3.5.24.3.2 | No se puede abrir la pantalla | 3.5.24.3 |
+| CU-3.5.25.1.1 | Apply con --auto | 3.5.25.1 |
+| CU-3.5.25.1.2 | Apply sin --auto | 3.5.25.1 |
+| CU-3.5.25.1.3 | ODD en modo autónomo | 3.5.25.1 |
+| CU-3.5.25.2.1 | Sin agy en la máquina | 3.5.25.2 |
+| CU-3.5.25.2.2 | Cambios sin commitear | 3.5.25.2 |
+| CU-3.5.25.3.1 | El Agente termina bien | 3.5.25.3 |
+| CU-3.5.25.3.2 | El Agente dice que terminó sin dejar evidencia | 3.5.25.3 |
+| CU-3.5.25.4.1 | Desvío corregible | 3.5.25.4 |
+| CU-3.5.25.4.2 | Tope alcanzado | 3.5.25.4 |
+| CU-3.5.25.5.1 | Tarea del usuario pendiente | 3.5.25.5 |
+| CU-3.5.25.5.2 | agy cortado por tiempo | 3.5.25.5 |
+| CU-3.5.25.5.3 | Verify aprobado | 3.5.25.5 |
+| CU-3.5.25.6.1 | Reglas y guías | 3.5.25.6 |
 | CU-3.6.1.1.1 | Matriz presente en el CLAUDE.md global | 3.6.1.1 (no funcional) |
 | CU-3.6.1.2.1 | Claude lee el tipo de proyecto antes de crear artefactos | 3.6.1.2 (no funcional) |
 | CU-3.6.1.3.1 | design.md incluye la sección Security Layer | 3.6.1.3 (no funcional) |
@@ -6118,7 +6263,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 816 | 94,2 % |
+| Specs formales | 836 | 94,4 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 5,8 % |
+| Entrevista guiada | 50 | 5,6 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

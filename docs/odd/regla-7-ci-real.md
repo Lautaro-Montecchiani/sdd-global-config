@@ -2,7 +2,7 @@
 tipo: odd
 nombre: regla-7-ci-real
 creado: 2026-12-29
-estado: abierto
+estado: verificado
 branch: odd/regla-7-ci-real
 ---
 

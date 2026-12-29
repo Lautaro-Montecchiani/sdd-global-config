@@ -129,20 +129,27 @@ jobs:
               $leidos += $n
             }
             $proc.StandardOutput.BaseStream.CopyTo([System.IO.Stream]::Null)
-            $null = $proc.StandardError.ReadToEnd()
+            $stderr = $proc.StandardError.ReadToEnd()
             $proc.WaitForExit()
-            if ($proc.ExitCode -ne 0 -or $leidos -lt 3) { return $false }
+            if ($proc.ExitCode -ne 0) {
+              throw "git cat-file blob ${Sha}:${Ruta} falló ($($proc.ExitCode)): $stderr"
+            }
+            if ($leidos -lt 3) { return $false }
             return ($buf[0] -eq 0xEF -and $buf[1] -eq 0xBB -and $buf[2] -eq 0xBF)
           }
 
           # Control de BOM en archivos agregados o modificados
-          $archivos = @(git -c core.quotepath=false diff --name-status --no-renames --diff-filter=AM $mergeBase $headSha)
+          $archivos = @(git -c core.quotepath=false diff --raw --no-renames --diff-filter=AM $mergeBase $headSha)
+          if ($LASTEXITCODE -ne 0) {
+            throw "git diff --raw falló ($LASTEXITCODE)"
+          }
           foreach ($linea in $archivos) {
             if (-not $linea) { continue }
-            $partes = $linea -split "`t", 2
-            if ($partes.Count -lt 2) { continue }
-            $estado = $partes[0].Trim()
-            $ruta = $partes[1]
+            if ($linea -notmatch '^:\d+\s+(\d+)\s+\S+\s+\S+\s+([AM])\t(.+)$') { continue }
+            $modoNuevo = $Matches[1]
+            $estado = $Matches[2]
+            $ruta = $Matches[3]
+            if (-not $modoNuevo.StartsWith('100')) { continue }
             if ([System.IO.Path]::GetExtension($ruta).ToLowerInvariant() -eq '.csv') { continue }
             $tieneBomHead = Test-BlobTieneBom -Sha $headSha -Ruta $ruta
             if (-not $tieneBomHead) { continue }
@@ -158,15 +165,22 @@ jobs:
 
           # Control de commits (Spec-ID y mezcla openspec/ con código)
           $commits = @(git rev-list --no-merges "$mergeBase..$headSha")
+          if ($LASTEXITCODE -ne 0) {
+            throw "git rev-list falló ($LASTEXITCODE)"
+          }
           foreach ($sha in $commits) {
             if (-not $sha) { continue }
             $corto = (git show -s --format=%h $sha).Trim()
+            if ($LASTEXITCODE -ne 0) { throw "git show %h falló ($LASTEXITCODE) para $sha" }
             $titulo = (git show -s --format=%s $sha).Trim()
+            if ($LASTEXITCODE -ne 0) { throw "git show %s falló ($LASTEXITCODE) para $sha" }
             $msgLineas = @(git show -s --format=%B $sha)
+            if ($LASTEXITCODE -ne 0) { throw "git show %B falló ($LASTEXITCODE) para $sha" }
             if (-not ($msgLineas -match '^Spec-ID:\s+\S+')) {
               $fallas.Add("- Commit sin Spec-ID: $corto $titulo")
             }
             $archivosCommit = @(git -c core.quotepath=false diff-tree --no-commit-id --name-only -r --root $sha)
+            if ($LASTEXITCODE -ne 0) { throw "git diff-tree falló ($LASTEXITCODE) para $sha" }
             $tieneOpenspec = @($archivosCommit | Where-Object { $_ -match '(^|/)openspec/' }).Count -gt 0
             $tieneFuera = @($archivosCommit | Where-Object { $_ -notmatch '(^|/)openspec/' -and $_ -notmatch '(^|/)docs/' }).Count -gt 0
             if ($tieneOpenspec -and $tieneFuera) {
@@ -185,10 +199,43 @@ jobs:
           )
           $patronSospecha = '(?i)\b(password|passwd|secret|token|api_key|apikey)\b\s*[:=]\s*([''"])([^''"]{8,})\2'
 
-          $diffLineas = @(git -c core.quotepath=false diff -U0 --no-color $mergeBase $headSha)
+          $diffLineas = @(git -c core.quotepath=false diff -U0 --no-color --no-ext-diff --no-textconv $mergeBase $headSha)
+          if ($LASTEXITCODE -ne 0) {
+            throw "git diff de contenido falló ($LASTEXITCODE)"
+          }
           $archivoActual = ''
           $lineaActual = 0
+          $oldRestantes = 0
+          $newRestantes = 0
           foreach ($d in $diffLineas) {
+            if ($oldRestantes -gt 0 -or $newRestantes -gt 0) {
+              if ($d.StartsWith('+')) {
+                $texto = $d.Substring(1)
+                $falloLinea = $false
+                foreach ($p in $patronesFalla) {
+                  if ($texto -cmatch $p.Regex) {
+                    $fallas.Add("- Credencial ($($p.Tipo)) en ${archivoActual}:$lineaActual")
+                    $falloLinea = $true
+                  }
+                }
+                if (-not $falloLinea -and $texto -match $patronSospecha) {
+                  $val = $Matches[3]
+                  if ($val -notmatch '^<.*>$' -and $val -notmatch '^\$\{.*\}$' -and $val -notmatch '(?i)^(changeme|xxx+|example)$') {
+                    $avisos.Add("- Aviso: posible asignación de $($Matches[1]) en ${archivoActual}:$lineaActual")
+                  }
+                }
+                $lineaActual++
+                $newRestantes--
+              } elseif ($d.StartsWith('-')) {
+                $oldRestantes--
+              } elseif ($d.StartsWith(' ')) {
+                $oldRestantes--
+                $newRestantes--
+                $lineaActual++
+              }
+              continue
+            }
+
             if ($d -match '^\+\+\+ b/(.+)$') {
               $archivoActual = $Matches[1]
               continue
@@ -197,26 +244,11 @@ jobs:
               $archivoActual = ''
               continue
             }
-            if ($d -match '^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@') {
-              $lineaActual = [int]$Matches[1]
+            if ($d -match '^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@') {
+              $oldRestantes = if ($Matches[2]) { [int]$Matches[2] } else { 1 }
+              $lineaActual = [int]$Matches[3]
+              $newRestantes = if ($Matches[4]) { [int]$Matches[4] } else { 1 }
               continue
-            }
-            if ($d.StartsWith('+') -and -not $d.StartsWith('+++')) {
-              $texto = $d.Substring(1)
-              $falloLinea = $false
-              foreach ($p in $patronesFalla) {
-                if ($texto -cmatch $p.Regex) {
-                  $fallas.Add("- Credencial ($($p.Tipo)) en ${archivoActual}:$lineaActual")
-                  $falloLinea = $true
-                }
-              }
-              if (-not $falloLinea -and $texto -match $patronSospecha) {
-                $val = $Matches[3]
-                if ($val -notmatch '^<.*>$' -and $val -notmatch '^\$\{.*\}$' -and $val -notmatch '(?i)^(changeme|xxx+|example)$') {
-                  $avisos.Add("- Aviso: posible asignación de $($Matches[1]) en ${archivoActual}:$lineaActual")
-                }
-              }
-              $lineaActual++
             }
           }
 

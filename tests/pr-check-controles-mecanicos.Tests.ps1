@@ -1,4 +1,4 @@
-﻿# tests/pr-check-controles-mecanicos.Tests.ps1
+# tests/pr-check-controles-mecanicos.Tests.ps1
 
 . "$PSScriptRoot/apoyo.ps1"
 
@@ -329,6 +329,29 @@ Probar "S08 Token o clave privada en el código falla y no muestra el valor" {
             Afirmar (-not $res.Output.Contains($caso.Valor)) "No debe mostrar el valor de la credencial para $($caso.Tipo)"
         }
     }
+
+    $ghToken = "ghp_" + ("c" * 36)
+    $casosMas = @(
+        @{ Nombre = "++ <token>"; Contenido = "linea1 = 1`nlinea2 = 2`n++ $ghToken`n" },
+        @{ Nombre = "++ b/otro.py <token>"; Contenido = "linea1 = 1`nlinea2 = 2`n++ b/otro.py $ghToken`n" },
+        @{ Nombre = "línea siguiente a ++"; Contenido = "linea1 = 1`n++ b/otro.py`ncred = `"$ghToken`"`n" }
+    )
+    foreach ($cm in $casosMas) {
+        Con-CarpetaTemporal { param($dir)
+            $base = Iniciar-RepoPrueba -Dir $dir
+            Ejecutar-Git -Dir $dir -GitArgs @("checkout", "-b", "change/cred-mas") | Out-Null
+            Escribir-ArchivoUtf8 -Ruta "$dir/src/cliente.py" -Contenido $cm.Contenido
+            Ejecutar-Git -Dir $dir -GitArgs @("add", "src/cliente.py") | Out-Null
+            Ejecutar-Git -Dir $dir -GitArgs @("commit", "-m", "feat: cliente", "-m", "Spec-ID: cred-mas") | Out-Null
+            $head = Ejecutar-Git -Dir $dir -GitArgs @("rev-parse", "HEAD")
+
+            $res = Ejecutar-ControlPrCheck -RepoDir $dir -BaseSha $base -HeadSha $head
+            Afirmar ($res.ExitCode -ne 0) "Debe fallar para $($cm.Nombre)"
+            Afirmar ($res.Output.Contains("src/cliente.py")) "Debe nombrar src/cliente.py para $($cm.Nombre): $($res.Output)"
+            Afirmar ($res.Output -match "\b3\b") "Debe nombrar la línea 3 para $($cm.Nombre): $($res.Output)"
+            Afirmar (-not $res.Output.Contains($ghToken)) "No debe mostrar el valor de la credencial para $($cm.Nombre)"
+        }
+    }
 }
 
 # test-plan: pr-check-controles-mecanicos/S09
@@ -387,6 +410,12 @@ Probar "S11 PR sin problemas con acentos y espacios termina en 0" {
 
         $res = Ejecutar-ControlPrCheck -RepoDir $dir -BaseSha $base -HeadSha $head
         Afirmar ($res.ExitCode -eq 0) "Un PR válido con acentos y espacios debe salir en 0: $($res.Output)"
+
+        $blobSha = Ejecutar-Git -Dir $dir -GitArgs @("rev-parse", "${head}:src/modulo.ps1")
+        $objPath = Join-Path $dir ".git/objects/$($blobSha.Substring(0, 2))/$($blobSha.Substring(2))"
+        Remove-Item -Path $objPath -Force
+        $resFalla = Ejecutar-ControlPrCheck -RepoDir $dir -BaseSha $base -HeadSha $head
+        Afirmar ($resFalla.ExitCode -ne 0) "Debe fallar con código distinto de 0 si un comando de git falla después de merge-base"
     }
 }
 
@@ -404,8 +433,10 @@ Probar "S12 Paso seguro en pr-check.yml" {
 # test-plan: pr-check-controles-mecanicos/S13
 Probar "S13 Mensaje para ramas de Dependabot en Check branch name" {
     $contenido = Get-Content -Path $prCheckWorkflow -Raw
-    Afirmar ($contenido.Contains("dependabot/")) "Check branch name debe contemplar dependabot/"
-    Afirmar ($contenido -match "(?s)dependabot/.*(odd/.*change/|change/.*odd/)") "El mensaje de dependabot/ debe mencionar odd/ y change/"
+    Afirmar ($contenido -match "(?s)-\s+name:\s*Check branch name\b(.*?)(?=\r?\n\s*-\s+name:|\z)") "No se encontró el paso Check branch name"
+    $paso = $Matches[1]
+    Afirmar ($paso.Contains("dependabot/")) "Check branch name debe contemplar dependabot/"
+    Afirmar ($paso -match "(?s)dependabot/.*(odd/.*change/|change/.*odd/)") "El mensaje de dependabot/ debe mencionar odd/ y change/"
 }
 
 # test-plan: pr-check-controles-mecanicos/S14
@@ -418,10 +449,14 @@ Probar "S14 Reglas actualizadas en fuente, plantillas y CLAUDE.md" {
     }
 
     $claudeTexto = Get-Content -Path $claudeMd -Raw
-    Afirmar ($claudeTexto.Contains("BOM")) "Regla 7 de CLAUDE.md debe nombrar BOM"
-    Afirmar ($claudeTexto.Contains("cada commit")) "Regla 7 de CLAUDE.md debe nombrar Spec-ID en cada commit"
-    Afirmar ($claudeTexto.Contains("no mezclen")) "Regla 7 de CLAUDE.md debe nombrar commits separados"
-    Afirmar ($claudeTexto.Contains("contenido")) "Regla 7 de CLAUDE.md debe nombrar credenciales en el contenido"
+    Afirmar ($claudeTexto -match "(?ms)^## Reglas globales[^\r\n]*\r?\n(.*?)(?=^## |\z)") "Falta '## Reglas globales' en CLAUDE.md"
+    $seccionReglas = $Matches[1]
+    Afirmar ($seccionReglas -match "(?m)^7\.\s+(.+)$") "Falta la regla 7 en '## Reglas globales' de CLAUDE.md"
+    $regla7 = $Matches[1]
+    Afirmar ($regla7.Contains("BOM")) "Regla 7 de CLAUDE.md debe nombrar BOM"
+    Afirmar ($regla7.Contains("cada commit")) "Regla 7 de CLAUDE.md debe nombrar Spec-ID en cada commit"
+    Afirmar ($regla7.Contains("no mezclen")) "Regla 7 de CLAUDE.md debe nombrar commits separados"
+    Afirmar ($regla7.Contains("contenido")) "Regla 7 de CLAUDE.md debe nombrar credenciales en el contenido"
 }
 
 if ($script:HayFallas) { exit 1 }

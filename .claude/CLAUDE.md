@@ -237,13 +237,13 @@ Distribución a agentes no-Claude: `templates/comun/AGENTS.md` (estándar multi-
 Antes de crear cualquier artefacto (`proposal.md`, `design.md`, `specs/*.md`), leer el campo `project_type` en `openspec/config.yaml` del proyecto activo. Aplicar los requisitos mínimos correspondientes. Todo `design.md` DEBE incluir una sección `## Security Layer` con los controles aplicables al change.
 
 ### `frontend`
-- JWT: almacenar en httpOnly cookie (nunca localStorage), validar expiración, implementar refresh token
+- Sesiones / Tokens: cookie `HttpOnly`, `Secure` y `SameSite` (nunca localStorage), con expiración definida
 - CSP: Content-Security-Policy header configurado
 - XSS: sanitizar todo input del usuario antes de renderizar en el DOM
 - CSRF: token anti-CSRF en formularios con estado
 
 ### `backend-api`
-- JWT: middleware de validación en cada endpoint protegido
+- Sesiones / Tokens: validar en el servidor en cada endpoint protegido, con expiración y revocación o rotación. Vale para tokens firmados (JWT) y para sesiones guardadas en la base
 - Rate limiting: respuesta 429 con Retry-After header
 - Auth/Authz: 401 para no autenticados, 403 para no autorizados
 - Validación de inputs: jsonschema o equivalente en todos los endpoints
@@ -263,6 +263,13 @@ Antes de crear cualquier artefacto (`proposal.md`, `design.md`, `specs/*.md`), l
 ### `tooling` / `config`
 - Los artefactos modificados son instrucciones para IA — verificar que no expongan secrets ni paths absolutos sensibles
 - Cambios al CLAUDE.md global o skills → commit separado con descripción del impacto
+
+### Infraestructura y contenedores (cualquier tipo de proyecto)
+- Bases de datos y servicios internos sin `ports:` públicos; si hace falta acceso desde el equipo, solo en `127.0.0.1` y para desarrollo. Docker publica en toda la red y saltea `ufw`.
+- Secretos de producción obligatorios y sin valor por defecto: `${VAR:?mensaje}` en lugar de `${VAR:-valor}`.
+- Procesos con usuario no root (`USER` en el `Dockerfile`).
+- `.env` local apuntando a servicios locales; las credenciales de entornos compartidos o remotos van en otro archivo o se piden de forma explícita.
+Se aplica cuando el change toca un `Dockerfile`, un `compose*.yml`, `docker/`, un proxy o la configuración de deploy.
 
 ### Datos personales (cualquier tipo de proyecto)
 - No loguear datos personales (ni en logs, ni en errores, ni en salidas de consola).

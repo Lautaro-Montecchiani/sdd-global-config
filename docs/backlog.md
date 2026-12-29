@@ -2,13 +2,11 @@
 
 # Backlog — sdd-global-config
 
-Generado el 18/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
+Generado el 28/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
 
 ## Prioridad alta
 
-| Issue | Título | Tipo |
-|---|---|---|
-| [#97](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/97) | [chore] Plantilla de Antigravity sin bloqueos (deny vacío) | feature |
+Ninguno.
 
 ## Prioridad media
 
@@ -16,6 +14,8 @@ Generado el 18/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 |---|---|---|
 | [#58](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/58) | [deuda] el CI de los proyectos no detecta reglas del Agente atrasadas ni editadas a mano y no controla la presencia de la línea Issue: en el proposal | deuda |
 | [#67](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/67) | [feat] integrar Modern Web Guidance para que el Agente genere front con APIs actuales | feature |
+| [#100](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/100) | [feat] mockup aprobado antes del handoff en changes con pantallas | feature |
+| [#101](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/101) | [feat] el verify explica el código sin preguntar ni bloquear | feature |
 
 ## Prioridad baja
 
@@ -30,4 +30,4 @@ Generado el 18/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 
 Ninguno.
 
-Total: 7 issues abiertos.
+Total: 8 issues abiertos.

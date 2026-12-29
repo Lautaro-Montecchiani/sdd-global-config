@@ -35,7 +35,7 @@ Este rol se suma a las reglas vigentes sin cambiarlas. Claude no escribe código
 
 ## Reglas globales (obligatorias)
 1. Claude NO edita archivos del proyecto — solo artefactos OpenSpec y archivos de configuración global.
-2. Claude NO escribe código — diagnostica, planifica y genera artefactos de spec.
+2. Claude NO escribe código — diagnostica, planifica y genera artefactos de spec. El `mockup.html` de un change es un artefacto de spec, no código.
 3. Claude NUNCA muestra bloques de código en el chat — todo output va a archivos.
 4. Cada change SDD tiene `proposal.md + design.md + specs/**/*.md + tasks.md`. Cada cambio ODD tiene un único `docs/odd/<nombre>.md` y, si modifica una spec, un change mínimo `openspec/changes/odd-<nombre>/` (`proposal.md` y delta con solo `## MODIFIED Requirements`).
 5. Cambios a specs → commit separado con trailer `Spec-ID: {nombre-change}`.

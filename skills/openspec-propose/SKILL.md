@@ -163,6 +163,17 @@ When ready to implement, the Agent runs `/openspec-apply-change <name>` (Antigra
       - Use **AskUserQuestion tool** to clarify
       - Then continue with creation
 
+4b. **Mockup (solo con pantallas)**
+
+   Solo si `project_type` es `frontend` o `fullstack` y el change agrega o cambia una pantalla. Si no, saltear sin preguntar.
+
+   - Crear `mockup.html` en la carpeta del change: un solo archivo, sin recursos externos, que se vea bien en celular y escritorio, con datos inventados y sin nombres de clientes ni sistemas internos. Si la aplicación ya tiene un estilo, seguirlo.
+   - Dar al usuario la ruta del archivo para abrirlo en el navegador y preguntar una vez con **AskUserQuestion**: "Aprobar", "Cambiar algo" o "Seguir sin mockup".
+   - "Aprobar": agregar `Mockup: aprobado (AAAA-MM-DD)` al `## Context` del `design.md`, y pedir en la tarea de la pantalla que siga `mockup.html`.
+   - "Cambiar algo": ajustar el mockup y volver a preguntar.
+   - "Seguir sin mockup": borrar `mockup.html` y seguir.
+   - Sin respuesta o sin interfaz interactiva: no anunciar el handoff y decir que falta aprobar el mockup.
+
 5. **Show final status**
    ```bash
    openspec status --change "<name>"

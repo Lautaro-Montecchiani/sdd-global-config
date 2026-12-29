@@ -20,3 +20,13 @@
 
 - [x] 4.1 Correr C01, C02 y C03 y el archivo nuevo en verde; después la suite completa una vez, `pwsh -NoProfile -File tests/ejecutar.ps1`, y pegar el resumen sin fallas
 - [ ] 4.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: comprobar en GitHub que el paso "Check commits and content" corrió en verde en el PR de este change y que `.github/workflows/pr-check.yml` es el que se ejecutó
+
+## Corrección del verify 1
+
+- [ ] C1.1 En `tests/pr-check-controles-mecanicos.Tests.ps1`, quitar el BOM (el archivo empieza con `EF BB BF`) y comprobar que los demás archivos tocados no lo tienen
+- [ ] C1.2 En `tests/pr-check-controles-mecanicos.Tests.ps1`, test primero y en rojo: sumar a S08 dos casos con un token de GitHub en una línea agregada que empieza con `++` (`++ <token>` y `++ b/otro.py <token>`); tiene que fallar, nombrar `src/cliente.py` y el número de línea correcto. Sumar a S08 un caso con el token en la línea siguiente a una que empieza con `++`, para fijar que la numeración no se corre
+- [ ] C1.3 En `tests/pr-check-controles-mecanicos.Tests.ps1`, test primero y en rojo: sumar a S11 un caso en el que un comando de `git` falla después del `merge-base` (por ejemplo, borrando del repo temporal el objeto de un archivo agregado); el control tiene que terminar con código distinto de 0
+- [ ] C1.4 En `.github/workflows/pr-check.yml`, paso "Check commits and content": leer los encabezados `+++` solo fuera de un bloque `@@`, usando la cantidad de líneas que declara el `@@`, de modo que dentro del bloque toda línea que empieza con `+` se revise y se cuente. Agregar `--no-ext-diff --no-textconv` al `git diff` del contenido
+- [ ] C1.5 En `.github/workflows/pr-check.yml`, mismo paso: comprobar el código de salida de cada comando de `git`, incluido `git cat-file`, y terminar con error si alguno falla. Un archivo de menos de 3 bytes no es un error. Las entradas que no son archivos (submódulos) se saltean
+- [ ] C1.6 En `tests/pr-check-controles-mecanicos.Tests.ps1`, acotar S13 al paso "Check branch name" y S14 a la línea de la regla 7 de `## Reglas globales`, en lugar de buscar en todo el archivo
+- [ ] C1.7 Correr `tests/pr-check-controles-mecanicos.Tests.ps1`, C01 y C02 en verde y después la suite completa una vez, y agregar la evidencia al final de la nota de `apply\`

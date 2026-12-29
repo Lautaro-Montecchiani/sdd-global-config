@@ -26,8 +26,8 @@ Texto nuevo:
 ODD: ninguna spec vigente ni test menciona el texto de la regla 7 (K1); no toca datos (K2); describe los controles de seguridad del CI sin cambiarlos (K3); sin dependencias, contratos ni arquitectura (K4, K5, K6, K10); 1 archivo más este documento (K7); el qué está claro (K8).
 
 ## Checklist
-- [ ] 1. Reemplazar la regla 7 de `.claude/CLAUDE.md` por el texto nuevo.
-- [ ] 2. Correr `pwsh -NoProfile -File tests/ejecutar.ps1`.
+- [x] 1. Reemplazar la regla 7 de `.claude/CLAUDE.md` por el texto nuevo.
+- [x] 2. Correr `pwsh -NoProfile -File tests/ejecutar.ps1`.
 
 ## Criterios de aceptación
 - CA1: la regla 7 tiene el texto nuevo y `spec_lint` y `verify_spec_parity` no aparecen en `.claude/CLAUDE.md` — Evidencia esperada: diff y `git grep`.
@@ -35,9 +35,13 @@ ODD: ninguna spec vigente ni test menciona el texto de la regla 7 (K1); no toca 
 - CA3: `.claude/CLAUDE.md` sigue en UTF-8 sin BOM y con sus finales de línea — Evidencia esperada: primeros 3 bytes y `git diff --stat` con 1 línea cambiada.
 
 ## Evidencia
+- Tarea 1 / CA1: `git diff --stat` da `.claude/CLAUDE.md | 2 +-` (1 inserción, 1 borrado) y `git grep -nE "spec_lint|verify_spec_parity" -- .claude/CLAUDE.md` no tiene coincidencias.
+- Tarea 2 / CA2: `tests/ejecutar.ps1` termina con código 0: 314 líneas OK, 0 FALLA.
+- CA3: primeros 3 bytes de `.claude/CLAUDE.md`: `23 20 F0` (sin BOM); el diff cambia 1 sola línea.
 
 ## Progreso
 2026-12-29: documento redactado — Claude.
+2026-12-29: aprobado por el usuario, que eligió que lo aplicara Claude; tareas 1 y 2 completadas — Claude.
 
 ## Próximo paso
-Aprobación del usuario.
+`/branch-pr` y `/odd:verify regla-7-ci-real`.

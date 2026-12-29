@@ -19,4 +19,4 @@
 ## 4. Cierre
 
 - [x] 4.1 Correr la suite completa una vez, `pwsh -NoProfile -File tests/ejecutar.ps1`, y pegar el resumen sin fallas
-- [ ] 4.2 (lo corre el usuario) M01, verificar que el cambio aplica en un proyecto de prueba: con la rama activa en este repo, correr `scripts/sincronizar-proyecto.ps1 -Proyecto <subcarpeta del proyecto> -Aviso` sobre un proyecto real con `pr-check.yml` en una subcarpeta y ver la línea con la ruta correcta y el código 1. Queda `[ ]` hasta que el usuario lo confirme en el verify
+- [x] 4.2 (lo corre el usuario) M01, verificar que el cambio aplica en un proyecto de prueba: con la rama activa en este repo, correr `scripts/sincronizar-proyecto.ps1 -Proyecto <subcarpeta del proyecto> -Aviso` sobre un proyecto real con `pr-check.yml` en una subcarpeta y ver la línea con la ruta correcta y el código 1. Queda `[ ]` hasta que el usuario lo confirme en el verify

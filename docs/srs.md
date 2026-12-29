@@ -5,7 +5,7 @@
 | Proyecto | sdd-global-config |
 | Fecha de generación | 29/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 605 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 615 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -88,7 +88,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 26 capabilities vigentes en `openspec/specs/` (205 requirements y 605 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 26 capabilities vigentes en `openspec/specs/` (211 requirements y 615 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -1266,6 +1266,51 @@ Fuente: [CAP-3.5.8.puml](diagramas/CAP-3.5.8.puml)
 - **THEN** el verify la trata igual que `(lo corre el usuario)`
 - **AND** una tarea manual sin la marca se controla como una tarea manual cualquiera, sin la pregunta al usuario
 
+**CU-3.5.8.15.1 [3.5.8.15] Prueba en el navegador** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un escenario pide ver que un filtro funciona en la pantalla y el proyecto se levanta en la máquina local
+- **THEN** su fila dice `manual (agente)` con los pasos y su tarea lleva la marca `(verificación en entorno local)`
+
+**CU-3.5.8.15.2 [3.5.8.15] Porcentaje de manuales** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el verify calcula el porcentaje de escenarios manuales
+- **THEN** suma los dos niveles y los `manual` sin nivel
+
+**CU-3.5.8.16.1 [3.5.8.16] Prueba en un celular real** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un escenario pide que un enlace `tel:` abra el teléfono en un celular
+- **THEN** su fila dice `manual (usuario)` y su tarea lleva la marca `(lo corre el usuario)`
+
+**CU-3.5.8.17.1 [3.5.8.17] Configuración que apunta a una base remota** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el Agente va a levantar el servidor y la conexión configurada apunta a una base remota
+- **THEN** no lo levanta, deja la tarea en `[ ]` y avisa el motivo sin mostrar la credencial
+
+**CU-3.5.8.17.2 [3.5.8.17] Entorno que no se puede levantar** — Actor: Claude (arquitecto de software)
+
+- **WHEN** falta una herramienta para la prueba, como un navegador
+- **THEN** la tarea queda en `[ ]` con el motivo y el Agente no la da por hecha
+
+**CU-3.5.8.18.1 [3.5.8.18] Prueba con evidencia** — Actor: Claude (arquitecto de software)
+
+- **WHEN** la tarea está en `[x]` y la nota tiene los pasos, el entorno local y una captura
+- **THEN** el verify la da por hecha sin preguntar al usuario
+
+**CU-3.5.8.18.2 [3.5.8.18] Prueba sin entorno declarado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** la tarea está en `[x]` y la nota no dice en qué entorno se corrió
+- **THEN** el verify reporta CRITICAL "tarea sin evidencia" con el ID
+
+**CU-3.5.8.18.3 [3.5.8.18] Dato inválido: tarea con las dos marcas** — Actor: Claude (arquitecto de software)
+
+- **WHEN** una tarea tiene `(verificación en entorno local)` y `(lo corre el usuario)`
+- **THEN** el verify la trata como `(lo corre el usuario)`
+
+**CU-3.5.8.19.1 [3.5.8.19] Criterio con captura** — Actor: Claude (arquitecto de software)
+
+- **WHEN** CA1 lleva la marca y `## Evidencia` tiene los pasos, el entorno local y la captura
+- **THEN** `/odd:verify` lo da por cumplido
+
 #### Casos de uso de spec-purpose [3.5.9]
 
 ![Diagrama CAP-3.5.9](diagramas/CAP-3.5.9.svg)
@@ -1430,6 +1475,11 @@ Fuente: [CAP-3.5.10.puml](diagramas/CAP-3.5.10.puml)
 
 - **WHEN** se corre `pwsh scripts/generar-plantillas.ps1 -Comprobar` después del cambio
 - **THEN** termina con código 0
+
+**CU-3.5.10.7.1 [3.5.10.7] Regla en la fuente y en lo generado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee la regla 1 en la fuente, en las cuatro plantillas y en `.claude/CLAUDE.md`
+- **THEN** los seis archivos nombran las dos marcas y el límite de producción y base compartida
 
 #### Casos de uso de project-architecture [3.5.11]
 
@@ -4286,6 +4336,51 @@ Las instrucciones del Agente (`templates/copilot/copilot-instructions.md`, `temp
 - Escenarios: 5
 - Origen: `openspec/specs/test-driven-verification/spec.md`
 
+**3.5.8.15 Niveles de verificación manual**
+
+`openspec-propose` SHALL escribir cada verificación manual del Test Plan como `manual (agente): <motivo y pasos>` o `manual (usuario): <motivo y pasos>`, y SHALL usar `agente` salvo en los casos del requirement "Casos que corre el usuario". Un `manual` sin nivel, de un change anterior, SHALL controlarse como hasta ahora.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/test-driven-verification/spec.md`
+- Issue: #111
+
+**3.5.8.16 Casos que corre el usuario**
+
+`openspec-propose` SHALL usar `manual (usuario)` solo si la prueba necesita algo que el Agente no tiene: un equipo físico, credenciales propias del usuario o de producción, una sesión real de Claude Code, otra máquina, un programa sin acceso por herramientas o una aprobación.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/test-driven-verification/spec.md`
+- Issue: #111
+
+**3.5.8.17 Límites de las pruebas del Agente**
+
+Una tarea `(verificación en entorno local)` SHALL correrse solo contra servicios y datos de la máquina local o de prueba. El Agente NO SHALL usar producción, una base compartida o remota, credenciales de producción ni datos personales reales, y NO SHALL enviar mensajes ni publicar nada fuera de la máquina. Si la prueba lo exige o no puede confirmar adónde apunta la configuración, SHALL dejarla en `[ ]` y avisar.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/test-driven-verification/spec.md`
+- Issue: #111
+
+**3.5.8.18 El verify controla las pruebas del Agente**
+
+`openspec-verify-change` SHALL buscar la marca `(verificación en entorno local)` sin distinguir mayúsculas. Una tarea con la marca en `[x]` SHALL tener en la nota de `apply\` los pasos corridos, el entorno usado y la salida o la ruta de la captura; si falta algo, SHALL reportar CRITICAL "tarea sin evidencia". Claude NO SHALL pedirle al usuario que la confirme.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/test-driven-verification/spec.md`
+- Issue: #111
+
+**3.5.8.19 Pruebas del Agente en ODD**
+
+En un documento ODD, un criterio de aceptación o una tarea SHALL poder llevar la marca `(verificación en entorno local)`. El Agente SHALL correrla con los mismos límites y pegar la evidencia en `## Evidencia`. `/odd:verify` SHALL exigir los pasos, el entorno y la salida o captura.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/test-driven-verification/spec.md`
+- Issue: #111
+
 #### 3.5.9 spec-purpose
 
 Clasificación: Funcional (heurística de palabras clave).
@@ -4361,6 +4456,15 @@ La regla 1 de ejecución del Agente ("Evidencia antes de `[x]`"), en `templates/
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 3
 - Origen: `openspec/specs/agent-templates/spec.md`
+
+**3.5.10.7 Regla 1 con pruebas en entorno local**
+
+La regla 1 de ejecución del Agente, en `templates/fuente/fragmentos/reglas-ejecucion.md` y en todo lo que se genera desde ella, SHALL decir que el Agente corre las tareas con la marca `(verificación en entorno local)`, que las marca `[x]` con los pasos, el entorno y la salida o captura, y que nunca las corre contra producción ni una base compartida. SHALL conservar sin cambios lo que dice de `(lo corre el usuario)`.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/agent-templates/spec.md`
+- Issue: #111
 
 #### 3.5.11 project-architecture
 
@@ -5822,6 +5926,15 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.8.14.3 | Verify sin interfaz interactiva | 3.5.8.14 |
 | CU-3.5.8.14.4 | Evidencia del usuario en el verify | 3.5.8.14 |
 | CU-3.5.8.14.5 | Dato inválido: marca escrita de otra forma | 3.5.8.14 |
+| CU-3.5.8.15.1 | Prueba en el navegador | 3.5.8.15 |
+| CU-3.5.8.15.2 | Porcentaje de manuales | 3.5.8.15 |
+| CU-3.5.8.16.1 | Prueba en un celular real | 3.5.8.16 |
+| CU-3.5.8.17.1 | Configuración que apunta a una base remota | 3.5.8.17 |
+| CU-3.5.8.17.2 | Entorno que no se puede levantar | 3.5.8.17 |
+| CU-3.5.8.18.1 | Prueba con evidencia | 3.5.8.18 |
+| CU-3.5.8.18.2 | Prueba sin entorno declarado | 3.5.8.18 |
+| CU-3.5.8.18.3 | Dato inválido: tarea con las dos marcas | 3.5.8.18 |
+| CU-3.5.8.19.1 | Criterio con captura | 3.5.8.19 |
 | CU-3.5.9.1.1 | Specs vigentes sin propósito en TBD | 3.5.9.1 |
 | CU-3.5.9.1.2 | Propósito que describe la capability | 3.5.9.1 |
 | CU-3.5.9.1.3 | Requirements intactos | 3.5.9.1 |
@@ -5849,6 +5962,7 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.10.6.1 | Regla en la fuente y en lo generado | 3.5.10.6 |
 | CU-3.5.10.6.2 | Pedido del usuario | 3.5.10.6 |
 | CU-3.5.10.6.3 | Plantillas regeneradas | 3.5.10.6 |
+| CU-3.5.10.7.1 | Regla en la fuente y en lo generado | 3.5.10.7 |
 | CU-3.5.11.1.1 | Carpetas declaradas | 3.5.11.1 |
 | CU-3.5.11.1.2 | Herramienta de imports declarada | 3.5.11.1 |
 | CU-3.5.11.1.3 | Archivos de configuración en la raíz | 3.5.11.1 |
@@ -6263,7 +6377,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 836 | 94,4 % |
+| Specs formales | 852 | 94,5 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 5,6 % |
+| Entrevista guiada | 50 | 5,5 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

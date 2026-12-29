@@ -70,10 +70,11 @@ Announce the handoff to the Agent for an OpenSpec change. Claude is the architec
 
 6. **Announce handoff to the Agent — DO NOT write code**
 
+   Claude is the architect. Claude does NOT implement tasks, con o sin modo autónomo.
+
    Si el usuario pidió el modo autónomo (o usó `--auto`), seguí la sección `## Modo autónomo` más abajo en lugar de frenar.
 
-   Si no pidió el modo autónomo, Claude is the architect. Claude does NOT implement tasks.
-   Announce the handoff clearly and stop:
+   Si no lo pidió, announce the handoff clearly and stop:
 
    ```
    ## Listo para implementar: <change-name>

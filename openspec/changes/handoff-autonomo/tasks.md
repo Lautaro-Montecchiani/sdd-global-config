@@ -21,4 +21,4 @@
 ## 4. Cierre
 
 - [x] 4.1 Correr `tests/handoff-autonomo.Tests.ps1` en verde y después la suite completa una vez, `pwsh -NoProfile -File tests/ejecutar.ps1`, y pegar el resumen sin fallas
-- [ ] 4.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: comprobar que el ciclo real de este mismo change siguió los pasos de `skills/openspec-apply-change/SKILL.md` (comando, código de salida, nota de `apply\` y verify)
+- [x] 4.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: comprobar que el ciclo real de este mismo change siguió los pasos de `skills/openspec-apply-change/SKILL.md` (comando, código de salida, nota de `apply\` y verify)

@@ -2,7 +2,7 @@
 
 # Backlog — sdd-global-config
 
-Generado el 28/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
+Generado el 29/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
 
 ## Prioridad alta
 
@@ -13,9 +13,7 @@ Ninguno.
 | Issue | Título | Tipo |
 |---|---|---|
 | [#58](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/58) | [deuda] el CI de los proyectos no detecta reglas del Agente atrasadas ni editadas a mano y no controla la presencia de la línea Issue: en el proposal | deuda |
-| [#67](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/67) | [feat] integrar Modern Web Guidance para que el Agente genere front con APIs actuales | feature |
-| [#100](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/100) | [feat] mockup aprobado antes del handoff en changes con pantallas | feature |
-| [#101](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/101) | [feat] el verify explica el código sin preguntar ni bloquear | feature |
+| [#106](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/106) | [fix] sincronizar-proyecto no avisa si pr-check.yml queda fuera de la raíz del repo | bug |
 
 ## Prioridad baja
 
@@ -30,4 +28,4 @@ Ninguno.
 
 Ninguno.
 
-Total: 8 issues abiertos.
+Total: 6 issues abiertos.

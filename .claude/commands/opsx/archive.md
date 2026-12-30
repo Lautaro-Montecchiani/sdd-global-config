@@ -130,10 +130,11 @@ Se ejecuta **después del merge** del PR en la rama principal.
    
    b. **Nota de decisions:** si `$vault\projects\$p\decisions\*-<nombre>.md` existe, cambiar `status: activo` a `status: archivado`.
 
-   c. **Actualizar `context.md`:** en `$vault\projects\$p\context.md`, actualizar:
-      - `## Estado actual`: changes activos restantes (de `openspec list --json`) o "sin change activo".
+   c. **Actualizar `context.md`:** en `$vault\projects\$p\context.md`, reescribir siguiendo `### Formato de context.md` y el límite (80 líneas / 8 KB; si lo supera, copiarlo entero a `archive\AAAA-MM-DD-contexto-anterior.md` y enlazarlo en `_index.md` antes de acortarlo) de `.claude/CLAUDE.md`:
+      - `## Estado actual`: changes activos restantes (de `openspec list --json`) o "sin change activo" (sin encadenar `Antes:`).
       - `## Último change`: `<nombre> — archivado el YYYY-MM-DD`.
-      - Conservar las últimas 2-3 decisiones relevantes y sumar las del change archivado.
+      - `## Decisiones recientes`: últimos 3 cierres, uno por línea con el enlace a su nota (`[[archive/YYYY-MM-DD-<nombre>]]`), quitando el más viejo si ya había 3.
+      - `## Contexto activo`: pendientes y avisos vigentes.
 
    d. **Actualizar `_index.md`:** agregar enlace `- [[archive/YYYY-MM-DD-<nombre>]] — <descripción>`.
 

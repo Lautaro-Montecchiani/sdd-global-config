@@ -188,7 +188,7 @@ When ready to implement, the Agent runs `/openspec-apply-change <name>` (Antigra
 
    a. **Decisions note** at `$vault\projects\$p\decisions\YYYY-MM-DD-<name>.md`, with frontmatter (`project`, `change`, `date`, `status: activo`, `tags: [openspec, proposal]`) and sections `## Qué se propone` (summary of proposal.md), `## Decisiones de diseño` (key points of design.md) and `## Links` (`[[<project>/context]]`).
 
-   b. **context.md** at `$vault\projects\$p\context.md`: read the existing file first and rewrite it in the standard format (frontmatter `project` + `updated`; sections `## Estado actual`, `## Último change`, `## Decisiones recientes`, `## Contexto activo`). Keep the last 2-3 relevant decisions already there and add this change's. Set `Estado actual` to the active change and `Contexto activo` to: "Change listo para implementar. Ejecutar en el Agente: /openspec-apply-change <name> (Antigravity) o /opsx-apply <name> (Cursor)". Do NOT discard existing useful context.
+   b. **context.md** at `$vault\projects\$p\context.md`: read the existing file first and rewrite it following `### Formato de context.md` and the limit (80 líneas / 8 KB; if it exceeds the limit, copy it whole to `archive\AAAA-MM-DD-contexto-anterior.md` and link it in `_index.md` first) in `.claude/CLAUDE.md`. Set `Estado actual` to the active change (without chaining `Antes:`) and `Contexto activo` to the pending notices plus: "Change listo para implementar. Ejecutar en el Agente: /openspec-apply-change <name> (Antigravity) o /opsx-apply <name> (Cursor)".
 
    c. **Vault sync**: `git -C $vault add -A`, commit `chore: <project> — propose <name>` and push. If the push fails (no network, no remote, wrong GitHub account), continue and warn at the end.
 

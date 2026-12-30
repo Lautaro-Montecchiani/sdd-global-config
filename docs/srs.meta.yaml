@@ -301,6 +301,13 @@ ids:
       Reintentos con tope: "3.5.25.4"
       Cuándo frena el modo autónomo: "3.5.25.5"
       Modo autónomo documentado: "3.5.25.6"
+  vault-context:
+    cap_id: "3.5.26"
+    reqs:
+      Una sola entrada al contexto: "3.5.26.1"
+      Tamaño de context.md: "3.5.26.2"
+      Acortar sin perder información: "3.5.26.3"
+      Notas de apply versionadas: "3.5.26.4"
 
 # Prioridades para Requisitos No Funcionales (indexadas por ID de capability o requirement)
 priorities:
@@ -392,3 +399,7 @@ issues:
   "3.5.16.32": 110
   "3.5.16.33": 110
   "3.5.16.34": 110
+  "3.5.26.1": 113
+  "3.5.26.2": 113
+  "3.5.26.3": 113
+  "3.5.26.4": 113

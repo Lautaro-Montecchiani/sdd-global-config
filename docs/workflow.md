@@ -357,7 +357,7 @@ $env:OBSIDIAN_VAULT\
     {nombre-proyecto}\
       _index.md                     ← índice con links a todos los changes
       context.md                    ← estado actual del proyecto (actualizado continuamente)
-      apply\                        ← resúmenes del apply del Agente (local, no versionada por git)
+      apply\                        ← resúmenes del apply del Agente (local hasta que el verify sube la nota)
         AAAA-MM-DD-{change}.md
       decisions\
         YYYY-MM-DD-{change}.md      ← creada al propose
@@ -365,11 +365,11 @@ $env:OBSIDIAN_VAULT\
         YYYY-MM-DD-{change}.md      ← creada al archive
 ```
 
-Al iniciar sesión, Claude lee el `_index.md` del proyecto y las últimas 3 notas para recuperar contexto histórico sin re-explicación manual.
+Al iniciar sesión, Claude lee `context.md` y `arquitectura.md` (si existe); las notas de `decisions\` y `archive\` se abren solo si `context.md` las enlaza y la tarea las necesita.
 
 ### Resúmenes de apply en el vault (`apply\`)
 
-El Agente guarda una copia completa del resumen final del apply con su evidencia en `projects/<proyecto>/apply/AAAA-MM-DD-<change>.md`. Esta carpeta `projects/*/apply/` está excluida en el `.gitignore` del vault: nunca se commitea ni se sube a git (para no filtrar salidas sensibles ni datos de tests fuera de la máquina). En consecuencia, `/opsx:verify` solo se corre en la máquina del apply, leyendo la copia local de `apply/` y contrastándola con el diff de git.
+El Agente guarda una copia completa del resumen final del apply con su evidencia en `projects/<proyecto>/apply/AAAA-MM-DD-<change>.md`. Esta carpeta `projects/*/apply/` sigue en el `.gitignore` del vault, y en `/opsx:verify` Claude revisa la nota del change (credenciales y datos personales) y sube solo esa con `git add -f`. El primer `/opsx:verify` se corre en la máquina del apply; después, cualquier máquina puede leer la nota desde el vault.
 
 Al actualizar un proyecto o incorporar cambios a las reglas globales, es necesario volver a copiar las plantillas de reglas en el proyecto (`.cursor/rules/sdd-workflow.mdc`, `.github/copilot-instructions.md`, `AGENTS.md`) y actualizar `GEMINI.md` en cada máquina.
 

@@ -105,7 +105,7 @@ Después del merge, `/odd:close <nombre>` SHALL escribir una nota en `$vault\pro
 
 #### Scenario: El inicio de sesión lee la nota
 - **WHEN** se abre una sesión nueva en el proyecto después de un `/odd:close`
-- **THEN** Claude lee `context.md` y la nota ODD entre las últimas 3 de `archive\`
+- **THEN** Claude lee `context.md`, que tiene el cierre del ODD en `## Decisiones recientes` con el enlace a su nota
 
 ### Requirement: Branches odd en el PR
 `pr-check.yml` SHALL aceptar branches que empiecen con `change/` o con `odd/`, y SHALL rechazar los demás. `branch-pr` SHALL aceptar `odd/{nombre}` y, en ese caso, controlar que exista `docs/odd/{nombre}.md` y que el trailer sea `Spec-ID: odd-{nombre}`.

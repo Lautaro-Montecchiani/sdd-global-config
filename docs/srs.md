@@ -5,7 +5,7 @@
 | Proyecto | sdd-global-config |
 | Fecha de generación | 30/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 633 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 641 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -45,6 +45,7 @@
     - [Casos de uso de context-compaction [3.5.23]](#casos-de-uso-de-context-compaction-3523)
     - [Casos de uso de ui-mockup [3.5.24]](#casos-de-uso-de-ui-mockup-3524)
     - [Casos de uso de autonomous-handoff [3.5.25]](#casos-de-uso-de-autonomous-handoff-3525)
+    - [Casos de uso de vault-context [3.5.26]](#casos-de-uso-de-vault-context-3526)
     - [Casos de uso de security-layer-matrix [3.6.1]](#casos-de-uso-de-security-layer-matrix-361)
   - [3.5 Requisitos Funcionales](#35-requisitos-funcionales)
     - [3.5.1 agent-cli-permissions](#351-agent-cli-permissions)
@@ -72,6 +73,7 @@
     - [3.5.23 context-compaction](#3523-context-compaction)
     - [3.5.24 ui-mockup](#3524-ui-mockup)
     - [3.5.25 autonomous-handoff](#3525-autonomous-handoff)
+    - [3.5.26 vault-context](#3526-vault-context)
   - [3.6 Requisitos No Funcionales](#36-requisitos-no-funcionales)
     - [3.6.1 security-layer-matrix](#361-security-layer-matrix)
   - [3.7 Matriz de Trazabilidad](#37-matriz-de-trazabilidad)
@@ -88,7 +90,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 26 capabilities vigentes en `openspec/specs/` (218 requirements y 633 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 27 capabilities vigentes en `openspec/specs/` (222 requirements y 641 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -710,12 +712,12 @@ Fuente: [CAP-3.5.6.puml](diagramas/CAP-3.5.6.puml)
 **CU-3.5.6.7.1 [3.5.6.7] Carpeta documentada** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se leen `README.md`, `docs/workflow.md` y `docs/modo-de-uso.md`
-- **THEN** mencionan `projects/<proyecto>/apply/` y su exclusión de git
+- **THEN** mencionan `projects/<proyecto>/apply/` y que el verify sube solo la nota revisada del change
 
 **CU-3.5.6.7.2 [3.5.6.7] Estructura del vault en el CLAUDE.md** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se lee la estructura del vault del `CLAUDE.md` global
-- **THEN** incluye `apply\` bajo cada proyecto, marcada como local y no versionada
+- **THEN** incluye `apply\` bajo cada proyecto, marcada como local hasta que el verify sube la nota
 
 **CU-3.5.6.8.1 [3.5.6.8] Procedimiento de actualización documentado** — Actor: Claude (arquitecto de software)
 
@@ -2083,7 +2085,7 @@ Fuente: [CAP-3.5.15.puml](diagramas/CAP-3.5.15.puml)
 **CU-3.5.15.4.5 [3.5.15.4] El inicio de sesión lee la nota** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se abre una sesión nueva en el proyecto después de un `/odd:close`
-- **THEN** Claude lee `context.md` y la nota ODD entre las últimas 3 de `archive\`
+- **THEN** Claude lee `context.md`, que tiene el cierre del ODD en `## Decisiones recientes` con el enlace a su nota
 
 **CU-3.5.15.5.1 [3.5.15.5] PR de un ODD** — Actor: Claude (arquitecto de software)
 
@@ -3800,6 +3802,52 @@ Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
 - **WHEN** se leen `.claude/CLAUDE.md`, `README.md` y `docs/modo-de-uso.md`
 - **THEN** los tres nombran el modo autónomo y `--auto`
 
+#### Casos de uso de vault-context [3.5.26]
+
+![Diagrama CAP-3.5.26](diagramas/CAP-3.5.26.svg)
+Fuente: [CAP-3.5.26.puml](diagramas/CAP-3.5.26.puml)
+
+**CU-3.5.26.1.1 [3.5.26.1] Inicio de sesión** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee "Al iniciar cada sesión" y la tabla "Cuándo actuar" de `.claude/CLAUDE.md`
+- **THEN** piden `context.md` y `arquitectura.md`, y dicen que las notas se abren solo por su enlace y si hacen falta
+- **AND** no piden leer las últimas 3 notas
+
+**CU-3.5.26.1.2 [3.5.26.1] Otra máquina** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee la sección del vault en `README.md`
+- **THEN** dice que `context.md` vive en el vault y no en el repo del proyecto, y que otra máquina lo lee con el vault clonado y `git pull`
+
+**CU-3.5.26.2.1 [3.5.26.2] Cierre número cuatro** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se cierra un change y `## Decisiones recientes` ya tiene 3 cierres
+- **THEN** se agrega el nuevo y se quita el más viejo, que sigue en `archive\` y en `_index.md`
+
+**CU-3.5.26.2.2 [3.5.26.2] Skills que escriben el contexto** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se leen `openspec-propose`, `openspec-verify-change`, `openspec-archive-change` y `odd-change`
+- **THEN** las cuatro remiten al formato y al límite de `.claude/CLAUDE.md`
+
+**CU-3.5.26.3.1 [3.5.26.3] Contexto de 220 KB** — Actor: Claude (arquitecto de software)
+
+- **WHEN** una skill va a escribir un `context.md` de 220 KB
+- **THEN** la copia completa queda en `archive\` con su enlace y `context.md` queda dentro del límite con los pendientes vigentes
+
+**CU-3.5.26.3.2 [3.5.26.3] Copia del mismo día** — Actor: Claude (arquitecto de software)
+
+- **WHEN** ya existe la nota de contexto anterior con la fecha del día
+- **THEN** se agrega al final, sin sobrescribirla
+
+**CU-3.5.26.4.1 [3.5.26.4] Nota limpia** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el verify termina y la nota no tiene datos sensibles
+- **THEN** la nota de ese change queda en el repo del vault y ninguna otra de `apply\` se agrega
+
+**CU-3.5.26.4.2 [3.5.26.4] Nota con un dato sensible** — Actor: Claude (arquitecto de software)
+
+- **WHEN** la nota tiene una credencial o un dato personal
+- **THEN** Claude no la sube, reemplaza el dato por `<DATO OMITIDO>` y lo avisa en el reporte sin mostrar el valor
+
 #### Casos de uso de security-layer-matrix [3.6.1]
 
 ![Diagrama CAP-3.6.1](diagramas/CAP-3.6.1.svg)
@@ -4146,7 +4194,7 @@ Las guías SHALL describir cómo sumar Cursor a un proyecto que ya usa OpenSpec 
 
 **3.5.6.7 El vault documenta la carpeta de resúmenes del apply**
 
-Las guías SHALL describir la carpeta `projects/<proyecto>/apply/` del vault (dónde el Agente deja la copia del resumen del apply) e indicar que `projects/*/apply/` está en el `.gitignore` del vault, por lo que no se sube a git y el verify solo se corre en la máquina del apply. El `CLAUDE.md` global SHALL incluir `apply/` en la estructura del vault.
+Las guías SHALL describir la carpeta `projects/<proyecto>/apply/` del vault (dónde el Agente deja la copia del resumen del apply) e indicar que `projects/*/apply/` está en el `.gitignore` del vault y que el verify sube solo la nota del change, después de revisarla. El `CLAUDE.md` global SHALL incluir `apply/` en la estructura del vault.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 2
@@ -5832,6 +5880,48 @@ Claude SHALL frenar y avisar al usuario si `agy` termina con un código distinto
 - Origen: `openspec/specs/autonomous-handoff/spec.md`
 - Issue: #108
 
+#### 3.5.26 vault-context
+
+Clasificación: Funcional (heurística de palabras clave).
+
+Propósito: Define qué se lee del vault al empezar a trabajar, cómo se mantiene corto `context.md` sin perder información y cómo se versionan las notas del apply.
+
+**3.5.26.1 Una sola entrada al contexto**
+
+Al iniciar sesión, Claude SHALL leer del vault `context.md` y, si existe, `arquitectura.md`. NO SHALL leer `_index.md` ni notas de `archive\` o `decisions\` por defecto: las abre solo si `context.md` las enlaza y la tarea las necesita.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/vault-context/spec.md`
+- Issue: #113
+
+**3.5.26.2 Tamaño de context.md**
+
+`context.md` SHALL tener como máximo 80 líneas y 8 KB. `## Estado actual` SHALL describir solo lo vigente, sin encadenar estados anteriores, y `## Decisiones recientes` SHALL tener los últimos 3 cierres, uno por línea y con el enlace a su nota. Las skills que lo escriben SHALL reemplazar el contenido anterior en lugar de anteponer texto.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/vault-context/spec.md`
+- Issue: #113
+
+**3.5.26.3 Acortar sin perder información**
+
+Si `context.md` supera el límite, la skill que lo va a escribir SHALL copiarlo entero a `archive\AAAA-MM-DD-contexto-anterior.md`, SHALL agregar el enlace en `_index.md` y recién después SHALL acortarlo. Los pendientes y avisos vigentes SHALL quedar en `context.md`.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/vault-context/spec.md`
+- Issue: #113
+
+**3.5.26.4 Notas de apply versionadas**
+
+Al terminar de contrastar la evidencia, `/opsx:verify` SHALL revisar que la nota de `apply\` del change no tenga credenciales ni datos personales, y SHALL subirla al vault agregando solo ese archivo con `git add -f`. `projects/*/apply/` SHALL seguir en el `.gitignore` del vault. El Agente NO SHALL hacer commits en el vault.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/vault-context/spec.md`
+- Issue: #113
+
 ### 3.6 Requisitos No Funcionales
 
 #### 3.6.1 security-layer-matrix
@@ -6534,6 +6624,14 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.25.5.2 | agy cortado por tiempo | 3.5.25.5 |
 | CU-3.5.25.5.3 | Verify aprobado | 3.5.25.5 |
 | CU-3.5.25.6.1 | Reglas y guías | 3.5.25.6 |
+| CU-3.5.26.1.1 | Inicio de sesión | 3.5.26.1 |
+| CU-3.5.26.1.2 | Otra máquina | 3.5.26.1 |
+| CU-3.5.26.2.1 | Cierre número cuatro | 3.5.26.2 |
+| CU-3.5.26.2.2 | Skills que escriben el contexto | 3.5.26.2 |
+| CU-3.5.26.3.1 | Contexto de 220 KB | 3.5.26.3 |
+| CU-3.5.26.3.2 | Copia del mismo día | 3.5.26.3 |
+| CU-3.5.26.4.1 | Nota limpia | 3.5.26.4 |
+| CU-3.5.26.4.2 | Nota con un dato sensible | 3.5.26.4 |
 | CU-3.6.1.1.1 | Matriz presente en el CLAUDE.md global | 3.6.1.1 (no funcional) |
 | CU-3.6.1.1.2 | Proyecto con sesiones en la base | 3.6.1.1 (no funcional) |
 | CU-3.6.1.2.1 | Claude lee el tipo de proyecto antes de crear artefactos | 3.6.1.2 (no funcional) |
@@ -6553,7 +6651,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 877 | 94,6 % |
+| Specs formales | 890 | 94,7 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 5,4 % |
+| Entrevista guiada | 50 | 5,3 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

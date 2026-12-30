@@ -380,7 +380,7 @@ $env:OBSIDIAN_VAULT\
 
 | Comando | Lee | Escribe |
 |---|---|---|
-| Inicio de sesión | `context.md` + `arquitectura.md` (si existe) + últimas 3 notas de `archive\` | — |
+| Inicio de sesión | `context.md` + `arquitectura.md` (si existe); notas de `decisions\` y `archive\` solo si `context.md` las enlaza y hacen falta | — |
 | `/issue-creation` | — | actualiza `context.md` con issue creado |
 | `/opsx:explore` | `context.md` + `arquitectura.md` (si existe) | — |
 | `/opsx:propose` | `context.md` + `arquitectura.md` (si existe) | `decisions\YYYY-MM-DD-{change}.md` + actualiza `context.md` |
@@ -395,7 +395,7 @@ El vault es un repo git privado (`sdd-vault`) — la memoria del workflow viaja 
 
 - Claude hace `git pull --rebase` al iniciar sesión y commit+push tras cada operación que escribe en el vault.
 - Si dos personas trabajan el mismo proyecto en paralelo, coordinar: `context.md` se reescribe en cada operación.
-- `projects/*/apply/` está en el `.gitignore` del vault: las copias de los resúmenes del apply nunca se suben a git para evitar filtrar datos personales o credenciales fuera de la máquina. Por esta razón, `/opsx:verify` solo se corre en la máquina del apply.
+- `projects/*/apply/` está en el `.gitignore` del vault para evitar filtrar datos personales o credenciales; en `/opsx:verify`, Claude revisa la nota `projects/<proyecto>/apply/AAAA-MM-DD-<change>.md` del change y sube solo esa. Por esta razón, el primer `/opsx:verify` se corre en la máquina del apply.
 - Al actualizar un proyecto existente o incorporar cambios a las reglas globales, hay que volver a copiar las plantillas de reglas (`.cursor/rules/sdd-workflow.mdc`, `.github/copilot-instructions.md`, `AGENTS.md`) y actualizar `GEMINI.md` en cada máquina.
 
 ### Portabilidad entre máquinas

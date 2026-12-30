@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+left to right direction
+actor "Claude (arquitecto de software)" as A1
+rectangle "vault-context" {
+  usecase "CU-3.5.26.1.1 Inicio de sesión" as UC_3_5_26_1_1
+  usecase "CU-3.5.26.1.2 Otra máquina" as UC_3_5_26_1_2
+  usecase "CU-3.5.26.2.1 Cierre número cuatro" as UC_3_5_26_2_1
+  usecase "CU-3.5.26.2.2 Skills que escriben el contexto" as UC_3_5_26_2_2
+  usecase "CU-3.5.26.3.1 Contexto de 220 KB" as UC_3_5_26_3_1
+  usecase "CU-3.5.26.3.2 Copia del mismo día" as UC_3_5_26_3_2
+  usecase "CU-3.5.26.4.1 Nota limpia" as UC_3_5_26_4_1
+  usecase "CU-3.5.26.4.2 Nota con un dato sensible" as UC_3_5_26_4_2
+}
+A1 --> UC_3_5_26_1_1
+A1 --> UC_3_5_26_1_2
+A1 --> UC_3_5_26_2_1
+A1 --> UC_3_5_26_2_2
+A1 --> UC_3_5_26_3_1
+A1 --> UC_3_5_26_3_2
+A1 --> UC_3_5_26_4_1
+A1 --> UC_3_5_26_4_2
+@enduml

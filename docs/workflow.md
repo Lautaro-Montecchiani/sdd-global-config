@@ -337,10 +337,11 @@ Al crear specs, Claude aplica automáticamente los controles según el `project_
 
 | Tipo | Controles mínimos |
 |---|---|
-| `frontend` | JWT en httpOnly cookie, CSP, XSS prevention, CSRF |
-| `backend-api` | JWT middleware, rate limiting (429), auth (401/403), jsonschema, CORS whitelist |
+| `frontend` | Sesiones / Tokens (`HttpOnly`, `Secure`, `SameSite`), CSP, XSS prevention, CSRF |
+| `backend-api` | Sesiones / Tokens (validación en servidor, expiración y revocación/rotación), rate limiting (429), auth (401/403), jsonschema, CORS whitelist |
 | `etl` / `scripts` | Secrets en `.env`, sin PII en logs, exit codes, validación de inputs externos |
 | `fullstack` | Todo frontend + todo backend-api |
+| Infraestructura y contenedores (cualquier tipo) | Servicios internos sin `ports:` públicos, secretos `${VAR:?mensaje}`, usuario no root (`USER`), `.env` local separado (si toca `Dockerfile`, `compose*.yml`, `docker/`, proxy o deploy) |
 
 ---
 

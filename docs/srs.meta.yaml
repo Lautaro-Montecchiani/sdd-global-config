@@ -237,6 +237,7 @@ ids:
       Security Layer en cada design.md: "3.6.1.3"
       Rol de Claude en apply: "3.6.1.4"
       Controles para datos personales: "3.6.1.5"
+      Controles de infraestructura y contenedores: "3.6.1.6"
   agent-status-line:
     cap_id: "3.5.21"
     reqs:
@@ -378,3 +379,4 @@ issues:
   "3.5.8.17": 111
   "3.5.8.18": 111
   "3.5.8.19": 111
+  "3.6.1.6": 112

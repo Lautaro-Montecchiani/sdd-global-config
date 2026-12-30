@@ -5,7 +5,7 @@
 | Proyecto | sdd-global-config |
 | Fecha de generación | 29/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 615 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 619 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -88,7 +88,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 26 capabilities vigentes en `openspec/specs/` (211 requirements y 615 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 26 capabilities vigentes en `openspec/specs/` (212 requirements y 619 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -3739,6 +3739,11 @@ Fuente: [CAP-3.6.1.puml](diagramas/CAP-3.6.1.puml)
 - **THEN** contiene la sección `## Capa de Seguridad por Tipo de Proyecto`
 - **AND** define controles mínimos para `frontend`, `backend-api`, `etl` / `scripts` y `fullstack`
 
+**CU-3.6.1.1.2 [3.6.1.1] Proyecto con sesiones en la base** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un proyecto `fullstack` usa sesiones guardadas en la base y no JWT
+- **THEN** los controles de "Sesiones / Tokens" se aplican sin exigir JWT ni refresh token
+
 **CU-3.6.1.2.1 [3.6.1.2] Claude lee el tipo de proyecto antes de crear artefactos** — Actor: Claude (arquitecto de software)
 
 - **WHEN** Claude va a crear un artefacto (`proposal.md`, `design.md`, `specs/*.md`) en un proyecto con OpenSpec
@@ -3776,6 +3781,21 @@ Fuente: [CAP-3.6.1.puml](diagramas/CAP-3.6.1.puml)
 
 - **WHEN** se lee la Capa de Seguridad del `CLAUDE.md` global
 - **THEN** hay una subsección de datos personales con los cinco controles del requirement
+
+**CU-3.6.1.6.1 [3.6.1.6] Base publicada a la red** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un change agrega `ports: - "5432:5432"` al servicio de base de datos de un compose de producción
+- **THEN** el control de puertos no se cumple, porque la base solo puede publicarse en `127.0.0.1` y para desarrollo
+
+**CU-3.6.1.6.2 [3.6.1.6] Contraseña por defecto** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un compose de producción usa `${POSTGRES_PASSWORD:-postgres}`
+- **THEN** el control de secretos no se cumple y la regla indica la forma `${VAR:?mensaje}`
+
+**CU-3.6.1.6.3 [3.6.1.6] Change sin infraestructura** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un change solo toca componentes de la web
+- **THEN** la `## Security Layer` del design no está obligada a incluir el bloque
 
 ### 3.5 Requisitos Funcionales
 
@@ -5698,7 +5718,7 @@ Propósito: Define los controles de seguridad mínimos por tipo de proyecto: la 
 |---|---|
 | ID | 3.6.1.1 |
 | Requisito | Matriz de seguridad en CLAUDE.md global |
-| Descripción | El CLAUDE.md global SHALL contener una sección `## Capa de Seguridad por Tipo de Proyecto` con los controles mínimos para cada tipo: **`frontend`** - JWT: almacenar en httpOnly cookie, nunca en localStorage; implementar refresh token y validación de expiración - CSP: Content-Security-Policy header definido - XSS: sanitizar todo input antes de renderizar en el DOM - CSRF: token anti-CSRF en formularios con estado **`backend-api`** - JWT: middleware de validación en cada endpoint protegido - Rate limiting: respuesta 429 con Retry-After header - Auth/Authz: 401 para no autenticados, 403 para no autorizados - Validación de inputs: jsonschema o equivalente en todos los endpoints - CORS: lista blanca de dominios, nunca `*` en producción **`etl` / `scripts`** - Secrets: nunca hardcodeados — `.env` en `.gitignore` o variables del scheduler - Logging: no loguear PII, documentos ni credenciales - Error handling: capturar todas las excepciones, exit code != 0 en fallos - Inputs externos: validar formato antes de procesar **`fullstack`** - Aplicar todos los controles de `frontend` + `backend-api` - Definir boundary explícito frontend/backend en el design.md del change |
+| Descripción | El CLAUDE.md global SHALL contener una sección `## Capa de Seguridad por Tipo de Proyecto` con los controles mínimos para cada tipo: **`frontend`** - Sesiones / Tokens: cookie `HttpOnly`, `Secure` y `SameSite`, nunca en localStorage; con expiración definida - CSP: Content-Security-Policy header definido - XSS: sanitizar todo input antes de renderizar en el DOM - CSRF: token anti-CSRF en formularios con estado **`backend-api`** - Sesiones / Tokens: validación en el servidor en cada endpoint protegido, con expiración y revocación o rotación; vale para tokens firmados (JWT) y para sesiones guardadas en la base - Rate limiting: respuesta 429 con Retry-After header - Auth/Authz: 401 para no autenticados, 403 para no autorizados - Validación de inputs: jsonschema o equivalente en todos los endpoints - CORS: lista blanca de dominios, nunca `*` en producción **`etl` / `scripts`** - Secrets: nunca hardcodeados — `.env` en `.gitignore` o variables del scheduler - Logging: no loguear PII, documentos ni credenciales - Error handling: capturar todas las excepciones, exit code != 0 en fallos - Inputs externos: validar formato antes de procesar **`fullstack`** - Aplicar todos los controles de `frontend` + `backend-api` - Definir boundary explícito frontend/backend en el design.md del change |
 | Prioridad | Crítica |
 | Riesgo | Bajo |
 | Dependencia | Ninguna identificada |
@@ -5748,6 +5768,18 @@ Propósito: Define los controles de seguridad mínimos por tipo de proyecto: la 
 | Dependencia | Ninguna identificada |
 | Dificultad | Nominal |
 | Origen | `openspec/specs/security-layer-matrix/spec.md` |
+
+| Campo | Valor |
+|---|---|
+| ID | 3.6.1.6 |
+| Requisito | Controles de infraestructura y contenedores |
+| Descripción | La Capa de Seguridad del `CLAUDE.md` global SHALL incluir un bloque "Infraestructura y contenedores", válido para cualquier `project_type`, que se aplica solo si el change toca un `Dockerfile`, un `compose*.yml`, `docker/`, un proxy o la configuración de deploy. SHALL pedir: servicios internos sin puertos públicos, secretos de producción obligatorios y sin valor por defecto, proceso con usuario no root y `.env` local separado de los entornos compartidos. |
+| Prioridad | Crítica |
+| Riesgo | Bajo |
+| Dependencia | Ninguna identificada |
+| Dificultad | Nominal |
+| Origen | `openspec/specs/security-layer-matrix/spec.md` |
+| Issue | #112 |
 
 ### 3.7 Matriz de Trazabilidad
 
@@ -6363,6 +6395,7 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.25.5.3 | Verify aprobado | 3.5.25.5 |
 | CU-3.5.25.6.1 | Reglas y guías | 3.5.25.6 |
 | CU-3.6.1.1.1 | Matriz presente en el CLAUDE.md global | 3.6.1.1 (no funcional) |
+| CU-3.6.1.1.2 | Proyecto con sesiones en la base | 3.6.1.1 (no funcional) |
 | CU-3.6.1.2.1 | Claude lee el tipo de proyecto antes de crear artefactos | 3.6.1.2 (no funcional) |
 | CU-3.6.1.3.1 | design.md incluye la sección Security Layer | 3.6.1.3 (no funcional) |
 | CU-3.6.1.4.1 | apply anuncia el handoff en lugar de implementar | 3.6.1.4 (no funcional) |
@@ -6370,6 +6403,9 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.6.1.5.1 | Change que toca datos personales | 3.6.1.5 (no funcional) |
 | CU-3.6.1.5.2 | Change que no toca datos personales | 3.6.1.5 (no funcional) |
 | CU-3.6.1.5.3 | Controles en el CLAUDE.md global | 3.6.1.5 (no funcional) |
+| CU-3.6.1.6.1 | Base publicada a la red | 3.6.1.6 (no funcional) |
+| CU-3.6.1.6.2 | Contraseña por defecto | 3.6.1.6 (no funcional) |
+| CU-3.6.1.6.3 | Change sin infraestructura | 3.6.1.6 (no funcional) |
 
 ## Cobertura
 
@@ -6377,7 +6413,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 852 | 94,5 % |
+| Specs formales | 857 | 94,5 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
 | Entrevista guiada | 50 | 5,5 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

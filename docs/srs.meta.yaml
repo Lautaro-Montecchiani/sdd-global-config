@@ -194,6 +194,12 @@ ids:
       pr-check solo en la raíz del repo: "3.5.16.26"
       Aviso de pr-check fuera de la raíz: "3.5.16.27"
       Documentación de la ubicación de pr-check: "3.5.16.28"
+      pr-check controla el BOM: "3.5.16.29"
+      pr-check controla los commits: "3.5.16.30"
+      pr-check busca credenciales en el contenido: "3.5.16.31"
+      pr-check no ejecuta código del PR: "3.5.16.32"
+      Mensaje para ramas de Dependabot: "3.5.16.33"
+      El Agente no pega los bytes a mano: "3.5.16.34"
   software-architect-role:
     cap_id: "3.5.17"
     reqs:
@@ -380,3 +386,9 @@ issues:
   "3.5.8.18": 111
   "3.5.8.19": 111
   "3.6.1.6": 112
+  "3.5.16.29": 110
+  "3.5.16.30": 110
+  "3.5.16.31": 110
+  "3.5.16.32": 110
+  "3.5.16.33": 110
+  "3.5.16.34": 110

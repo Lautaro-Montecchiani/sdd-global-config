@@ -3,9 +3,9 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | sdd-global-config |
-| Fecha de generación | 29/12/2026 |
+| Fecha de generación | 30/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 619 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 633 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -88,7 +88,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 26 capabilities vigentes en `openspec/specs/` (212 requirements y 619 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 26 capabilities vigentes en `openspec/specs/` (218 requirements y 633 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -2688,6 +2688,78 @@ Fuente: [CAP-3.5.16.puml](diagramas/CAP-3.5.16.puml)
 - **WHEN** se leen `README.md` y `docs/modo-de-uso.md`
 - **THEN** los dos dicen que `pr-check.yml` va en la raíz del repo git porque GitHub no lo ejecuta desde una subcarpeta
 
+**CU-3.5.16.29.1 [3.5.16.29] Archivo nuevo con BOM** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el PR agrega `src/nuevo.ps1` con BOM
+- **THEN** el control falla y nombra `src/nuevo.ps1`
+
+**CU-3.5.16.29.2 [3.5.16.29] BOM que ya estaba** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el PR modifica un archivo que ya tenía BOM en la base
+- **THEN** el control no falla por ese archivo
+
+**CU-3.5.16.29.3 [3.5.16.29] BOM agregado a un archivo existente** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el PR modifica un archivo sin BOM en la base y queda con BOM
+- **THEN** el control falla y nombra el archivo
+
+**CU-3.5.16.30.1 [3.5.16.30] Commit que mezcla spec y código** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un commit toca `openspec/changes/x/tasks.md` y `src/app.ts`
+- **THEN** el control falla y nombra el commit
+
+**CU-3.5.16.30.2 [3.5.16.30] Commit de spec con documentación** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un commit toca `openspec/config.yaml` y `docs/srs.md`
+- **THEN** el control no falla por mezcla
+
+**CU-3.5.16.30.3 [3.5.16.30] Commit sin Spec-ID** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un commit no tiene la línea `Spec-ID:`
+- **THEN** el control falla y nombra el commit
+
+**CU-3.5.16.30.4 [3.5.16.30] Merge de la rama principal** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el PR tiene un commit de merge sin `Spec-ID`
+- **THEN** el control no falla por ese commit
+
+**CU-3.5.16.31.1 [3.5.16.31] Token en el código** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el PR agrega un token de GitHub en la línea 3 de `src/cliente.py`
+- **THEN** el control falla y nombra `src/cliente.py`, la línea 3 y el tipo
+- **AND** la salida no contiene el token
+
+**CU-3.5.16.31.2 [3.5.16.31] Asignación sospechosa** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el PR agrega `password = "clave-inventada-1"` en un archivo
+- **THEN** el control avisa con el archivo y la línea, sin el valor, y no falla
+
+**CU-3.5.16.31.3 [3.5.16.31] Credencial quitada** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el PR borra una línea que tenía un token
+- **THEN** el control no falla
+
+**CU-3.5.16.31.4 [3.5.16.31] PR sin problemas** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el PR cumple todos los controles
+- **THEN** el paso termina con código 0
+
+**CU-3.5.16.32.1 [3.5.16.32] Paso seguro** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee `pr-check.yml`
+- **THEN** el checkout tiene `persist-credentials: false`, el script del paso no contiene `${{` y `permissions:` tiene solo permisos `read`
+
+**CU-3.5.16.33.1 [3.5.16.33] PR de Dependabot** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee el paso "Check branch name" de `pr-check.yml`
+- **THEN** tiene un mensaje propio para `dependabot/` con las dos ramas posibles
+
+**CU-3.5.16.34.1 [3.5.16.34] Reglas actualizadas** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se leen `reglas-ejecucion.md`, las cuatro plantillas y `.claude/CLAUDE.md`
+- **THEN** la regla 5 dice `UTF-8 sin BOM` y no dice `primeros 3 bytes`
+- **AND** la regla 7 de `.claude/CLAUDE.md` nombra el BOM, el `Spec-ID` de cada commit, los commits separados y las credenciales en el contenido
+
 #### Casos de uso de software-architect-role [3.5.17]
 
 ![Diagrama CAP-3.5.17](diagramas/CAP-3.5.17.svg)
@@ -5072,6 +5144,60 @@ Si `pr-check.yml` existe en una subcarpeta de un repo git o se pidió ahí con `
 - Origen: `openspec/specs/rules-sync/spec.md`
 - Issue: #106
 
+**3.5.16.29 pr-check controla el BOM**
+
+`.github/workflows/pr-check.yml` SHALL fallar si un archivo agregado en el PR empieza con BOM UTF-8 (`EF BB BF`) o si un archivo modificado lo tiene y no lo tenía en la base. NO SHALL fallar por un archivo que ya tenía BOM ni por un `.csv`, que Excel necesita con BOM.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/rules-sync/spec.md`
+- Issue: #110
+
+**3.5.16.30 pr-check controla los commits**
+
+`pr-check.yml` SHALL fallar si un commit del PR, sin contar los merges, no tiene una línea `Spec-ID: <valor>` en su mensaje, o si toca una carpeta `openspec/` y también archivos fuera de `openspec/` y `docs/`. SHALL nombrar cada commit con su hash corto y su título.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 4
+- Origen: `openspec/specs/rules-sync/spec.md`
+- Issue: #110
+
+**3.5.16.31 pr-check busca credenciales en el contenido**
+
+`pr-check.yml` SHALL fallar si una línea agregada en el PR tiene una clave privada o un token de formato conocido (AWS, GitHub, Slack, Google o `sk-`). Si asigna un texto literal a un nombre como `password`, `secret`, `token` o `api_key`, SHALL avisar sin fallar. SHALL informar el archivo, la línea y el tipo, y NO SHALL mostrar el valor.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 4
+- Origen: `openspec/specs/rules-sync/spec.md`
+- Issue: #110
+
+**3.5.16.32 pr-check no ejecuta código del PR**
+
+El paso que lee el contenido SHALL usar solo comandos de `git` y lectura de archivos, SHALL recibir los datos del PR por variables de entorno y NO SHALL guardar credenciales en el checkout. Los permisos del workflow SHALL seguir en solo lectura.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/rules-sync/spec.md`
+- Issue: #110
+
+**3.5.16.33 Mensaje para ramas de Dependabot**
+
+Si la rama del PR empieza con `dependabot/`, el error de nombre de rama SHALL decir que la actualización se integra desde una rama `odd/<nombre>` o `change/<nombre>`.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/rules-sync/spec.md`
+- Issue: #110
+
+**3.5.16.34 El Agente no pega los bytes a mano**
+
+La regla 5 de ejecución del Agente SHALL pedir UTF-8 sin BOM y conservar los finales de línea, y NO SHALL pedir pegar los primeros 3 bytes en el resumen. La regla 7 de `.claude/CLAUDE.md` SHALL listar los controles nuevos de `pr-check.yml`.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/rules-sync/spec.md`
+- Issue: #110
+
 #### 3.5.17 software-architect-role
 
 Clasificación: Funcional (heurística de palabras clave).
@@ -6208,6 +6334,20 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.16.27.3 | Comprobar sobre una subcarpeta | 3.5.16.27 |
 | CU-3.5.16.27.4 | Subcarpeta sin pr-check | 3.5.16.27 |
 | CU-3.5.16.28.1 | Documentación de la ubicación | 3.5.16.28 |
+| CU-3.5.16.29.1 | Archivo nuevo con BOM | 3.5.16.29 |
+| CU-3.5.16.29.2 | BOM que ya estaba | 3.5.16.29 |
+| CU-3.5.16.29.3 | BOM agregado a un archivo existente | 3.5.16.29 |
+| CU-3.5.16.30.1 | Commit que mezcla spec y código | 3.5.16.30 |
+| CU-3.5.16.30.2 | Commit de spec con documentación | 3.5.16.30 |
+| CU-3.5.16.30.3 | Commit sin Spec-ID | 3.5.16.30 |
+| CU-3.5.16.30.4 | Merge de la rama principal | 3.5.16.30 |
+| CU-3.5.16.31.1 | Token en el código | 3.5.16.31 |
+| CU-3.5.16.31.2 | Asignación sospechosa | 3.5.16.31 |
+| CU-3.5.16.31.3 | Credencial quitada | 3.5.16.31 |
+| CU-3.5.16.31.4 | PR sin problemas | 3.5.16.31 |
+| CU-3.5.16.32.1 | Paso seguro | 3.5.16.32 |
+| CU-3.5.16.33.1 | PR de Dependabot | 3.5.16.33 |
+| CU-3.5.16.34.1 | Reglas actualizadas | 3.5.16.34 |
 | CU-3.5.17.1.1 | Sección presente | 3.5.17.1 |
 | CU-3.5.17.1.2 | Reglas vigentes intactas | 3.5.17.1 |
 | CU-3.5.17.2.1 | Change que toca una integración | 3.5.17.2 |
@@ -6413,7 +6553,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 857 | 94,5 % |
+| Specs formales | 877 | 94,6 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 5,5 % |
+| Entrevista guiada | 50 | 5,4 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

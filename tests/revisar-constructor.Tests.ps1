@@ -1,4 +1,4 @@
-# tests/revisar-constructor.Tests.ps1
+﻿# tests/revisar-constructor.Tests.ps1
 
 . "$PSScriptRoot/apoyo.ps1"
 
@@ -177,6 +177,32 @@ Probar "S13 Revisión / Cambió el texto de una tarea" {
         Afirmar ($res.ExitCode -eq 1) "Cambiar texto de tarea debe dar código 1. Salida: $($res.Output)"
         Afirmar ($res.Output -match "tasks\.md") "Debe nombrar tasks.md: $($res.Output)"
     }
+
+    # Solo cambian las mayúsculas del texto de una tarea
+    Con-CarpetaTemporal { param($dir)
+        $desde = Iniciar-RepoChange $dir
+        $utf8 = [System.Text.UTF8Encoding]::new($false)
+        [System.IO.File]::WriteAllText((Join-Path $dir "openspec/changes/demo/tasks.md"), "# Tasks`n`n- [x] 1.1 HACER ALGO`n- [ ] 1.2 Otra cosa`n", $utf8)
+        $null = git -C $dir add -A 2>&1
+        $null = git -C $dir commit -m "docs: cambiar mayusculas" 2>&1
+
+        $res = Ejecutar-Revisar "-Desde $desde -Nombre demo -Proyecto `"$dir`""
+        Afirmar ($res.ExitCode -eq 1) "Cambiar mayúsculas de tarea debe dar código 1. Salida: $($res.Output)"
+        Afirmar ($res.Output -match "tasks\.md") "Debe nombrar tasks.md: $($res.Output)"
+    }
+
+    # Una tarea pasa de [x] a [ ]
+    Con-CarpetaTemporal { param($dir)
+        $desde = Iniciar-RepoChange $dir -TasksContenido "# Tasks`n`n- [x] 1.1 Hacer algo`n- [ ] 1.2 Otra cosa`n"
+        $utf8 = [System.Text.UTF8Encoding]::new($false)
+        [System.IO.File]::WriteAllText((Join-Path $dir "openspec/changes/demo/tasks.md"), "# Tasks`n`n- [ ] 1.1 Hacer algo`n- [ ] 1.2 Otra cosa`n", $utf8)
+        $null = git -C $dir add -A 2>&1
+        $null = git -C $dir commit -m "docs: desmarcar tarea" 2>&1
+
+        $res = Ejecutar-Revisar "-Desde $desde -Nombre demo -Proyecto `"$dir`""
+        Afirmar ($res.ExitCode -eq 1) "Pasar tarea de [x] a [ ] debe dar código 1. Salida: $($res.Output)"
+        Afirmar ($res.Output -match "tasks\.md") "Debe nombrar tasks.md: $($res.Output)"
+    }
 }
 
 # test-plan: elegir-constructor/S14
@@ -349,6 +375,76 @@ Archivo app.ps1 y otro.ps1
         $res = Ejecutar-Revisar "-Desde $desde -Nombre mi-odd -Odd -Proyecto `"$dir`""
         Afirmar ($res.ExitCode -eq 1) "Tocar openspec en ODD debe dar código 1. Salida: $($res.Output)"
     }
+
+    # 5. Evidencia con bloque de código que tiene línea empezando con '## ' (válido -> 0)
+    Con-CarpetaTemporal { param($dir)
+        $desde = Iniciar-RepoOdd $dir
+        $utf8 = [System.Text.UTF8Encoding]::new($false)
+        $oddEdit = @"
+---
+estado: listo-para-verify
+---
+
+# ODD mi-odd
+
+## Alcance
+Archivo app.ps1
+
+## Tareas
+- [x] 1.1 Arreglar algo
+
+## Progreso
+Todo bien.
+
+## Evidencia
+``````text
+## odd/mi-odd
+ M app.ps1
+``````
+"@
+        [System.IO.File]::WriteAllText((Join-Path $dir "docs/odd/mi-odd.md"), $oddEdit, $utf8)
+        [System.IO.File]::WriteAllText((Join-Path $dir "app.ps1"), "Write-Host 'v2'`n", $utf8)
+        $null = git -C $dir add -A 2>&1
+        $null = git -C $dir commit -m "feat: odd con bloque" 2>&1
+
+        $res = Ejecutar-Revisar "-Desde $desde -Nombre mi-odd -Odd -Proyecto `"$dir`""
+        Afirmar ($res.ExitCode -eq 0) "Evidencia con ## dentro de bloque de código debe dar código 0. Salida: $($res.Output)"
+    }
+
+    # 6. Igual pero además cambia ## Alcance (inválido -> 1)
+    Con-CarpetaTemporal { param($dir)
+        $desde = Iniciar-RepoOdd $dir
+        $utf8 = [System.Text.UTF8Encoding]::new($false)
+        $oddEdit = @"
+---
+estado: listo-para-verify
+---
+
+# ODD mi-odd
+
+## Alcance
+Archivo app.ps1 y extra.ps1
+
+## Tareas
+- [x] 1.1 Arreglar algo
+
+## Progreso
+Todo bien.
+
+## Evidencia
+``````text
+## odd/mi-odd
+ M app.ps1
+``````
+"@
+        [System.IO.File]::WriteAllText((Join-Path $dir "docs/odd/mi-odd.md"), $oddEdit, $utf8)
+        [System.IO.File]::WriteAllText((Join-Path $dir "app.ps1"), "Write-Host 'v2'`n", $utf8)
+        $null = git -C $dir add -A 2>&1
+        $null = git -C $dir commit -m "feat: odd con bloque y alcance" 2>&1
+
+        $res = Ejecutar-Revisar "-Desde $desde -Nombre mi-odd -Odd -Proyecto `"$dir`""
+        Afirmar ($res.ExitCode -eq 1) "Cambiar ## Alcance con bloque en Evidencia debe dar código 1. Salida: $($res.Output)"
+    }
 }
 
 # test-plan: elegir-constructor/S18
@@ -366,3 +462,5 @@ Probar "S18 Revisión / Dato inválido: commit o nombre inexistente" {
         Afirmar ($resNoExiste.ExitCode -eq 2) "Change sin tasks.md en commit debe dar código 2. Salida: $($resNoExiste.Output)"
     }
 }
+
+if ($script:HayFallas) { exit 1 }

@@ -1,4 +1,4 @@
-# tests/elegir-constructor.Tests.ps1
+﻿# tests/elegir-constructor.Tests.ps1
 
 . "$PSScriptRoot/apoyo.ps1"
 
@@ -196,8 +196,12 @@ Probar "S28 Huella / Fuentes de la huella" {
         Add-Content -Path $claudeAgent -Value "`n# cambio1" -Encoding UTF8
         $huellaClaude = Obtener-HuellaInstalacion -RepoRoot $dir
         Afirmar ($huellaClaude -ne $huellaBase) "Cambiar .claude/agents/constructor.md debe cambiar la huella"
+    }
 
+    Con-CarpetaTemporal { param($dir)
         Copiar-RepoTemporal $dir
+        $huellaBase = Obtener-HuellaInstalacion -RepoRoot $dir
+
         $agyAgent = Join-Path $dir "templates/antigravity/agents/constructor.md"
         Afirmar (Test-Path $agyAgent) "Debe existir templates/antigravity/agents/constructor.md"
         Add-Content -Path $agyAgent -Value "`n# cambio2" -Encoding UTF8
@@ -282,3 +286,5 @@ Probar "S27 Modo autónomo documentado / Reglas y guías" {
     Afirmar ($claude -match "(?i)sesión arquitecta") "Regla absoluta debe aclarar que vale para la sesión arquitecta"
     Afirmar ($claude -match "constructor") "Regla absoluta debe mencionar el agente constructor"
 }
+
+if ($script:HayFallas) { exit 1 }

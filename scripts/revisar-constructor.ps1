@@ -1,4 +1,4 @@
-# scripts/revisar-constructor.ps1
+﻿# scripts/revisar-constructor.ps1
 # Revisa con git que el constructor haya commiteado en la rama y respetado su rol.
 # Uso: pwsh -NoProfile -File scripts/revisar-constructor.ps1 -Desde <commit> -Nombre <nombre> [-Odd] [-Proyecto <ruta>]
 
@@ -47,7 +47,7 @@ function Normalizar-TextoConstructor {
         [string]$Texto,
         [switch]$EsOdd
     )
-    $t = ($Texto -replace "`r`n", "`n") -replace "(?m)^(\s*-\s*)\[[xX]\]", '$1[ ]'
+    $t = ($Texto -replace "`r`n", "`n")
     if ($EsOdd) {
         # Quitar estado: del frontmatter
         if ($t -match "(?s)\A---\n(.*?)\n---(\n|\z)") {
@@ -56,11 +56,61 @@ function Normalizar-TextoConstructor {
             $resto = $t.Substring($Matches[0].Length)
             $t = "---`n$fm`n---`n$resto"
         }
-        # Quitar secciones ## Evidencia y ## Progreso
-        $t = [regex]::Replace($t, "(?ms)^## (?:Evidencia|Progreso)[^\n]*(?:\n.*?)?(?=^## |\z)", "")
-        $t = $t -replace "`n{3,}", "`n`n"
+        # Quitar secciones ## Evidencia y ## Progreso respetando bloques de código
+        $lineas = $t -split "`n"
+        $salida = [System.Collections.Generic.List[string]]::new()
+        $enBloque = $false
+        $cerca = ""
+        $omitirSeccion = $false
+        foreach ($l in $lineas) {
+            if ($l -match '^\s*(```+|~~~+)') {
+                $marca = $Matches[1].Substring(0, 3)
+                if (-not $enBloque) {
+                    $enBloque = $true
+                    $cerca = $marca
+                } elseif ($marca -eq $cerca) {
+                    $enBloque = $false
+                    $cerca = ""
+                }
+            } elseif (-not $enBloque -and $l -match '^## ') {
+                $omitirSeccion = ($l -match '^## (?:Evidencia|Progreso)\s*$')
+            }
+            if (-not $omitirSeccion) {
+                $salida.Add($l)
+            }
+        }
+        $t = ($salida -join "`n") -replace "`n{3,}", "`n`n"
     }
     return $t.TrimEnd("`n")
+}
+
+function Test-CambioSoloMarcasValidas {
+    param(
+        [string]$Previo,
+        [string]$Actual
+    )
+    $prevLineas = $Previo -split "`n"
+    $actLineas = $Actual -split "`n"
+    if ($prevLineas.Count -ne $actLineas.Count) {
+        return $false
+    }
+    for ($i = 0; $i -lt $prevLineas.Count; $i++) {
+        $p = $prevLineas[$i]
+        $a = $actLineas[$i]
+        if ([string]::Equals($p, $a, [System.StringComparison]::Ordinal)) {
+            continue
+        }
+        if ($p -match '^(\s*-\s*)\[ \](.*)$') {
+            $esperada = $Matches[1] + "[x]" + $Matches[2]
+            $esperadaMayus = $Matches[1] + "[X]" + $Matches[2]
+            if ([string]::Equals($a, $esperada, [System.StringComparison]::Ordinal) -or
+                [string]::Equals($a, $esperadaMayus, [System.StringComparison]::Ordinal)) {
+                continue
+            }
+        }
+        return $false
+    }
+    return $true
 }
 
 if (-not (Test-Path $Proyecto)) {
@@ -168,7 +218,7 @@ if ($resAnc.ExitCode -eq 0 -and $headSha -ne $desdeSha) {
         } else {
             $prevNorm = Normalizar-TextoConstructor -Texto $docPrevTexto -EsOdd:$Odd
             $actNorm = Normalizar-TextoConstructor -Texto $resDocAct.Stdout -EsOdd:$Odd
-            if ($prevNorm -ne $actNorm) {
+            if (-not (Test-CambioSoloMarcasValidas -Previo $prevNorm -Actual $actNorm)) {
                 $motivos.Add("Cambió texto fuera de lo permitido en $rutaDoc.")
             }
         }

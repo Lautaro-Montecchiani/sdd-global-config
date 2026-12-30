@@ -231,6 +231,8 @@ feat: descripción corta
 Spec-ID: nombre-del-change
 ```
 
+**Modo autónomo (opcional, solo Antigravity):** si querés evitar copiar comandos entre ventanas, pedile el modo autónomo a Claude o ejecutá `/opsx:apply <nombre> --auto` (también aplica a un ODD aprobado). Claude lanza a Antigravity con `agy -p`, abre el PR, corre el verify y relanza con un máximo de 2 reintentos. Frena y te avisa si `agy` termina con código distinto de 0, el Agente pregunta o informa un bloqueo, no hay commits o falta evidencia, queda una tarea `(lo corre el usuario)`, la corrección exige cambiar el alcance o una spec, o se alcanzan los 2 reintentos; el merge siempre lo aprobás vos.
+
 **4. Abrir PR** (`/branch-pr`)
 
 ```

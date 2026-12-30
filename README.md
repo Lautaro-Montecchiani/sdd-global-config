@@ -203,6 +203,8 @@ Vos      merge                                                                  
 Claude   /opsx:archive <nombre>                                                        → cierre en el vault después del merge
 ```
 
+**Modo autónomo (opcional, solo Antigravity):** si se lo pedís a Claude o ejecutás `/opsx:apply <nombre> --auto` (también válido para un ODD aprobado), Claude lanza al Agente con `agy -p`, abre el PR, corre el verify y relanza hasta un máximo de 2 reintentos ante desvíos corregibles. Frena y te avisa si hay un código de salida distinto de 0, el Agente pregunta o informa un bloqueo, faltan commits o evidencia, queda una tarea `(lo corre el usuario)`, corregir exige cambiar el alcance o una spec, o se agotan los 2 reintentos; el merge siempre lo aprobás vos.
+
 ### Flujo ODD (cambios chicos)
 
 ```

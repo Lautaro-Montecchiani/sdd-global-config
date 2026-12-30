@@ -301,6 +301,8 @@ ids:
       Reintentos con tope: "3.5.25.4"
       Cuándo frena el modo autónomo: "3.5.25.5"
       Modo autónomo documentado: "3.5.25.6"
+      Elección del constructor y del modelo: "3.5.25.7"
+      Sin reemplazo automático del constructor: "3.5.25.8"
   vault-context:
     cap_id: "3.5.26"
     reqs:
@@ -308,6 +310,13 @@ ids:
       Tamaño de context.md: "3.5.26.2"
       Acortar sin perder información: "3.5.26.3"
       Notas de apply versionadas: "3.5.26.4"
+  constructor-role:
+    cap_id: "3.5.27"
+    reqs:
+      Contrato del constructor: "3.5.27.1"
+      Agente constructor generado: "3.5.27.2"
+      Instalación del agente constructor: "3.5.27.3"
+      Revisión de lo que tocó el constructor: "3.5.27.4"
 
 # Prioridades para Requisitos No Funcionales (indexadas por ID de capability o requirement)
 priorities:
@@ -403,3 +412,9 @@ issues:
   "3.5.26.2": 113
   "3.5.26.3": 113
   "3.5.26.4": 113
+  "3.5.25.7": 121
+  "3.5.25.8": 121
+  "3.5.27.1": 121
+  "3.5.27.2": 121
+  "3.5.27.3": 121
+  "3.5.27.4": 121

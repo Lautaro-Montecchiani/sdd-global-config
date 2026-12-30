@@ -37,7 +37,7 @@ Los archivos de `.claude/commands/`, `.claude/agents/` y `templates/antigravity/
 
 - [x] 6.1 Correr en paralelo los archivos de C01 a C05 y los dos nuevos en verde; después, una vez, la suite completa `pwsh -NoProfile -File tests/ejecutar.ps1`, y pegar el resumen sin fallas
 - [x] 6.2 M01 (verificación en entorno local): repo temporal sin remoto, con el agente generado y un change `demo` de dos tareas, según el Test Plan. Pedir en el prompt que no escriba la nota del vault. Pegar los commits, el `tasks.md` final y la salida de `revisar-constructor.ps1`, y borrar el repo temporal
-- [ ] 6.3 M02 (lo corre el usuario): Verificar que el cambio aplica en un proyecto de prueba. Desde la rama, correr `pwsh scripts/instalar.ps1`, reiniciar Claude Code y pedir en un proyecto de prueba `/opsx:apply <change> --auto --con claude` y después otro con `--con agy --modelo gemini-4-hydrogen-low`. Queda `[ ]` hasta que el usuario lo confirme en el verify
+- [x] 6.3 M02 (lo corre el usuario): Verificar que el cambio aplica en un proyecto de prueba. Desde la rama, correr `pwsh scripts/instalar.ps1`, reiniciar Claude Code y pedir en un proyecto de prueba `/opsx:apply <change> --auto --con claude` y después otro con `--con agy --modelo gemini-4-hydrogen-low`. Queda `[ ]` hasta que el usuario lo confirme en el verify
 
 ## Corrección del verify 1
 

@@ -92,6 +92,7 @@ ids:
       Límites de las pruebas del Agente: "3.5.8.17"
       El verify controla las pruebas del Agente: "3.5.8.18"
       Pruebas del Agente en ODD: "3.5.8.19"
+      Evidencia a pedido del usuario: "3.5.8.20"
   spec-purpose:
     cap_id: "3.5.9"
     reqs:
@@ -303,6 +304,7 @@ ids:
       Modo autónomo documentado: "3.5.25.6"
       Elección del constructor y del modelo: "3.5.25.7"
       Sin reemplazo automático del constructor: "3.5.25.8"
+      Tareas del usuario pedidas al lanzar: "3.5.25.9"
   vault-context:
     cap_id: "3.5.26"
     reqs:
@@ -418,3 +420,5 @@ issues:
   "3.5.27.2": 121
   "3.5.27.3": 121
   "3.5.27.4": 121
+  "3.5.8.20": 124
+  "3.5.25.9": 124

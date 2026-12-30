@@ -16,12 +16,15 @@ rectangle "autonomous-handoff" {
   usecase "CU-3.5.25.5.1 Tarea del usuario pendiente" as UC_3_5_25_5_1
   usecase "CU-3.5.25.5.2 agy cortado por tiempo" as UC_3_5_25_5_2
   usecase "CU-3.5.25.5.3 Verify aprobado" as UC_3_5_25_5_3
+  usecase "CU-3.5.25.5.4 Evidencia lista y sin confirmar" as UC_3_5_25_5_4
   usecase "CU-3.5.25.6.1 Reglas y guías" as UC_3_5_25_6_1
   usecase "CU-3.5.25.7.1 agy con otro modelo" as UC_3_5_25_7_1
   usecase "CU-3.5.25.7.2 Claude como constructor" as UC_3_5_25_7_2
   usecase "CU-3.5.25.7.3 Claude con otro modelo" as UC_3_5_25_7_3
   usecase "CU-3.5.25.8.1 Agente constructor sin instalar" as UC_3_5_25_8_1
   usecase "CU-3.5.25.8.2 Dato inválido: constructor o modelo desconocido" as UC_3_5_25_8_2
+  usecase "CU-3.5.25.9.1 Pedido al lanzar" as UC_3_5_25_9_1
+  usecase "CU-3.5.25.9.2 Prueba que necesita otra sesión de IA" as UC_3_5_25_9_2
 }
 A1 --> UC_3_5_25_1_1
 A1 --> UC_3_5_25_1_2
@@ -36,10 +39,13 @@ A1 --> UC_3_5_25_4_2
 A1 --> UC_3_5_25_5_1
 A1 --> UC_3_5_25_5_2
 A1 --> UC_3_5_25_5_3
+A1 --> UC_3_5_25_5_4
 A1 --> UC_3_5_25_6_1
 A1 --> UC_3_5_25_7_1
 A1 --> UC_3_5_25_7_2
 A1 --> UC_3_5_25_7_3
 A1 --> UC_3_5_25_8_1
 A1 --> UC_3_5_25_8_2
+A1 --> UC_3_5_25_9_1
+A1 --> UC_3_5_25_9_2
 @enduml

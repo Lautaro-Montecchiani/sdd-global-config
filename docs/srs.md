@@ -5,7 +5,7 @@
 | Proyecto | sdd-global-config |
 | Fecha de generación | 30/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 665 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 677 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -92,7 +92,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 28 capabilities vigentes en `openspec/specs/` (228 requirements y 665 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 28 capabilities vigentes en `openspec/specs/` (230 requirements y 677 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -1249,9 +1249,9 @@ Fuente: [CAP-3.5.8.puml](diagramas/CAP-3.5.8.puml)
 
 **CU-3.5.8.14.2 [3.5.8.14] Tarea del usuario marcada por el Agente** — Actor: Claude (arquitecto de software)
 
-- **WHEN** el verify encuentra una tarea `(lo corre el usuario)` en `[x]` y el usuario responde que no la corrió él
+- **WHEN** el verify encuentra una tarea `(lo corre el usuario)` en `[x]` y el usuario responde que no la confirma
 - **THEN** reporta CRITICAL "tarea del usuario sin confirmar" con el ID
-- **AND** recomienda que el usuario corra los pasos y pegue la salida
+- **AND** recomienda que el usuario corra los pasos o le pida a Claude o al Agente que la corran
 
 **CU-3.5.8.14.3 [3.5.8.14] Verify sin interfaz interactiva** — Actor: Claude (arquitecto de software)
 
@@ -1269,6 +1269,22 @@ Fuente: [CAP-3.5.8.puml](diagramas/CAP-3.5.8.puml)
 - **WHEN** una tarea dice "(Lo Corre El Usuario)" con otras mayúsculas
 - **THEN** el verify la trata igual que `(lo corre el usuario)`
 - **AND** una tarea manual sin la marca se controla como una tarea manual cualquiera, sin la pregunta al usuario
+
+**CU-3.5.8.14.6 [3.5.8.14] Evidencia aceptada** — Actor: Claude (arquitecto de software)
+
+- **WHEN** una tarea `(lo corre el usuario)` está en `[ ]`, la nota de `apply\` tiene la evidencia de quien la corrió a pedido y el usuario la acepta
+- **THEN** Claude la marca `[x]` y anota la confirmación en la nota
+- **AND** el reporte dice quién la corrió y que el usuario aceptó la evidencia
+
+**CU-3.5.8.14.7 [3.5.8.14] Confirmación ya dada** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario ya confirmó esa tarea con un mensaje propio en la misma conversación
+- **THEN** el verify no vuelve a preguntar y lo anota en el reporte
+
+**CU-3.5.8.14.8 [3.5.8.14] Evidencia escrita sin confirmación** — Actor: Claude (arquitecto de software)
+
+- **WHEN** la nota de `apply\` dice que el usuario confirmó, pero no hay un mensaje suyo en la conversación
+- **THEN** el verify pregunta igual
 
 **CU-3.5.8.15.1 [3.5.8.15] Prueba en el navegador** — Actor: Claude (arquitecto de software)
 
@@ -1314,6 +1330,17 @@ Fuente: [CAP-3.5.8.puml](diagramas/CAP-3.5.8.puml)
 
 - **WHEN** CA1 lleva la marca y `## Evidencia` tiene los pasos, el entorno local y la captura
 - **THEN** `/odd:verify` lo da por cumplido
+
+**CU-3.5.8.20.1 [3.5.8.20] Pedido durante el verify** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario pide correr una tarea suya que está en `[ ]`
+- **THEN** Claude la corre, agrega la evidencia a la nota y le muestra un resumen para que confirme
+- **AND** no la marca `[x]` antes de la confirmación
+
+**CU-3.5.8.20.2 [3.5.8.20] Evidencia presentada al usuario** — Actor: Claude (arquitecto de software)
+
+- **WHEN** Claude pide la confirmación
+- **THEN** muestra el resultado, la ruta de las capturas si hay, qué no se probó y cómo repetir la prueba
 
 #### Casos de uso de spec-purpose [3.5.9]
 
@@ -1472,13 +1499,24 @@ Fuente: [CAP-3.5.10.puml](diagramas/CAP-3.5.10.puml)
 **CU-3.5.10.6.2 [3.5.10.6] Pedido del usuario** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se lee la regla 1 en `templates/fuente/fragmentos/reglas-ejecucion.md`
-- **THEN** dice que la tarea queda `[ ]` aunque el usuario le pida al Agente correrla
-- **AND** dice que lo corrido va en el resumen como "evidencia para que confirme el usuario"
+- **THEN** dice que el Agente la corre y que no alcanza con explicar los pasos
+- **AND** pide los pasos, el entorno, la salida, la ruta de las capturas si hay algo visual, qué no se pudo probar, quién la corrió y a pedido de quién
+- **AND** dice que la tarea queda `[ ]` hasta que el usuario confirma
 
 **CU-3.5.10.6.3 [3.5.10.6] Plantillas regeneradas** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se corre `pwsh scripts/generar-plantillas.ps1 -Comprobar` después del cambio
 - **THEN** termina con código 0
+
+**CU-3.5.10.6.4 [3.5.10.6] Límites de una tarea pedida** — Actor: Claude (arquitecto de software)
+
+- **WHEN** la tarea pedida toca producción, una base compartida, datos personales reales o envía algo fuera de la máquina
+- **THEN** la regla 1 exige que el pedido del usuario nombre ese caso; si no, el Agente no corre esa parte y lo informa
+
+**CU-3.5.10.6.5 [3.5.10.6] Parte que no se puede correr** — Actor: Claude (arquitecto de software)
+
+- **WHEN** una parte necesita un equipo físico, credenciales del usuario u otra máquina
+- **THEN** la regla 1 pide correr el resto y decir qué parte falta y por qué, sin inventar evidencia
 
 **CU-3.5.10.7.1 [3.5.10.7] Regla en la fuente y en lo generado** — Actor: Claude (arquitecto de software)
 
@@ -3805,6 +3843,11 @@ Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
 - **WHEN** el verify queda sin CRITICAL
 - **THEN** Claude deja el PR abierto y verificado, y pide la aprobación del merge
 
+**CU-3.5.25.5.4 [3.5.25.5] Evidencia lista y sin confirmar** — Actor: Claude (arquitecto de software)
+
+- **WHEN** lo único pendiente son tareas `(lo corre el usuario)` pedidas al lanzar y ya tienen evidencia
+- **THEN** Claude termina el resto del verify, no relanza al Agente y le pide al usuario confirmarlas y aprobar el merge
+
 **CU-3.5.25.6.1 [3.5.25.6] Reglas y guías** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se leen `.claude/CLAUDE.md`, `README.md` y `docs/modo-de-uso.md`
@@ -3836,6 +3879,16 @@ Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
 
 - **WHEN** se pide `--con otro`, o un modelo que `agy` o Claude no reconocen
 - **THEN** Claude nombra los valores válidos y no lanza nada en su lugar
+
+**CU-3.5.25.9.1 [3.5.25.9] Pedido al lanzar** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario corre `/opsx:apply saludo --auto` y pide que corran también sus tareas
+- **THEN** el encargo nombra los IDs de las tareas `(lo corre el usuario)` y dice que el usuario pidió correrlas
+
+**CU-3.5.25.9.2 [3.5.25.9] Prueba que necesita otra sesión de IA** — Actor: Claude (arquitecto de software)
+
+- **WHEN** una de esas tareas necesita abrir una sesión de Claude, algo que el contrato del constructor no permite
+- **THEN** la corre Claude en el verify
 
 #### Casos de uso de vault-context [3.5.26]
 
@@ -3882,6 +3935,16 @@ Fuente: [CAP-3.5.26.puml](diagramas/CAP-3.5.26.puml)
 
 - **WHEN** la nota tiene una credencial o un dato personal
 - **THEN** Claude no la sube, reemplaza el dato por `<DATO OMITIDO>` y lo avisa en el reporte sin mostrar el valor
+
+**CU-3.5.26.4.3 [3.5.26.4] Captura limpia** — Actor: Claude (arquitecto de software)
+
+- **WHEN** la nota nombra una captura y Claude la miró y no tiene datos sensibles
+- **THEN** la sube junto con la nota
+
+**CU-3.5.26.4.4 [3.5.26.4] Captura con un dato sensible** — Actor: Claude (arquitecto de software)
+
+- **WHEN** una captura muestra una credencial o un dato personal
+- **THEN** Claude no la sube y lo avisa en el reporte, sin describir el valor
 
 #### Casos de uso de constructor-role [3.5.27]
 
@@ -4604,10 +4667,10 @@ Las instrucciones del Agente (`templates/copilot/copilot-instructions.md`, `temp
 
 **3.5.8.14 Control de tareas del usuario en el verify**
 
-`openspec-verify-change` y `/opsx:verify` SHALL buscar la marca `(lo corre el usuario)` en `tasks.md` sin distinguir mayúsculas. Una tarea con la marca en `[x]` SHALL contar solo si el usuario confirma en el verify que la corrió él; si no, SHALL reportar CRITICAL "tarea del usuario sin confirmar". Una tarea con la marca en `[ ]` SHALL seguir siendo CRITICAL de completitud hasta que el usuario pegue la salida de sus pasos. Las tareas sin la marca SHALL controlarse como hasta ahora.
+`openspec-verify-change` y `/opsx:verify` SHALL buscar la marca `(lo corre el usuario)` en `tasks.md` sin distinguir mayúsculas. Una tarea con la marca en `[x]` SHALL contar solo si el usuario confirma que la corrió él o que acepta la evidencia de quien la corrió a su pedido; si no, SHALL reportar CRITICAL "tarea del usuario sin confirmar". Una tarea con la marca en `[ ]` SHALL seguir siendo CRITICAL de completitud hasta que el usuario pegue la salida de sus pasos o acepte la evidencia. Las tareas sin la marca SHALL controlarse como hasta ahora.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 5
+- Escenarios: 8
 - Origen: `openspec/specs/test-driven-verification/spec.md`
 
 **3.5.8.15 Niveles de verificación manual**
@@ -4654,6 +4717,15 @@ En un documento ODD, un criterio de aceptación o una tarea SHALL poder llevar l
 - Escenarios: 1
 - Origen: `openspec/specs/test-driven-verification/spec.md`
 - Issue: #111
+
+**3.5.8.20 Evidencia a pedido del usuario**
+
+Si el usuario le pide a Claude correr una tarea `(lo corre el usuario)`, Claude SHALL correrla con los mismos límites que el Agente y agregar la evidencia a la nota de `apply\` del change, con quién la corrió y a pedido de quién. NO SHALL devolverle los pasos como respuesta. La tarea SHALL quedar en `[ ]` hasta que el usuario confirme.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/test-driven-verification/spec.md`
+- Issue: #124
 
 #### 3.5.9 spec-purpose
 
@@ -4725,10 +4797,10 @@ Las cuatro plantillas de reglas del Agente (`templates/comun/AGENTS.md`, `templa
 
 **3.5.10.6 Regla 1 con tareas del usuario**
 
-La regla 1 de ejecución del Agente ("Evidencia antes de `[x]`"), en `templates/fuente/fragmentos/reglas-ejecucion.md` y en todo lo que se genera desde ella (las cuatro plantillas de reglas y el bloque de reglas de `.claude/CLAUDE.md`), SHALL nombrar la marca `(lo corre el usuario)` de `tasks.md`. SHALL decir que el Agente deja esas tareas en `[ ]` aunque el usuario le pida correrlas, y que lo que haya corrido lo pega en el resumen del apply como "evidencia para que confirme el usuario".
+La regla 1 de ejecución del Agente ("Evidencia antes de `[x]`"), en `templates/fuente/fragmentos/reglas-ejecucion.md` y en todo lo que se genera desde ella (las cuatro plantillas de reglas y el bloque de reglas de `.claude/CLAUDE.md`), SHALL nombrar la marca `(lo corre el usuario)` de `tasks.md`. SHALL decir que, sin un pedido del usuario, el Agente no las corre; que, si el usuario se lo pide, las corre y pega en el resumen del apply la "evidencia para que confirme el usuario"; y que en los dos casos quedan en `[ ]`.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 3
+- Escenarios: 5
 - Origen: `openspec/specs/agent-templates/spec.md`
 
 **3.5.10.7 Regla 1 con pruebas en entorno local**
@@ -5998,10 +6070,10 @@ Si el verify da observaciones que el Agente puede corregir, Claude SHALL sumar l
 
 **3.5.25.5 Cuándo frena el modo autónomo**
 
-Claude SHALL frenar y avisar al usuario si `agy` termina con un código distinto de 0, si el subagente falla o se corta, si la revisión del constructor no da código 0, si el Agente pregunta algo o informa un bloqueo, si queda una tarea `(lo corre el usuario)`, si corregir exige cambiar el alcance o una spec, o si se alcanza el tope de reintentos. NO SHALL mergear sin la aprobación explícita del usuario.
+Claude SHALL frenar y avisar al usuario si `agy` termina con un código distinto de 0, si el subagente falla o se corta, si la revisión del constructor no da código 0, si el Agente pregunta algo o informa un bloqueo, si queda una tarea `(lo corre el usuario)` que el usuario no pidió correr, si corregir exige cambiar el alcance o una spec, o si se alcanza el tope de reintentos. NO SHALL mergear sin la aprobación explícita del usuario.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 3
+- Escenarios: 4
 - Origen: `openspec/specs/autonomous-handoff/spec.md`
 - Issue: #108
 
@@ -6031,6 +6103,15 @@ Si el constructor o el modelo pedido no está disponible, Claude SHALL avisar co
 - Escenarios: 2
 - Origen: `openspec/specs/autonomous-handoff/spec.md`
 - Issue: #121
+
+**3.5.25.9 Tareas del usuario pedidas al lanzar**
+
+Si al pedir el modo autónomo el usuario pide correr también sus tareas, Claude SHALL nombrar esos IDs en el encargo del constructor. Lo que el constructor no pueda correr SHALL correrlo Claude en el verify. Sin ese pedido, nadie SHALL correrlas. Las tareas SHALL quedar en `[ ]` y la confirmación SHALL pedirse junto con la del merge.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/autonomous-handoff/spec.md`
+- Issue: #124
 
 #### 3.5.26 vault-context
 
@@ -6067,10 +6148,10 @@ Si `context.md` supera el límite, la skill que lo va a escribir SHALL copiarlo 
 
 **3.5.26.4 Notas de apply versionadas**
 
-Al terminar de contrastar la evidencia, `/opsx:verify` SHALL revisar que la nota de `apply\` del change no tenga credenciales ni datos personales, y SHALL subirla al vault agregando solo ese archivo con `git add -f`. `projects/*/apply/` SHALL seguir en el `.gitignore` del vault. El Agente NO SHALL hacer commits en el vault.
+Al terminar de contrastar la evidencia, `/opsx:verify` SHALL revisar que la nota de `apply\` del change no tenga credenciales ni datos personales, y SHALL subirla al vault agregando solo ese archivo y sus capturas con `git add -f`. Las capturas SHALL guardarse en `apply\capturas\` con el nombre `AAAA-MM-DD-<change>-<ID>`. `projects/*/apply/` SHALL seguir en el `.gitignore` del vault. El Agente NO SHALL hacer commits en el vault.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 2
+- Escenarios: 4
 - Origen: `openspec/specs/vault-context/spec.md`
 - Issue: #113
 
@@ -6368,6 +6449,9 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.8.14.3 | Verify sin interfaz interactiva | 3.5.8.14 |
 | CU-3.5.8.14.4 | Evidencia del usuario en el verify | 3.5.8.14 |
 | CU-3.5.8.14.5 | Dato inválido: marca escrita de otra forma | 3.5.8.14 |
+| CU-3.5.8.14.6 | Evidencia aceptada | 3.5.8.14 |
+| CU-3.5.8.14.7 | Confirmación ya dada | 3.5.8.14 |
+| CU-3.5.8.14.8 | Evidencia escrita sin confirmación | 3.5.8.14 |
 | CU-3.5.8.15.1 | Prueba en el navegador | 3.5.8.15 |
 | CU-3.5.8.15.2 | Porcentaje de manuales | 3.5.8.15 |
 | CU-3.5.8.16.1 | Prueba en un celular real | 3.5.8.16 |
@@ -6377,6 +6461,8 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.8.18.2 | Prueba sin entorno declarado | 3.5.8.18 |
 | CU-3.5.8.18.3 | Dato inválido: tarea con las dos marcas | 3.5.8.18 |
 | CU-3.5.8.19.1 | Criterio con captura | 3.5.8.19 |
+| CU-3.5.8.20.1 | Pedido durante el verify | 3.5.8.20 |
+| CU-3.5.8.20.2 | Evidencia presentada al usuario | 3.5.8.20 |
 | CU-3.5.9.1.1 | Specs vigentes sin propósito en TBD | 3.5.9.1 |
 | CU-3.5.9.1.2 | Propósito que describe la capability | 3.5.9.1 |
 | CU-3.5.9.1.3 | Requirements intactos | 3.5.9.1 |
@@ -6404,6 +6490,8 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.10.6.1 | Regla en la fuente y en lo generado | 3.5.10.6 |
 | CU-3.5.10.6.2 | Pedido del usuario | 3.5.10.6 |
 | CU-3.5.10.6.3 | Plantillas regeneradas | 3.5.10.6 |
+| CU-3.5.10.6.4 | Límites de una tarea pedida | 3.5.10.6 |
+| CU-3.5.10.6.5 | Parte que no se puede correr | 3.5.10.6 |
 | CU-3.5.10.7.1 | Regla en la fuente y en lo generado | 3.5.10.7 |
 | CU-3.5.11.1.1 | Carpetas declaradas | 3.5.11.1 |
 | CU-3.5.11.1.2 | Herramienta de imports declarada | 3.5.11.1 |
@@ -6818,12 +6906,15 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.25.5.1 | Tarea del usuario pendiente | 3.5.25.5 |
 | CU-3.5.25.5.2 | agy cortado por tiempo | 3.5.25.5 |
 | CU-3.5.25.5.3 | Verify aprobado | 3.5.25.5 |
+| CU-3.5.25.5.4 | Evidencia lista y sin confirmar | 3.5.25.5 |
 | CU-3.5.25.6.1 | Reglas y guías | 3.5.25.6 |
 | CU-3.5.25.7.1 | agy con otro modelo | 3.5.25.7 |
 | CU-3.5.25.7.2 | Claude como constructor | 3.5.25.7 |
 | CU-3.5.25.7.3 | Claude con otro modelo | 3.5.25.7 |
 | CU-3.5.25.8.1 | Agente constructor sin instalar | 3.5.25.8 |
 | CU-3.5.25.8.2 | Dato inválido: constructor o modelo desconocido | 3.5.25.8 |
+| CU-3.5.25.9.1 | Pedido al lanzar | 3.5.25.9 |
+| CU-3.5.25.9.2 | Prueba que necesita otra sesión de IA | 3.5.25.9 |
 | CU-3.5.26.1.1 | Inicio de sesión | 3.5.26.1 |
 | CU-3.5.26.1.2 | Otra máquina | 3.5.26.1 |
 | CU-3.5.26.2.1 | Cierre número cuatro | 3.5.26.2 |
@@ -6832,6 +6923,8 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.26.3.2 | Copia del mismo día | 3.5.26.3 |
 | CU-3.5.26.4.1 | Nota limpia | 3.5.26.4 |
 | CU-3.5.26.4.2 | Nota con un dato sensible | 3.5.26.4 |
+| CU-3.5.26.4.3 | Captura limpia | 3.5.26.4 |
+| CU-3.5.26.4.4 | Captura con un dato sensible | 3.5.26.4 |
 | CU-3.5.27.1.1 | Partes del contrato | 3.5.27.1 |
 | CU-3.5.27.1.2 | Prohibiciones del rol | 3.5.27.1 |
 | CU-3.5.27.1.3 | Entrega commiteada | 3.5.27.1 |
@@ -6869,7 +6962,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 921 | 94,9 % |
+| Specs formales | 935 | 94,9 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
 | Entrevista guiada | 50 | 5,1 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

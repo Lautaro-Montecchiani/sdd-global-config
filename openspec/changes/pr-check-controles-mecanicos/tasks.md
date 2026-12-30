@@ -19,7 +19,7 @@
 ## 4. Cierre
 
 - [x] 4.1 Correr C01, C02 y C03 y el archivo nuevo en verde; después la suite completa una vez, `pwsh -NoProfile -File tests/ejecutar.ps1`, y pegar el resumen sin fallas
-- [ ] 4.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: comprobar en GitHub que el paso "Check commits and content" corrió en verde en el PR de este change y que `.github/workflows/pr-check.yml` es el que se ejecutó
+- [x] 4.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: comprobar en GitHub que el paso "Check commits and content" corrió en verde en el PR de este change y que `.github/workflows/pr-check.yml` es el que se ejecutó
 
 ## Corrección del verify 1
 

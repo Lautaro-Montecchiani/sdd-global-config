@@ -1,4 +1,4 @@
-﻿# scripts/revisar-constructor.ps1
+# scripts/revisar-constructor.ps1
 # Revisa con git que el constructor haya commiteado en la rama y respetado su rol.
 # Uso: pwsh -NoProfile -File scripts/revisar-constructor.ps1 -Desde <commit> -Nombre <nombre> [-Odd] [-Proyecto <ruta>]
 

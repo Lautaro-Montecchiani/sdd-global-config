@@ -1,4 +1,4 @@
-﻿# tests/revisar-constructor.Tests.ps1
+# tests/revisar-constructor.Tests.ps1
 
 . "$PSScriptRoot/apoyo.ps1"
 

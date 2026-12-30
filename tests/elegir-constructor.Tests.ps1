@@ -1,4 +1,4 @@
-﻿# tests/elegir-constructor.Tests.ps1
+# tests/elegir-constructor.Tests.ps1
 
 . "$PSScriptRoot/apoyo.ps1"
 

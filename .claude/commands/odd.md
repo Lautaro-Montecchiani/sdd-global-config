@@ -75,7 +75,7 @@ ODD: <criterios evaluados y por qué ninguno se cumple>
 - [ ] 1. <tarea con la ruta del archivo; si modifica spec, tarea de ajustar el test del requirement>
 
 ## Criterios de aceptación
-- CA1: <estado verificable> — Evidencia esperada: <salida de test en rojo y en verde | diff | captura | salida de consola>
+- CA1: <estado verificable> — Evidencia esperada: <salida de test en rojo y en verde | diff | captura | salida de consola> (puede llevar `(verificación en entorno local)`)
 
 ## Evidencia
 <la completa el Agente: por tarea y por criterio>

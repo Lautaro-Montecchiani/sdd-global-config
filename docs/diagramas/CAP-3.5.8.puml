@@ -42,6 +42,15 @@ rectangle "test-driven-verification" {
   usecase "CU-3.5.8.14.3 Verify sin interfaz interactiva" as UC_3_5_8_14_3
   usecase "CU-3.5.8.14.4 Evidencia del usuario en el verify" as UC_3_5_8_14_4
   usecase "CU-3.5.8.14.5 Dato inválido: marca escrita de otra forma" as UC_3_5_8_14_5
+  usecase "CU-3.5.8.15.1 Prueba en el navegador" as UC_3_5_8_15_1
+  usecase "CU-3.5.8.15.2 Porcentaje de manuales" as UC_3_5_8_15_2
+  usecase "CU-3.5.8.16.1 Prueba en un celular real" as UC_3_5_8_16_1
+  usecase "CU-3.5.8.17.1 Configuración que apunta a una base remota" as UC_3_5_8_17_1
+  usecase "CU-3.5.8.17.2 Entorno que no se puede levantar" as UC_3_5_8_17_2
+  usecase "CU-3.5.8.18.1 Prueba con evidencia" as UC_3_5_8_18_1
+  usecase "CU-3.5.8.18.2 Prueba sin entorno declarado" as UC_3_5_8_18_2
+  usecase "CU-3.5.8.18.3 Dato inválido: tarea con las dos marcas" as UC_3_5_8_18_3
+  usecase "CU-3.5.8.19.1 Criterio con captura" as UC_3_5_8_19_1
 }
 A1 --> UC_3_5_8_1_1
 A1 --> UC_3_5_8_1_2
@@ -81,4 +90,13 @@ A1 --> UC_3_5_8_14_2
 A1 --> UC_3_5_8_14_3
 A1 --> UC_3_5_8_14_4
 A1 --> UC_3_5_8_14_5
+A1 --> UC_3_5_8_15_1
+A1 --> UC_3_5_8_15_2
+A1 --> UC_3_5_8_16_1
+A1 --> UC_3_5_8_17_1
+A1 --> UC_3_5_8_17_2
+A1 --> UC_3_5_8_18_1
+A1 --> UC_3_5_8_18_2
+A1 --> UC_3_5_8_18_3
+A1 --> UC_3_5_8_19_1
 @enduml

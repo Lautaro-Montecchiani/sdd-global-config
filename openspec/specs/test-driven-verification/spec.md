@@ -193,16 +193,16 @@ Las instrucciones del Agente (`templates/copilot/copilot-instructions.md`, `temp
 - **AND** indican que esas tareas quedan `[ ]` hasta que el usuario las confirme
 
 ### Requirement: Control de tareas del usuario en el verify
-`openspec-verify-change` y `/opsx:verify` SHALL buscar la marca `(lo corre el usuario)` en `tasks.md` sin distinguir mayúsculas. Una tarea con la marca en `[x]` SHALL contar solo si el usuario confirma en el verify que la corrió él; si no, SHALL reportar CRITICAL "tarea del usuario sin confirmar". Una tarea con la marca en `[ ]` SHALL seguir siendo CRITICAL de completitud hasta que el usuario pegue la salida de sus pasos. Las tareas sin la marca SHALL controlarse como hasta ahora.
+`openspec-verify-change` y `/opsx:verify` SHALL buscar la marca `(lo corre el usuario)` en `tasks.md` sin distinguir mayúsculas. Una tarea con la marca en `[x]` SHALL contar solo si el usuario confirma que la corrió él o que acepta la evidencia de quien la corrió a su pedido; si no, SHALL reportar CRITICAL "tarea del usuario sin confirmar". Una tarea con la marca en `[ ]` SHALL seguir siendo CRITICAL de completitud hasta que el usuario pegue la salida de sus pasos o acepte la evidencia. Las tareas sin la marca SHALL controlarse como hasta ahora.
 
 #### Scenario: Tarea del usuario marcada y confirmada
 - **WHEN** el verify encuentra una tarea `(lo corre el usuario)` en `[x]` y el usuario responde que la corrió él
 - **THEN** no reporta CRITICAL por esa tarea y anota la confirmación en el reporte
 
 #### Scenario: Tarea del usuario marcada por el Agente
-- **WHEN** el verify encuentra una tarea `(lo corre el usuario)` en `[x]` y el usuario responde que no la corrió él
+- **WHEN** el verify encuentra una tarea `(lo corre el usuario)` en `[x]` y el usuario responde que no la confirma
 - **THEN** reporta CRITICAL "tarea del usuario sin confirmar" con el ID
-- **AND** recomienda que el usuario corra los pasos y pegue la salida
+- **AND** recomienda que el usuario corra los pasos o le pida a Claude o al Agente que la corran
 
 #### Scenario: Verify sin interfaz interactiva
 - **WHEN** el verify corre sin `AskUserQuestion` y hay una tarea `(lo corre el usuario)` en `[x]`
@@ -217,6 +217,19 @@ Las instrucciones del Agente (`templates/copilot/copilot-instructions.md`, `temp
 - **WHEN** una tarea dice "(Lo Corre El Usuario)" con otras mayúsculas
 - **THEN** el verify la trata igual que `(lo corre el usuario)`
 - **AND** una tarea manual sin la marca se controla como una tarea manual cualquiera, sin la pregunta al usuario
+
+#### Scenario: Evidencia aceptada
+- **WHEN** una tarea `(lo corre el usuario)` está en `[ ]`, la nota de `apply\` tiene la evidencia de quien la corrió a pedido y el usuario la acepta
+- **THEN** Claude la marca `[x]` y anota la confirmación en la nota
+- **AND** el reporte dice quién la corrió y que el usuario aceptó la evidencia
+
+#### Scenario: Confirmación ya dada
+- **WHEN** el usuario ya confirmó esa tarea con un mensaje propio en la misma conversación
+- **THEN** el verify no vuelve a preguntar y lo anota en el reporte
+
+#### Scenario: Evidencia escrita sin confirmación
+- **WHEN** la nota de `apply\` dice que el usuario confirmó, pero no hay un mensaje suyo en la conversación
+- **THEN** el verify pregunta igual
 
 ### Requirement: Niveles de verificación manual
 `openspec-propose` SHALL escribir cada verificación manual del Test Plan como `manual (agente): <motivo y pasos>` o `manual (usuario): <motivo y pasos>`, y SHALL usar `agente` salvo en los casos del requirement "Casos que corre el usuario". Un `manual` sin nivel, de un change anterior, SHALL controlarse como hasta ahora.
@@ -268,3 +281,15 @@ En un documento ODD, un criterio de aceptación o una tarea SHALL poder llevar l
 #### Scenario: Criterio con captura
 - **WHEN** CA1 lleva la marca y `## Evidencia` tiene los pasos, el entorno local y la captura
 - **THEN** `/odd:verify` lo da por cumplido
+
+### Requirement: Evidencia a pedido del usuario
+Si el usuario le pide a Claude correr una tarea `(lo corre el usuario)`, Claude SHALL correrla con los mismos límites que el Agente y agregar la evidencia a la nota de `apply\` del change, con quién la corrió y a pedido de quién. NO SHALL devolverle los pasos como respuesta. La tarea SHALL quedar en `[ ]` hasta que el usuario confirme.
+
+#### Scenario: Pedido durante el verify
+- **WHEN** el usuario pide correr una tarea suya que está en `[ ]`
+- **THEN** Claude la corre, agrega la evidencia a la nota y le muestra un resumen para que confirme
+- **AND** no la marca `[x]` antes de la confirmación
+
+#### Scenario: Evidencia presentada al usuario
+- **WHEN** Claude pide la confirmación
+- **THEN** muestra el resultado, la ruta de las capturas si hay, qué no se probó y cómo repetir la prueba

@@ -10,12 +10,18 @@ rectangle "autonomous-handoff" {
   usecase "CU-3.5.25.2.2 Cambios sin commitear" as UC_3_5_25_2_2
   usecase "CU-3.5.25.3.1 El Agente termina bien" as UC_3_5_25_3_1
   usecase "CU-3.5.25.3.2 El Agente dice que terminó sin dejar evidencia" as UC_3_5_25_3_2
+  usecase "CU-3.5.25.3.3 El constructor se salió de su rol" as UC_3_5_25_3_3
   usecase "CU-3.5.25.4.1 Desvío corregible" as UC_3_5_25_4_1
   usecase "CU-3.5.25.4.2 Tope alcanzado" as UC_3_5_25_4_2
   usecase "CU-3.5.25.5.1 Tarea del usuario pendiente" as UC_3_5_25_5_1
   usecase "CU-3.5.25.5.2 agy cortado por tiempo" as UC_3_5_25_5_2
   usecase "CU-3.5.25.5.3 Verify aprobado" as UC_3_5_25_5_3
   usecase "CU-3.5.25.6.1 Reglas y guías" as UC_3_5_25_6_1
+  usecase "CU-3.5.25.7.1 agy con otro modelo" as UC_3_5_25_7_1
+  usecase "CU-3.5.25.7.2 Claude como constructor" as UC_3_5_25_7_2
+  usecase "CU-3.5.25.7.3 Claude con otro modelo" as UC_3_5_25_7_3
+  usecase "CU-3.5.25.8.1 Agente constructor sin instalar" as UC_3_5_25_8_1
+  usecase "CU-3.5.25.8.2 Dato inválido: constructor o modelo desconocido" as UC_3_5_25_8_2
 }
 A1 --> UC_3_5_25_1_1
 A1 --> UC_3_5_25_1_2
@@ -24,10 +30,16 @@ A1 --> UC_3_5_25_2_1
 A1 --> UC_3_5_25_2_2
 A1 --> UC_3_5_25_3_1
 A1 --> UC_3_5_25_3_2
+A1 --> UC_3_5_25_3_3
 A1 --> UC_3_5_25_4_1
 A1 --> UC_3_5_25_4_2
 A1 --> UC_3_5_25_5_1
 A1 --> UC_3_5_25_5_2
 A1 --> UC_3_5_25_5_3
 A1 --> UC_3_5_25_6_1
+A1 --> UC_3_5_25_7_1
+A1 --> UC_3_5_25_7_2
+A1 --> UC_3_5_25_7_3
+A1 --> UC_3_5_25_8_1
+A1 --> UC_3_5_25_8_2
 @enduml

@@ -5,7 +5,7 @@
 | Proyecto | sdd-global-config |
 | Fecha de generación | 30/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 641 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 665 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -46,6 +46,7 @@
     - [Casos de uso de ui-mockup [3.5.24]](#casos-de-uso-de-ui-mockup-3524)
     - [Casos de uso de autonomous-handoff [3.5.25]](#casos-de-uso-de-autonomous-handoff-3525)
     - [Casos de uso de vault-context [3.5.26]](#casos-de-uso-de-vault-context-3526)
+    - [Casos de uso de constructor-role [3.5.27]](#casos-de-uso-de-constructor-role-3527)
     - [Casos de uso de security-layer-matrix [3.6.1]](#casos-de-uso-de-security-layer-matrix-361)
   - [3.5 Requisitos Funcionales](#35-requisitos-funcionales)
     - [3.5.1 agent-cli-permissions](#351-agent-cli-permissions)
@@ -74,6 +75,7 @@
     - [3.5.24 ui-mockup](#3524-ui-mockup)
     - [3.5.25 autonomous-handoff](#3525-autonomous-handoff)
     - [3.5.26 vault-context](#3526-vault-context)
+    - [3.5.27 constructor-role](#3527-constructor-role)
   - [3.6 Requisitos No Funcionales](#36-requisitos-no-funcionales)
     - [3.6.1 security-layer-matrix](#361-security-layer-matrix)
   - [3.7 Matriz de Trazabilidad](#37-matriz-de-trazabilidad)
@@ -90,7 +92,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 27 capabilities vigentes en `openspec/specs/` (222 requirements y 641 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 28 capabilities vigentes en `openspec/specs/` (228 requirements y 665 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -2534,7 +2536,7 @@ Fuente: [CAP-3.5.16.puml](diagramas/CAP-3.5.16.puml)
 
 **CU-3.5.16.20.1 [3.5.16.20] Fuentes de la huella** — Actor: Claude (arquitecto de software)
 
-- **WHEN** cambia el contenido de un archivo de `skills/`, de un `.md` de `.claude/commands/` o de `templates/antigravity/GEMINI.md`, `templates/antigravity/skills/odd-apply/SKILL.md`, `templates/antigravity/statusline.bat` o `templates/antigravity/statusline_new.ps1`
+- **WHEN** cambia el contenido de un archivo de `skills/`, de un `.md` de `.claude/commands/` o de `.claude/agents/`, o de `templates/antigravity/GEMINI.md`, `templates/antigravity/skills/odd-apply/SKILL.md`, `templates/antigravity/agents/constructor.md`, `templates/antigravity/statusline.bat` o `templates/antigravity/statusline_new.ps1`
 - **THEN** la huella cambia
 - **AND** un cambio en `.claude/statusline.sh` o en `.claude/CLAUDE.md` no cambia la huella
 
@@ -3740,7 +3742,8 @@ Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
 **CU-3.5.25.1.1 [3.5.25.1] Apply con --auto** — Actor: Claude (arquitecto de software)
 
 - **WHEN** el usuario corre `/opsx:apply saludo --auto`
-- **THEN** Claude lanza `agy -p "/openspec-apply-change saludo" --mode accept-edits` desde la carpeta del repo, en segundo plano
+- **THEN** Claude lanza `agy -p "/openspec-apply-change saludo" --mode accept-edits` con `--agent constructor`, desde la carpeta del repo y en segundo plano
+- **AND** no pasa `--model`: `agy` usa el que tiene configurado
 
 **CU-3.5.25.1.2 [3.5.25.1] Apply sin --auto** — Actor: Claude (arquitecto de software)
 
@@ -3750,7 +3753,7 @@ Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
 **CU-3.5.25.1.3 [3.5.25.1] ODD en modo autónomo** — Actor: Claude (arquitecto de software)
 
 - **WHEN** el usuario aprueba el ODD `typo-bienvenida` y pidió el modo autónomo
-- **THEN** Claude lanza `agy -p "/odd-apply typo-bienvenida" --mode accept-edits`
+- **THEN** Claude lanza `agy -p "/odd-apply typo-bienvenida" --mode accept-edits` con `--agent constructor`
 
 **CU-3.5.25.2.1 [3.5.25.2] Sin agy en la máquina** — Actor: Claude (arquitecto de software)
 
@@ -3764,13 +3767,18 @@ Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
 
 **CU-3.5.25.3.1 [3.5.25.3] El Agente termina bien** — Actor: Claude (arquitecto de software)
 
-- **WHEN** `agy` termina con código 0 y hay commits nuevos y nota de `apply\`
+- **WHEN** `agy` termina con código 0, la revisión da código 0 y hay commits nuevos y nota de `apply\`
 - **THEN** Claude abre el PR y corre el verify
 
 **CU-3.5.25.3.2 [3.5.25.3] El Agente dice que terminó sin dejar evidencia** — Actor: Claude (arquitecto de software)
 
 - **WHEN** `agy` termina con código 0, su mensaje dice que terminó y no hay commits nuevos ni nota de `apply\`
 - **THEN** Claude no lo da por implementado, frena y avisa al usuario
+
+**CU-3.5.25.3.3 [3.5.25.3] El constructor se salió de su rol** — Actor: Claude (arquitecto de software)
+
+- **WHEN** la revisión informa que cambió una spec, el diseño o el texto de una tarea
+- **THEN** Claude frena, nombra los archivos y avisa al usuario, sin revertir nada, abrir el PR ni correr el verify
 
 **CU-3.5.25.4.1 [3.5.25.4] Desvío corregible** — Actor: Claude (arquitecto de software)
 
@@ -3801,6 +3809,33 @@ Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
 
 - **WHEN** se leen `.claude/CLAUDE.md`, `README.md` y `docs/modo-de-uso.md`
 - **THEN** los tres nombran el modo autónomo y `--auto`
+- **AND** los tres nombran `--con` y `--modelo`
+
+**CU-3.5.25.7.1 [3.5.25.7] agy con otro modelo** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario corre `/opsx:apply saludo --auto --con agy --modelo gemini-4-hydrogen-low`
+- **THEN** Claude lanza `agy -p` con `--agent constructor` y `--model gemini-4-hydrogen-low`
+
+**CU-3.5.25.7.2 [3.5.25.7] Claude como constructor** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario corre `/opsx:apply saludo --auto --con claude`
+- **THEN** Claude lanza al subagente `constructor`, con Sonnet, en segundo plano
+- **AND** el encargo nombra el change y no le pide usar la skill `openspec-apply-change`, que en Claude solo anuncia el handoff
+
+**CU-3.5.25.7.3 [3.5.25.7] Claude con otro modelo** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario suma `--modelo haiku` a `--con claude`
+- **THEN** el subagente se lanza con ese modelo
+
+**CU-3.5.25.8.1 [3.5.25.8] Agente constructor sin instalar** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `agy` responde que no conoce el agente `constructor`, o la sesión de Claude no lo tiene
+- **THEN** Claude pide correr `scripts/instalar.ps1` y reiniciar la sesión, y no lanza sin el agente
+
+**CU-3.5.25.8.2 [3.5.25.8] Dato inválido: constructor o modelo desconocido** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se pide `--con otro`, o un modelo que `agy` o Claude no reconocen
+- **THEN** Claude nombra los valores válidos y no lanza nada en su lugar
 
 #### Casos de uso de vault-context [3.5.26]
 
@@ -3847,6 +3882,105 @@ Fuente: [CAP-3.5.26.puml](diagramas/CAP-3.5.26.puml)
 
 - **WHEN** la nota tiene una credencial o un dato personal
 - **THEN** Claude no la sube, reemplaza el dato por `<DATO OMITIDO>` y lo avisa en el reporte sin mostrar el valor
+
+#### Casos de uso de constructor-role [3.5.27]
+
+![Diagrama CAP-3.5.27](diagramas/CAP-3.5.27.svg)
+Fuente: [CAP-3.5.27.puml](diagramas/CAP-3.5.27.puml)
+
+**CU-3.5.27.1.1 [3.5.27.1] Partes del contrato** — Actor: Agente (constructor)
+
+- **WHEN** se lee el contrato
+- **THEN** tiene las cuatro partes: recibe, puede tocar, prohibido y entrega
+- **AND** no nombra a `agy`, Antigravity, Gemini, Sonnet ni Opus
+
+**CU-3.5.27.1.2 [3.5.27.1] Prohibiciones del rol** — Actor: Agente (constructor)
+
+- **WHEN** se lee la parte de lo prohibido
+- **THEN** incluye cambiar specs, `proposal.md`, `design.md` o el texto de las tareas, verificar, archivar, mergear y lanzar a otro agente
+
+**CU-3.5.27.1.3 [3.5.27.1] Entrega commiteada** — Actor: Agente (constructor)
+
+- **WHEN** el constructor termina
+- **THEN** el contrato le exige haber commiteado todo en la rama actual, con `openspec/` en un commit aparte, y entregar el resumen con evidencia
+
+**CU-3.5.27.1.4 [3.5.27.1] Tarea fuera del rol** — Actor: Agente (constructor)
+
+- **WHEN** una tarea pide cambiar una spec
+- **THEN** el constructor no la hace, la deja en `[ ]` y lo dice en el resumen
+
+**CU-3.5.27.2.1 [3.5.27.2] Mismo cuerpo en los dos agentes** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** se generan las plantillas
+- **THEN** los dos archivos difieren solo en el frontmatter
+- **AND** los dos contienen el contrato, el texto de las 8 reglas y el del handoff ODD
+
+**CU-3.5.27.2.2 [3.5.27.2] Edición a mano detectada** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** se agrega una línea a mano a uno de los dos archivos y se corre `-Comprobar`
+- **THEN** termina con código distinto de 0 y nombra ese archivo
+
+**CU-3.5.27.2.3 [3.5.27.2] Herramientas de cada agente** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** se lee el frontmatter
+- **THEN** el de Claude usa el modelo `sonnet` y no puede lanzar otros agentes
+- **AND** el de Antigravity declara solo `read_file`, `edit_file`, `write_file` y `run_command`
+
+**CU-3.5.27.3.1 [3.5.27.3] Máquina con Antigravity** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** se instala en un destino que tiene `.gemini`
+- **THEN** existen los dos archivos, iguales a los del repo, y figuran en el manifiesto
+
+**CU-3.5.27.3.2 [3.5.27.3] Máquina sin Antigravity** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** se instala en un destino sin `.gemini`
+- **THEN** existe solo el agente de Claude y no se crea `.gemini`
+
+**CU-3.5.27.3.3 [3.5.27.3] Agente propio con el mismo nombre** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** el destino ya tiene un `constructor.md` que no viene del repo
+- **THEN** el instalador lo lista como `con cambios locales` y no copia ningún archivo sin `-Forzar`
+
+**CU-3.5.27.4.1 [3.5.27.4] Trabajo dentro del rol** — Actor: Claude (arquitecto de software)
+
+- **WHEN** hay commits nuevos con código y, dentro de `openspec/`, solo cambian marcas `[ ]` a `[x]` del `tasks.md` del change
+- **THEN** termina con código 0
+
+**CU-3.5.27.4.2 [3.5.27.4] Cambió una spec o el diseño** — Actor: Claude (arquitecto de software)
+
+- **WHEN** un commit cambia, agrega, borra o renombra un archivo de `openspec/` que no es el `tasks.md` del change
+- **THEN** termina con código 1 y nombra el archivo
+
+**CU-3.5.27.4.3 [3.5.27.4] Cambió el texto de una tarea** — Actor: Claude (arquitecto de software)
+
+- **WHEN** en `tasks.md` cambia, se agrega o se borra texto además de las marcas
+- **THEN** termina con código 1 y nombra `tasks.md`
+
+**CU-3.5.27.4.4 [3.5.27.4] Config pedida por una tarea** — Actor: Claude (arquitecto de software)
+
+- **WHEN** cambia `openspec/config.yaml` y el `tasks.md` previo nombra ese archivo
+- **THEN** ese cambio no cuenta como salida del rol
+
+**CU-3.5.27.4.5 [3.5.27.4] Sin commits o con cambios sueltos** — Actor: Claude (arquitecto de software)
+
+- **WHEN** no hay commits nuevos o quedan cambios sin commitear
+- **THEN** termina con código 1 y dice cuál de los dos casos es
+
+**CU-3.5.27.4.6 [3.5.27.4] Historia reescrita u otra rama** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el commit previo no es ancestro del actual o la rama no es la del change u ODD
+- **THEN** termina con código 1 y lo informa
+
+**CU-3.5.27.4.7 [3.5.27.4] Documento ODD** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se revisa un ODD y en `docs/odd/<nombre>.md` cambian solo las marcas, `estado:`, `## Evidencia` y `## Progreso`
+- **THEN** termina con código 0
+- **AND** si cambia otra parte del documento, otro documento de `docs/odd/` o algo de `openspec/`, termina con código 1
+
+**CU-3.5.27.4.8 [3.5.27.4] Dato inválido: commit o nombre inexistente** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el commit indicado no existe, o el nombre no es kebab-case o no tiene su `tasks.md` o documento ODD en ese commit
+- **THEN** termina con código 2 y un mensaje de uso, sin dar el trabajo por bueno
 
 #### Casos de uso de security-layer-matrix [3.6.1]
 
@@ -5106,7 +5240,7 @@ Cuando `scripts/sincronizar-proyecto.ps1` deja bloqueado `.github/workflows/pr-c
 
 **3.5.16.20 Huella de lo instalado en el espejo**
 
-`instalar.ps1` SHALL calcular una huella de las skills, los comandos y los archivos de Antigravity que distribuye a cada máquina, a partir solo de la ruta y el contenido normalizado de sus fuentes en el repo (no del destino ni del vault), y SHALL escribirla como `instalacion: <12 caracteres hexadecimales>` en el encabezado del espejo.
+`instalar.ps1` SHALL calcular una huella de las skills, los comandos, los agentes de Claude y los archivos de Antigravity que distribuye a cada máquina, a partir solo de la ruta y el contenido normalizado de sus fuentes en el repo (no del destino ni del vault), y SHALL escribirla como `instalacion: <12 caracteres hexadecimales>` en el encabezado del espejo.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 6
@@ -5828,7 +5962,7 @@ Propósito: Permite que Claude lance al Agente, espere, verifique y relance con 
 
 **3.5.25.1 Modo autónomo opcional**
 
-Si el usuario pide el modo autónomo o corre `/opsx:apply <nombre> --auto`, Claude SHALL lanzar al Agente con `agy -p` en vez de frenar en el anuncio del handoff. Sin ese pedido, el handoff SHALL seguir igual. El modo vale para un change con sus artefactos completos y para un ODD aprobado. Claude NO SHALL escribir código en ningún caso.
+Si el usuario pide el modo autónomo o corre `/opsx:apply <nombre> --auto`, Claude SHALL lanzar al constructor en vez de frenar en el anuncio del handoff. Sin ese pedido, el handoff SHALL seguir igual. El modo vale para un change con sus artefactos completos y para un ODD aprobado. La sesión arquitecta NO SHALL escribir código en ningún caso.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 3
@@ -5837,7 +5971,7 @@ Si el usuario pide el modo autónomo o corre `/opsx:apply <nombre> --auto`, Clau
 
 **3.5.25.2 Controles antes de lanzar al Agente**
 
-Antes de lanzar, Claude SHALL comprobar que `agy` está instalado, que la rama actual es la del change u ODD y que no hay cambios sin commitear. Si algo falla, SHALL anunciar el handoff manual con el motivo y NO SHALL lanzar al Agente. Mientras el Agente trabaja, Claude NO SHALL cambiar de rama ni editar archivos del repo.
+Antes de lanzar, Claude SHALL comprobar que el constructor elegido está disponible (`agy` instalado, o el agente `constructor` en la sesión de Claude), que la rama actual es la del change u ODD y que no hay cambios sin commitear. Si algo falla, SHALL anunciar el handoff manual con el motivo y NO SHALL lanzar al Agente. Mientras el Agente trabaja, Claude NO SHALL cambiar de rama ni editar archivos del repo.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 2
@@ -5846,10 +5980,10 @@ Antes de lanzar, Claude SHALL comprobar que `agy` está instalado, que la rama a
 
 **3.5.25.3 Verify después del Agente**
 
-Al terminar `agy`, Claude SHALL decidir con el código de salida, `tasks.md`, los commits de la rama y la nota de `apply\` del vault, no con el mensaje del Agente. Si terminó con código 0, SHALL seguir con `/branch-pr` y `/opsx:verify <nombre>` (o `/odd:verify <nombre>`).
+Al terminar el constructor, Claude SHALL correr `scripts/revisar-constructor.ps1` y decidir con su resultado, el código de salida de `agy` o el estado del subagente, `tasks.md`, los commits de la rama y la nota de `apply\` del vault, no con el mensaje del Agente. Si terminó bien y la revisión dio código 0, SHALL seguir con `/branch-pr` y `/opsx:verify <nombre>` (o `/odd:verify <nombre>`).
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 2
+- Escenarios: 3
 - Origen: `openspec/specs/autonomous-handoff/spec.md`
 - Issue: #108
 
@@ -5864,7 +5998,7 @@ Si el verify da observaciones que el Agente puede corregir, Claude SHALL sumar l
 
 **3.5.25.5 Cuándo frena el modo autónomo**
 
-Claude SHALL frenar y avisar al usuario si `agy` termina con un código distinto de 0, si el Agente pregunta algo o informa un bloqueo, si queda una tarea `(lo corre el usuario)`, si corregir exige cambiar el alcance o una spec, o si se alcanza el tope de reintentos. NO SHALL mergear sin la aprobación explícita del usuario.
+Claude SHALL frenar y avisar al usuario si `agy` termina con un código distinto de 0, si el subagente falla o se corta, si la revisión del constructor no da código 0, si el Agente pregunta algo o informa un bloqueo, si queda una tarea `(lo corre el usuario)`, si corregir exige cambiar el alcance o una spec, o si se alcanza el tope de reintentos. NO SHALL mergear sin la aprobación explícita del usuario.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 3
@@ -5873,12 +6007,30 @@ Claude SHALL frenar y avisar al usuario si `agy` termina con un código distinto
 
 **3.5.25.6 Modo autónomo documentado**
 
-`.claude/CLAUDE.md` SHALL decir que el modo autónomo existe, que es opcional, que tiene un tope de 2 reintentos y que el merge lo aprueba el usuario, y SHALL remitir a la skill `openspec-apply-change` para los pasos. `README.md` y `docs/modo-de-uso.md` SHALL decir cómo pedirlo.
+`.claude/CLAUDE.md` SHALL decir que el modo autónomo existe, que es opcional, que tiene un tope de 2 reintentos y que el merge lo aprueba el usuario, y SHALL remitir a la skill `openspec-apply-change` para los pasos. `README.md` y `docs/modo-de-uso.md` SHALL decir cómo pedirlo y cómo elegir el constructor y el modelo.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 1
 - Origen: `openspec/specs/autonomous-handoff/spec.md`
 - Issue: #108
+
+**3.5.25.7 Elección del constructor y del modelo**
+
+El modo autónomo SHALL aceptar `--con agy|claude` y `--modelo <modelo>`, o el mismo pedido en la conversación, para un change y para un ODD. Sin `--con` SHALL usar `agy`. Sin `--modelo` SHALL usar el modelo configurado en `agy`, o Sonnet en Claude. Los reintentos SHALL usar el mismo constructor y modelo. Al lanzar, Claude SHALL decir cuáles usa.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/autonomous-handoff/spec.md`
+- Issue: #121
+
+**3.5.25.8 Sin reemplazo automático del constructor**
+
+Si el constructor o el modelo pedido no está disponible, Claude SHALL avisar con el motivo y anunciar el handoff manual. NO SHALL lanzar otro constructor ni otro modelo en su lugar sin que el usuario lo pida.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/autonomous-handoff/spec.md`
+- Issue: #121
 
 #### 3.5.26 vault-context
 
@@ -5921,6 +6073,48 @@ Al terminar de contrastar la evidencia, `/opsx:verify` SHALL revisar que la nota
 - Escenarios: 2
 - Origen: `openspec/specs/vault-context/spec.md`
 - Issue: #113
+
+#### 3.5.27 constructor-role
+
+Clasificación: Funcional (heurística de palabras clave).
+
+Propósito: Define el rol constructor con un contrato que puede cumplir cualquier IA, lo fija al lanzarla mediante un agente con nombre y controla con git que lo haya respetado.
+
+**3.5.27.1 Contrato del constructor**
+
+El contrato del rol constructor SHALL vivir en un solo archivo de `templates/fuente/fragmentos/` y SHALL decir qué recibe, qué puede tocar, qué tiene prohibido y qué entrega. NO SHALL asignar el rol a una IA en particular. SHALL decir que ese rol prevalece sobre las reglas que asignan a Claude el rol de arquitecto.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 4
+- Origen: `openspec/specs/constructor-role/spec.md`
+- Issue: #121
+
+**3.5.27.2 Agente constructor generado**
+
+`scripts/generar-plantillas.ps1` SHALL generar desde una sola fuente el agente `constructor` para Claude (`.claude/agents/constructor.md`) y para Antigravity (`templates/antigravity/agents/constructor.md`), con el mismo cuerpo: el contrato, las 8 reglas de ejecución y el handoff ODD. `-Comprobar` SHALL fallar si alguno difiere de la fuente.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/constructor-role/spec.md`
+- Issue: #121
+
+**3.5.27.3 Instalación del agente constructor**
+
+`scripts/instalar.ps1` SHALL instalar el agente en `<Destino>/.claude/agents/constructor.md` y, solo si existe `<Destino>/.gemini`, en `<Destino>/.gemini/config/agents/constructor.md`, con el manifiesto, la tabla, la protección de cambios locales y `-Comprobar` que ya usan los demás archivos.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/constructor-role/spec.md`
+- Issue: #121
+
+**3.5.27.4 Revisión de lo que tocó el constructor**
+
+`scripts/revisar-constructor.ps1` SHALL comparar con git el commit previo al lanzamiento con el estado actual. SHALL terminar con código 0 solo si el constructor commiteó en la misma rama y no se salió de su rol; si no, SHALL terminar con código 1 y nombrar cada motivo. NO SHALL modificar el repo.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 8
+- Origen: `openspec/specs/constructor-role/spec.md`
+- Issue: #121
 
 ### 3.6 Requisitos No Funcionales
 
@@ -6618,12 +6812,18 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.25.2.2 | Cambios sin commitear | 3.5.25.2 |
 | CU-3.5.25.3.1 | El Agente termina bien | 3.5.25.3 |
 | CU-3.5.25.3.2 | El Agente dice que terminó sin dejar evidencia | 3.5.25.3 |
+| CU-3.5.25.3.3 | El constructor se salió de su rol | 3.5.25.3 |
 | CU-3.5.25.4.1 | Desvío corregible | 3.5.25.4 |
 | CU-3.5.25.4.2 | Tope alcanzado | 3.5.25.4 |
 | CU-3.5.25.5.1 | Tarea del usuario pendiente | 3.5.25.5 |
 | CU-3.5.25.5.2 | agy cortado por tiempo | 3.5.25.5 |
 | CU-3.5.25.5.3 | Verify aprobado | 3.5.25.5 |
 | CU-3.5.25.6.1 | Reglas y guías | 3.5.25.6 |
+| CU-3.5.25.7.1 | agy con otro modelo | 3.5.25.7 |
+| CU-3.5.25.7.2 | Claude como constructor | 3.5.25.7 |
+| CU-3.5.25.7.3 | Claude con otro modelo | 3.5.25.7 |
+| CU-3.5.25.8.1 | Agente constructor sin instalar | 3.5.25.8 |
+| CU-3.5.25.8.2 | Dato inválido: constructor o modelo desconocido | 3.5.25.8 |
 | CU-3.5.26.1.1 | Inicio de sesión | 3.5.26.1 |
 | CU-3.5.26.1.2 | Otra máquina | 3.5.26.1 |
 | CU-3.5.26.2.1 | Cierre número cuatro | 3.5.26.2 |
@@ -6632,6 +6832,24 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.26.3.2 | Copia del mismo día | 3.5.26.3 |
 | CU-3.5.26.4.1 | Nota limpia | 3.5.26.4 |
 | CU-3.5.26.4.2 | Nota con un dato sensible | 3.5.26.4 |
+| CU-3.5.27.1.1 | Partes del contrato | 3.5.27.1 |
+| CU-3.5.27.1.2 | Prohibiciones del rol | 3.5.27.1 |
+| CU-3.5.27.1.3 | Entrega commiteada | 3.5.27.1 |
+| CU-3.5.27.1.4 | Tarea fuera del rol | 3.5.27.1 |
+| CU-3.5.27.2.1 | Mismo cuerpo en los dos agentes | 3.5.27.2 |
+| CU-3.5.27.2.2 | Edición a mano detectada | 3.5.27.2 |
+| CU-3.5.27.2.3 | Herramientas de cada agente | 3.5.27.2 |
+| CU-3.5.27.3.1 | Máquina con Antigravity | 3.5.27.3 |
+| CU-3.5.27.3.2 | Máquina sin Antigravity | 3.5.27.3 |
+| CU-3.5.27.3.3 | Agente propio con el mismo nombre | 3.5.27.3 |
+| CU-3.5.27.4.1 | Trabajo dentro del rol | 3.5.27.4 |
+| CU-3.5.27.4.2 | Cambió una spec o el diseño | 3.5.27.4 |
+| CU-3.5.27.4.3 | Cambió el texto de una tarea | 3.5.27.4 |
+| CU-3.5.27.4.4 | Config pedida por una tarea | 3.5.27.4 |
+| CU-3.5.27.4.5 | Sin commits o con cambios sueltos | 3.5.27.4 |
+| CU-3.5.27.4.6 | Historia reescrita u otra rama | 3.5.27.4 |
+| CU-3.5.27.4.7 | Documento ODD | 3.5.27.4 |
+| CU-3.5.27.4.8 | Dato inválido: commit o nombre inexistente | 3.5.27.4 |
 | CU-3.6.1.1.1 | Matriz presente en el CLAUDE.md global | 3.6.1.1 (no funcional) |
 | CU-3.6.1.1.2 | Proyecto con sesiones en la base | 3.6.1.1 (no funcional) |
 | CU-3.6.1.2.1 | Claude lee el tipo de proyecto antes de crear artefactos | 3.6.1.2 (no funcional) |
@@ -6651,7 +6869,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 890 | 94,7 % |
+| Specs formales | 921 | 94,9 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 5,3 % |
+| Entrevista guiada | 50 | 5,1 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

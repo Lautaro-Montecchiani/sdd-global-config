@@ -115,7 +115,7 @@ ODD: <criterios evaluados y por qué ninguno se cumple>
 7. **Anuncio de handoff:**
    Anunciar al usuario:
    "Ejecutá en el Agente: `/odd-apply <nombre>`."
-   Si el usuario pidió el modo autónomo, en lugar de frenar seguí la sección `## Modo autónomo` de la skill `openspec-apply-change` con `/odd-apply <nombre>`.
+   Si el usuario pidió el modo autónomo (con `--con agy|claude` y `--modelo <modelo>` opcionales), en lugar de frenar seguí la sección `## Modo autónomo` de la skill `openspec-apply-change` con `/odd-apply <nombre>`.
 
 8. **Atención a avisos del Agente:**
    - **Falta en el alcance:** Si el Agente avisa "falta en el alcance" porque necesita tocar un archivo que no está en "Archivos permitidos" y no se cumple ningún criterio de K1 a K10 (por ejemplo, un test o un dato de prueba): sumar el archivo a "Archivos permitidos", anotar el motivo en `## Progreso` del documento ODD y pedirle al Agente que continúe. El documento permanece en `estado: abierto` y no se escala a SDD.

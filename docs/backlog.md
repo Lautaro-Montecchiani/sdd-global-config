@@ -15,7 +15,9 @@ Generado el 30/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 | Issue | Título | Tipo |
 |---|---|---|
 | [#58](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/58) | [deuda] el CI de los proyectos no detecta reglas del Agente atrasadas ni editadas a mano y no controla la presencia de la línea Issue: en el proposal | deuda |
-| [#113](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/113) | [deuda] Tope de líneas en context.md y notas de apply versionadas en el vault | deuda |
+| [#121](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/121) | [feat] Elegir constructor y modelo en el modo autónomo | feature |
+| [#122](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/122) | [feat] agy como arquitecto del workflow | feature |
+| [#124](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/124) | [feat] Correr las tareas del usuario cuando lo pide y adjuntar evidencia | feature |
 
 ## Prioridad baja
 
@@ -32,4 +34,4 @@ Generado el 30/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 
 Ninguno.
 
-Total: 9 issues abiertos.
+Total: 11 issues abiertos.

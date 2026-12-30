@@ -133,6 +133,25 @@ if (Test-Path $commandsDir) {
     }
 }
 
+# .claude/agents/ (*.md)
+$agentsDir = Join-Path $repoRoot ".claude/agents"
+if (Test-Path $agentsDir) {
+    $agentFiles = Get-ChildItem -Path $agentsDir -Filter "*.md" -Recurse -File
+    foreach ($af in $agentFiles) {
+        $sub = $af.FullName.Substring($agentsDir.Length).TrimStart("\", "/")
+        $txtAgent = Normalizar-Texto (Get-Content -Path $af.FullName -Raw -Encoding UTF8)
+        $items.Add(@{
+            RutaRepoRel = (".claude/agents/$sub" -replace "\\", "/")
+            RutaDestRel = (".claude/agents/$sub" -replace "\\", "/")
+            FuentePath = $af.FullName
+            DestinoPath = Join-Path $Destino (".claude/agents/$sub" -replace "/", "\")
+            EsGemini = $false
+            ContenidoEsperado = $txtAgent
+            EsArchivoCarga = $false
+        })
+    }
+}
+
 # templates/antigravity/GEMINI.md (solo si existe <Destino>/.gemini)
 $geminiDestDir = Join-Path $Destino ".gemini"
 $geminiPlantilla = Join-Path $repoRoot "templates/antigravity/GEMINI.md"
@@ -160,6 +179,21 @@ if ((Test-Path $geminiDestDir) -and (Test-Path $oddApplyPlantilla)) {
         DestinoPath = Join-Path $Destino (".gemini/skills/odd-apply/SKILL.md" -replace "/", "\")
         EsGemini = $false
         ContenidoEsperado = $txtOddApply
+        EsArchivoCarga = $false
+    })
+}
+
+# templates/antigravity/agents/constructor.md (solo si existe <Destino>/.gemini)
+$agyAgentPlantilla = Join-Path $repoRoot "templates/antigravity/agents/constructor.md"
+if ((Test-Path $geminiDestDir) -and (Test-Path $agyAgentPlantilla)) {
+    $txtAgyAgent = Normalizar-Texto (Get-Content -Path $agyAgentPlantilla -Raw -Encoding UTF8)
+    $items.Add(@{
+        RutaRepoRel = "templates/antigravity/agents/constructor.md"
+        RutaDestRel = ".gemini/config/agents/constructor.md"
+        FuentePath = $agyAgentPlantilla
+        DestinoPath = Join-Path $Destino (".gemini/config/agents/constructor.md" -replace "/", "\")
+        EsGemini = $false
+        ContenidoEsperado = $txtAgyAgent
         EsArchivoCarga = $false
     })
 }
@@ -516,7 +550,7 @@ if ($manifiestoPrevio -and $manifiestoPrevio.archivos) {
 }
 
 # Chequear cambios sin commitear en repo
-$rutasRepo = @(".claude/CLAUDE.md", "skills", ".claude/commands", "templates/antigravity/GEMINI.md", "templates/antigravity/statusline.bat", "templates/antigravity/statusline_new.ps1")
+$rutasRepo = @(".claude/CLAUDE.md", "skills", ".claude/commands", ".claude/agents", "templates/antigravity/GEMINI.md", "templates/antigravity/agents/constructor.md", "templates/antigravity/statusline.bat", "templates/antigravity/statusline_new.ps1")
 $cambiosRepo = git -C $repoRoot status --porcelain -- $rutasRepo 2>$null
 if ($cambiosRepo) {
     Write-Host "Aviso: El repositorio tiene cambios sin commitear en las rutas instaladas."

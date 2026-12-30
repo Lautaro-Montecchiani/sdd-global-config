@@ -52,6 +52,16 @@ $mapeoComandosAgente = @(
         Comando = "odd-apply"
         Encabezado = "copilot.md"
         Destino = "templates/copilot/prompts/odd-apply.prompt.md"
+    },
+    @{
+        Comando = "constructor"
+        Encabezado = "claude.md"
+        Destino = ".claude/agents/constructor.md"
+    },
+    @{
+        Comando = "constructor"
+        Encabezado = "antigravity.md"
+        Destino = "templates/antigravity/agents/constructor.md"
     }
 )
 

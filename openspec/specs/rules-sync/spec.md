@@ -395,10 +395,10 @@ Cuando `scripts/sincronizar-proyecto.ps1` deja bloqueado `.github/workflows/pr-c
 - **THEN** tiene el procedimiento con `-Aviso`, `-Simular`, `-Agentes` con los agentes que el proyecto ya usa, el control de cambios sin commitear y que el script no commitea
 
 ### Requirement: Huella de lo instalado en el espejo
-`instalar.ps1` SHALL calcular una huella de las skills, los comandos y los archivos de Antigravity que distribuye a cada máquina, a partir solo de la ruta y el contenido normalizado de sus fuentes en el repo (no del destino ni del vault), y SHALL escribirla como `instalacion: <12 caracteres hexadecimales>` en el encabezado del espejo.
+`instalar.ps1` SHALL calcular una huella de las skills, los comandos, los agentes de Claude y los archivos de Antigravity que distribuye a cada máquina, a partir solo de la ruta y el contenido normalizado de sus fuentes en el repo (no del destino ni del vault), y SHALL escribirla como `instalacion: <12 caracteres hexadecimales>` en el encabezado del espejo.
 
 #### Scenario: Fuentes de la huella
-- **WHEN** cambia el contenido de un archivo de `skills/`, de un `.md` de `.claude/commands/` o de `templates/antigravity/GEMINI.md`, `templates/antigravity/skills/odd-apply/SKILL.md`, `templates/antigravity/statusline.bat` o `templates/antigravity/statusline_new.ps1`
+- **WHEN** cambia el contenido de un archivo de `skills/`, de un `.md` de `.claude/commands/` o de `.claude/agents/`, o de `templates/antigravity/GEMINI.md`, `templates/antigravity/skills/odd-apply/SKILL.md`, `templates/antigravity/agents/constructor.md`, `templates/antigravity/statusline.bat` o `templates/antigravity/statusline_new.ps1`
 - **THEN** la huella cambia
 - **AND** un cambio en `.claude/statusline.sh` o en `.claude/CLAUDE.md` no cambia la huella
 

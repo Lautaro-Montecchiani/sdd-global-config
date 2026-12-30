@@ -11,6 +11,8 @@ rectangle "vault-context" {
   usecase "CU-3.5.26.3.2 Copia del mismo día" as UC_3_5_26_3_2
   usecase "CU-3.5.26.4.1 Nota limpia" as UC_3_5_26_4_1
   usecase "CU-3.5.26.4.2 Nota con un dato sensible" as UC_3_5_26_4_2
+  usecase "CU-3.5.26.4.3 Captura limpia" as UC_3_5_26_4_3
+  usecase "CU-3.5.26.4.4 Captura con un dato sensible" as UC_3_5_26_4_4
 }
 A1 --> UC_3_5_26_1_1
 A1 --> UC_3_5_26_1_2
@@ -20,4 +22,6 @@ A1 --> UC_3_5_26_3_1
 A1 --> UC_3_5_26_3_2
 A1 --> UC_3_5_26_4_1
 A1 --> UC_3_5_26_4_2
+A1 --> UC_3_5_26_4_3
+A1 --> UC_3_5_26_4_4
 @enduml

@@ -207,6 +207,7 @@ Antes de cualquier cambio, creás un issue con el template. Queda en `status:nee
 Lee `context.md` del vault para recuperar contexto previo. Luego crea los artefactos en `openspec/changes/nombre-del-change/`:
 - `proposal.md` — qué se hace y por qué
 - `design.md` — cómo se hace, con sección `## Security Layer` y `## Test Plan` por escenario
+  Los escenarios del Test Plan se verifican en tres niveles: `auto` (test automatizado, ej. un endpoint o cálculo), `manual (agente)` (prueba en entorno local con `(verificación en entorno local)`, ej. levantar el servidor local y probar un filtro en el navegador) y `manual (usuario)` (prueba con `(lo corre el usuario)`, ej. abrir un enlace `tel:` en un celular real o usar credenciales propias).
 - `specs/*.md` — contratos técnicos detallados
 - `tasks.md` — lista de tareas con archivos exactos a tocar, con las de tests primero (caracterización antes de tocar código viejo, luego escenarios)
 

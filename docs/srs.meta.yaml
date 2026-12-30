@@ -87,6 +87,11 @@ ids:
       El verify lee el resumen del apply desde el vault: "3.5.8.12"
       Marca de tareas del usuario en el propose: "3.5.8.13"
       Control de tareas del usuario en el verify: "3.5.8.14"
+      Niveles de verificación manual: "3.5.8.15"
+      Casos que corre el usuario: "3.5.8.16"
+      Límites de las pruebas del Agente: "3.5.8.17"
+      El verify controla las pruebas del Agente: "3.5.8.18"
+      Pruebas del Agente en ODD: "3.5.8.19"
   spec-purpose:
     cap_id: "3.5.9"
     reqs:
@@ -101,6 +106,7 @@ ids:
       Handoff ODD en las plantillas de reglas: "3.5.10.4"
       Comando odd-apply para el Agente: "3.5.10.5"
       Regla 1 con tareas del usuario: "3.5.10.6"
+      Regla 1 con pruebas en entorno local: "3.5.10.7"
   project-architecture:
     cap_id: "3.5.11"
     reqs:
@@ -231,6 +237,7 @@ ids:
       Security Layer en cada design.md: "3.6.1.3"
       Rol de Claude en apply: "3.6.1.4"
       Controles para datos personales: "3.6.1.5"
+      Controles de infraestructura y contenedores: "3.6.1.6"
   agent-status-line:
     cap_id: "3.5.21"
     reqs:
@@ -366,3 +373,10 @@ issues:
   "3.5.25.4": 108
   "3.5.25.5": 108
   "3.5.25.6": 108
+  "3.5.10.7": 111
+  "3.5.8.15": 111
+  "3.5.8.16": 111
+  "3.5.8.17": 111
+  "3.5.8.18": 111
+  "3.5.8.19": 111
+  "3.6.1.6": 112

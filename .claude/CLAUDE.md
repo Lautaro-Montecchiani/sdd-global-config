@@ -161,7 +161,7 @@ Este flujo **reemplaza** al flujo manual de `specs/` y al patrón bash legacy (p
 ### Reglas de ejecución del Agente
 Aplican a cualquier agente constructor (Antigravity, Copilot, Codex, Cursor u otro), no solo a uno. Están redactadas para el Agente. El bloque de abajo se genera desde `templates/fuente/fragmentos/reglas-ejecucion.md` con `scripts/generar-plantillas.ps1` y no se edita a mano:
 <!-- inicio: reglas-ejecucion -->
-1. **Evidencia antes de `[x]`:** marcá una tarea con test solo si pegás en el resumen del apply la salida del test en rojo (antes del cambio) y en verde (después). Una tarea manual se marca solo con evidencia (salida de consola o captura). Sin evidencia, la tarea queda `[ ]` y avisás. Una tarea manual que dice que la corre el usuario, o que necesita una sesión real (por ejemplo, abrir Claude Code o probar en otro proyecto), no se simula ni se marca: queda `[ ]` y en el resumen le pedís al usuario que la corra. Esas tareas llevan la marca `(lo corre el usuario)` en `tasks.md`: aunque el usuario te pida correrla, queda `[ ]`; si corriste algo, lo pegás en el resumen como "evidencia para que confirme el usuario".
+1. **Evidencia antes de `[x]`:** marcá una tarea con test solo si pegás en el resumen del apply la salida del test en rojo (antes del cambio) y en verde (después). Una tarea manual se marca solo con evidencia (salida de consola o captura). Sin evidencia, la tarea queda `[ ]` y avisás. Una tarea manual que dice que la corre el usuario, o que necesita una sesión real (por ejemplo, abrir Claude Code o probar en otro proyecto), no se simula ni se marca: queda `[ ]` y en el resumen le pedís al usuario que la corra. Esas tareas llevan la marca `(lo corre el usuario)` en `tasks.md`: aunque el usuario te pida correrla, queda `[ ]`; si corriste algo, lo pegás en el resumen como "evidencia para que confirme el usuario". Las tareas con la marca `(verificación en entorno local)` sí las corrés vos: levantá lo necesario en tu máquina, pegá en el resumen los pasos, el entorno (dirección local y base usada, sin credenciales) y la salida o la ruta de la captura, y marcá `[x]`. Nunca las corras contra producción, una base compartida o remota ni datos personales reales, y no envíes ni publiques nada fuera de la máquina: si la prueba lo exige, si no podés confirmar adónde apunta la configuración o si falta una herramienta, queda `[ ]` con el motivo.
 2. **Test primero = falla primero:** si la tarea dice "test primero", corré el test contra el código actual antes de tocar la implementación: tiene que fallar. Si pasa de entrada, el test está mal: frená y avisá.
 3. **No debilitar tests:** no borres ni aflojes asserts, no conviertas fallas en `skip`, no captures `AssertionError`. Un `skip` solo vale por falta de entorno (`ImportError`, sin conexión), con el motivo escrito.
 4. **No inventar:** selectores, rutas, endpoints, nombres de campos y APIs externas salen del `design.md` del change o de lo que confirme el usuario. Si falta algo, frená y preguntá; nunca escribas "resuelto" sin haberlo verificado. Las librerías y servicios nuevos salen de `## Stack` de `openspec/config.yaml` o del `design.md`; si necesitás uno que no está en ninguno, frená y preguntá.
@@ -237,13 +237,13 @@ Distribución a agentes no-Claude: `templates/comun/AGENTS.md` (estándar multi-
 Antes de crear cualquier artefacto (`proposal.md`, `design.md`, `specs/*.md`), leer el campo `project_type` en `openspec/config.yaml` del proyecto activo. Aplicar los requisitos mínimos correspondientes. Todo `design.md` DEBE incluir una sección `## Security Layer` con los controles aplicables al change.
 
 ### `frontend`
-- JWT: almacenar en httpOnly cookie (nunca localStorage), validar expiración, implementar refresh token
+- Sesiones / Tokens: cookie `HttpOnly`, `Secure` y `SameSite` (nunca localStorage), con expiración definida
 - CSP: Content-Security-Policy header configurado
 - XSS: sanitizar todo input del usuario antes de renderizar en el DOM
 - CSRF: token anti-CSRF en formularios con estado
 
 ### `backend-api`
-- JWT: middleware de validación en cada endpoint protegido
+- Sesiones / Tokens: validar en el servidor en cada endpoint protegido, con expiración y revocación o rotación. Vale para tokens firmados (JWT) y para sesiones guardadas en la base
 - Rate limiting: respuesta 429 con Retry-After header
 - Auth/Authz: 401 para no autenticados, 403 para no autorizados
 - Validación de inputs: jsonschema o equivalente en todos los endpoints
@@ -263,6 +263,13 @@ Antes de crear cualquier artefacto (`proposal.md`, `design.md`, `specs/*.md`), l
 ### `tooling` / `config`
 - Los artefactos modificados son instrucciones para IA — verificar que no expongan secrets ni paths absolutos sensibles
 - Cambios al CLAUDE.md global o skills → commit separado con descripción del impacto
+
+### Infraestructura y contenedores (cualquier tipo de proyecto)
+- Bases de datos y servicios internos sin `ports:` públicos; si hace falta acceso desde el equipo, solo en `127.0.0.1` y para desarrollo. Docker publica en toda la red y saltea `ufw`.
+- Secretos de producción obligatorios y sin valor por defecto: `${VAR:?mensaje}` en lugar de `${VAR:-valor}`.
+- Procesos con usuario no root (`USER` en el `Dockerfile`).
+- `.env` local apuntando a servicios locales; las credenciales de entornos compartidos o remotos van en otro archivo o se piden de forma explícita.
+Se aplica cuando el change toca un `Dockerfile`, un `compose*.yml`, `docker/`, un proxy o la configuración de deploy.
 
 ### Datos personales (cualquier tipo de proyecto)
 - No loguear datos personales (ni en logs, ni en errores, ni en salidas de consola).

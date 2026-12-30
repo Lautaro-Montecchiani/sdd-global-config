@@ -26,6 +26,7 @@ rectangle "agent-templates" {
   usecase "CU-3.5.10.6.1 Regla en la fuente y en lo generado" as UC_3_5_10_6_1
   usecase "CU-3.5.10.6.2 Pedido del usuario" as UC_3_5_10_6_2
   usecase "CU-3.5.10.6.3 Plantillas regeneradas" as UC_3_5_10_6_3
+  usecase "CU-3.5.10.7.1 Regla en la fuente y en lo generado" as UC_3_5_10_7_1
 }
 A1 --> UC_3_5_10_1_1
 A1 --> UC_3_5_10_1_2
@@ -49,4 +50,5 @@ A1 --> UC_3_5_10_5_4
 A1 --> UC_3_5_10_6_1
 A1 --> UC_3_5_10_6_2
 A1 --> UC_3_5_10_6_3
+A1 --> UC_3_5_10_7_1
 @enduml

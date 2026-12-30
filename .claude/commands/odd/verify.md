@@ -17,7 +17,7 @@ Evaluar el diff contra la rama principal (`main` o `master`) según la siguiente
 | Control | Falla si | Severidad |
 |---|---|---|
 | Checklist | Alguna tarea sin `[x]` o con `[x]` sin evidencia en `## Evidencia` | CRITICAL |
-| Criterios de aceptación | Algún CA sin la evidencia esperada o con evidencia que no lo demuestra | CRITICAL |
+| Criterios de aceptación | Algún CA sin la evidencia esperada o con evidencia que no lo demuestra, o con la marca `(verificación en entorno local)` sin los pasos, el entorno y la salida o captura | CRITICAL |
 | Alcance | El diff contra la rama principal toca archivos fuera de "Archivos permitidos" (el documento `docs/odd/<nombre>.md`, `openspec/changes/odd-<nombre>/`, `openspec/changes/archive/` y la spec declarada siempre están permitidos; y si existe el change mínimo, también se permiten `docs/srs.md`, `docs/srs.meta.yaml` y `docs/diagramas/`) | CRITICAL |
 | Validación de spec | Si existe `openspec/changes/odd-<nombre>/`: `openspec validate odd-<nombre> --strict` falla | CRITICAL |
 | Delta de spec | El delta de spec contiene secciones distintas de `## MODIFIED Requirements` (ej. `ADDED`, `REMOVED` o `RENAMED`) o toca más de una capability | CRITICAL "escalar a SDD" por K1 |

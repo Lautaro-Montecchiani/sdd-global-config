@@ -167,7 +167,7 @@ Aplican a cualquier agente constructor (Antigravity, Copilot, Codex, Cursor u ot
 4. **No inventar:** selectores, rutas, endpoints, nombres de campos y APIs externas salen del `design.md` del change o de lo que confirme el usuario. Si falta algo, frená y preguntá; nunca escribas "resuelto" sin haberlo verificado. Las librerías y servicios nuevos salen de `## Stack` de `openspec/config.yaml` o del `design.md`; si necesitás uno que no está en ninguno, frená y preguntá.
 5. **Commits separados:** el commit de código no incluye archivos de `openspec/`; los artefactos de spec van en un commit aparte. Usá solo los tipos `feat`, `fix`, `chore`, `refactor`, `docs` y `test`. No cambies la cuenta activa de `gh` (`gh auth switch`): si un push o un PR falla por permisos, frená y avisá. Todo archivo nuevo o modificado va en UTF-8 sin BOM y conserva sus finales de línea: `pr-check.yml` controla el BOM en cada PR.
 6. **Sin comentarios de razonamiento:** nada de monólogo en el código ("wait...", "I will...", dudas). Solo comentarios que expliquen el código.
-7. **Resumen final con evidencia:** al terminar el apply, listá las tareas marcadas, cada una con su evidencia (salida del test en rojo y en verde, o salida de consola o captura para tareas manuales), y las que quedaron abiertas con el motivo. Además de incluir este resumen en el output del chat, guardá una copia completa en el vault: `$env:OBSIDIAN_VAULT\projects\<proyecto>\apply\AAAA-MM-DD-<change>.md`, con `<proyecto>` = nombre de la carpeta del repo. La copia lleva frontmatter con `project`, `change`, `date` y la rama con su commit (`git log --oneline -3`), sección `## Tareas marcadas` con cada ID y su evidencia, y sección `## Tareas abiertas` con el motivo. Salidas sensibles, credenciales o datos personales se reemplazan por `<DATO OMITIDO>`. Solo escribí el archivo: NO hagas commit ni push de él (la carpeta está en el `.gitignore` del vault). Si el apply se repite el mismo día, agregá una sección al final en vez de sobrescribirlo. Si el vault no existe en la máquina, anotalo en el resumen del chat y continuá. Claude contrasta cada `[x]` con el diff y con esta evidencia en `/opsx:verify`. En un handoff ODD, pegá la evidencia en `## Evidencia` del documento ODD y no escribas la nota `apply\` del vault.
+7. **Resumen final con evidencia:** al terminar el apply, listá las tareas marcadas, cada una con su evidencia (salida del test en rojo y en verde, o salida de consola o captura para tareas manuales), y las que quedaron abiertas con el motivo. Además de incluir este resumen en el output del chat, guardá una copia completa en el vault: `$env:OBSIDIAN_VAULT\projects\<proyecto>\apply\AAAA-MM-DD-<change>.md`, con `<proyecto>` = nombre de la carpeta del repo. La copia lleva frontmatter con `project`, `change`, `date` y la rama con su commit (`git log --oneline -3`), sección `## Tareas marcadas` con cada ID y su evidencia, y sección `## Tareas abiertas` con el motivo. Salidas sensibles, credenciales o datos personales se reemplazan por `<DATO OMITIDO>`. Solo escribí el archivo: NO hagas commit ni push de él: Claude lo revisa y lo sube en el verify. Si el apply se repite el mismo día, agregá una sección al final en vez de sobrescribirlo. Si el vault no existe en la máquina, anotalo en el resumen del chat y continuá. Claude contrasta cada `[x]` con el diff y con esta evidencia en `/opsx:verify`. En un handoff ODD, pegá la evidencia en `## Evidencia` del documento ODD y no escribas la nota `apply\` del vault.
 8. **Respetar la arquitectura:** los archivos nuevos van en la carpeta que indica el `design.md`, dentro de las declaradas en `## Arquitectura` de `openspec/config.yaml`. No crees carpetas fuera de las declaradas (sí subcarpetas de una declarada) ni agregues imports que una carpeta tiene prohibidos (`no importa:`). Si necesitás una carpeta que el design no prevé, frená y preguntá. Si generás desde una plantilla o un scaffolder, listá en el resumen del apply los archivos de ejemplo que trae y borrá los que el design no pide. Si el proyecto no declara `## Arquitectura`, seguí el design y avisalo en el resumen. Si el `design.md` trae `## Recomendación de arquitectura`, aplicá sus pautas para el Agente aunque el verify no pueda controlarlas.
 <!-- fin: reglas-ejecucion -->
 
@@ -185,9 +185,9 @@ Distribución a agentes no-Claude: `templates/comun/AGENTS.md` (estándar multi-
 3. Consultar vault de Obsidian si existe contexto histórico del proyecto:
    - Resolver vault: `$vault = $env:OBSIDIAN_VAULT`. Si no está definida, avisar y continuar sin vault (no asumir una ruta por defecto).
    - `$projectName = Split-Path (Get-Location) -Leaf`
-   - Si `$vault\projects\$projectName\_index.md` existe → leerlo
+   - Si `$vault\projects\$projectName\context.md` existe → leerlo
    - Si `$vault\projects\$projectName\arquitectura.md` existe → leerlo (resumen de nivel, atributos de calidad, ADRs y deuda técnica prioritaria)
-   - Leer las últimas 3 notas archivadas en esa carpeta para recuperar contexto sin re-explicación
+   - Las notas de `decisions\` y `archive\` se abren solo si `context.md` las enlaza y la tarea las necesita
    - Comprobar las reglas: `pwsh $env:SDD_CONFIG_REPO\scripts\instalar.ps1 -Comprobar`. Si termina con error, avisar al usuario qué archivo difiere y pedirle `git pull` en el repo y `pwsh $env:SDD_CONFIG_REPO\scripts\instalar.ps1`. Si el espejo figura `repo atrasado`, otra máquina instaló reglas, skills o comandos nuevos (el espejo lleva la huella `instalacion:` de lo instalado). No corregir las copias a mano ni correr `git pull` o `instalar.ps1` por cuenta propia.
    - Comprobar el proyecto: si la carpeta actual no es `sdd-global-config` y tiene alguno de `AGENTS.md`, `.github/copilot-instructions.md`, `.github/prompts/odd-apply.prompt.md`, `.cursor/rules/sdd-workflow.mdc`, `.cursor/commands/odd-apply.md` o `.github/workflows/pr-check.yml`, correr `pwsh $env:SDD_CONFIG_REPO\scripts\sincronizar-proyecto.ps1 -Proyecto . -Aviso`. Si termina con código distinto de 0, mostrar la línea al usuario. No sincronizar ni editar esos archivos por cuenta propia. Si `$env:SDD_CONFIG_REPO` no está definida, avisar que no se pudo controlar el proyecto y continuar.
    - Comprobar el tablero: correr `pwsh $env:SDD_CONFIG_REPO\scripts\tablero.ps1 -Comprobar`. Si termina con 1, mostrar la línea al usuario: el permiso lo da el usuario con `!` en el prompt, porque se confirma en el navegador. No intentar darlo por cuenta propia. Si `$env:SDD_CONFIG_REPO` no está definida, saltear.
@@ -385,7 +385,7 @@ El vault es un repo git privado (`sdd-vault` en GitHub) compartido entre máquin
 
 | Comando | Lee | Escribe |
 |---|---|---|
-| Inicio de sesión | `context.md` + `arquitectura.md` (si existe) + últimas 3 notas de `archive\` | — |
+| Inicio de sesión | `context.md` + `arquitectura.md` (si existe); notas de `decisions\` y `archive\` solo si `context.md` las enlaza y hacen falta | — |
 | `/opsx:explore` | `context.md` + `arquitectura.md` (si existe) | — |
 | `/opsx:propose` | `context.md` + `arquitectura.md` (si existe) | `decisions\YYYY-MM-DD-{change}.md` + actualiza `context.md` |
 | `/opsx:apply` | `decisions\{change}.md` | actualiza `context.md` con progreso (el Agente escribe `apply\AAAA-MM-DD-{change}.md`) |
@@ -413,7 +413,7 @@ $vault\
       _index.md                     ← índice con links a todos los changes
       context.md                    ← estado actual del proyecto (actualizado en cada operación)
       arquitectura.md               ← resumen de arquitectura (nivel, calidad, ADRs, deuda)
-      apply\                        ← resúmenes del apply del Agente (local, no versionada por git)
+      apply\                        ← resúmenes del apply del Agente (local hasta que el verify sube la nota)
         AAAA-MM-DD-{change}.md
       decisions\
         YYYY-MM-DD-{change}.md      ← creada al propose
@@ -442,6 +442,12 @@ Las reglas globales se editan solo en el repo `sdd-global-config`, en `.claude/C
 
 ### Formato de context.md
 
+- **Límite:** máximo 80 líneas y 8 KB. Las skills que lo escriben reemplazan el contenido anterior en lugar de anteponer texto.
+- **`## Estado actual`:** describe solo lo vigente, sin encadenar estados anteriores con `Antes:`.
+- **`## Decisiones recientes`:** los últimos 3 cierres, uno por línea con el enlace a su nota (`[[archive/...]]`). Al agregar un cuarto cierre, se quita el más viejo (que sigue en `archive\` y en `_index.md`).
+- **`## Contexto activo`:** pendientes y avisos vigentes para el próximo trabajo.
+- **Acortar sin perder información:** si el `context.md` que se va a escribir (o el existente) supera 80 líneas u 8 KB, copiarlo entero a `archive\AAAA-MM-DD-contexto-anterior.md` (si ya existe con la fecha del día, agregar al final sin sobrescribirla), agregar el enlace en `_index.md`, y recién después escribir el nuevo `context.md` dentro del límite conservando los pendientes y avisos vigentes.
+
 ```markdown
 ---
 project: {proyecto}
@@ -455,10 +461,10 @@ updated: YYYY-MM-DD
 {nombre y fecha del último change archivado}
 
 ## Decisiones recientes
-{puntos clave de los últimos 2-3 changes}
+- [[archive/AAAA-MM-DD-{change}]] — {resumen en una línea}
 
 ## Contexto activo
-{información relevante para el próximo trabajo}
+{pendientes y avisos vigentes}
 ```
 
 ### Comandos PowerShell

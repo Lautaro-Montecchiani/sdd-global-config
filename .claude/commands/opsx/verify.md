@@ -98,6 +98,7 @@ Verify that an implementation matches the change artifacts (specs, tasks, design
      - If the vault exists but the summary file is absent, report CRITICAL "sin resumen del apply" and recommend asking the Agent for the copy or providing the evidence.
      - For each `[x]` in `tasks.md`, verify it has evidence in the summary file and backing in the diff against the main branch. Report CRITICAL for any `[x]` without evidence ("tarea sin evidencia" with its ID) or without backing in the diff (unless the user provides the evidence by another means, which is noted and accepted).
      - In the final report, cite the path of the summary file (`projects/<proyecto>/apply/AAAA-MM-DD-<change>.md`) and state that evidence was contrasted; do NOT paste the contents of the summary.
+     - **Review and stage the apply note**: inspect `projects/<proyecto>/apply/AAAA-MM-DD-<change>.md` for credentials (using the Integration Gate credential patterns) and personal data. If clean, stage only that note with `git -C $vault add -f "projects/<proyecto>/apply/<nota>"` (keeping `projects/*/apply/` in `.gitignore` and without adding any other `apply/` note). If it contains a credential or personal data, do NOT stage or upload it: replace the sensitive value with `<DATO OMITIDO>` and warn in the report without showing the value.
    - **Integration Gate Verification (Puerta de integración)**:
      Evaluate the two integration gate questions:
      1. **Dato inesperado**:
@@ -175,7 +176,7 @@ Verify that an implementation matches the change artifacts (specs, tasks, design
 
    Resolve the vault (`$env:OBSIDIAN_VAULT`) and the project name (current folder name). If the vault does not exist, skip silently and note it in the output.
 
-   Otherwise read `$vault\projects\<project>\context.md` (if it exists) and rewrite it in the standard format (frontmatter `project` + `updated`; sections `## Estado actual`, `## Último change`, `## Decisiones recientes`, `## Contexto activo`) using the Write tool. Update `Estado actual` with the verify result (approved / critical issues found, with the scorecard), and keep the rest of the existing useful context. Then sync the vault: `git -C $vault add -A`, commit `chore: <project> — verify <change-name>` and push. If the push fails (no network, wrong GitHub account), continue and warn.
+   Otherwise read `$vault\projects\<project>\context.md` (if it exists) and rewrite it following `### Formato de context.md` and the limit (80 líneas / 8 KB; if it exceeds the limit, copy it whole to `archive\AAAA-MM-DD-contexto-anterior.md` and link it in `_index.md` first) in `.claude/CLAUDE.md`. Update `Estado actual` with the verify result (approved / critical issues found, with the scorecard), without chaining `Antes:`, and keep pending notices in `Contexto activo`. Then sync the vault: `git -C $vault add -A`, commit `chore: <project> — verify <change-name>` and push. If the push fails (no network, wrong GitHub account), continue and warn.
 
    Verify only reports: it never merges, archives or edits code.
 
@@ -276,6 +277,7 @@ Verify that an implementation matches the change artifacts (specs, tasks, design
      - If the vault exists but the summary file is absent, report CRITICAL "sin resumen del apply" and recommend asking the Agent for the copy or providing the evidence.
      - For each `[x]` in `tasks.md`, verify it has evidence in the summary file and backing in the diff against the main branch. Report CRITICAL for any `[x]` without evidence ("tarea sin evidencia" with its ID) or without backing in the diff (unless the user provides the evidence by another means, which is noted and accepted).
      - In the final report, cite the path of the summary file (`projects/<proyecto>/apply/AAAA-MM-DD-<change>.md`) and state that evidence was contrasted; do NOT paste the contents of the summary.
+     - **Review and stage the apply note**: inspect `projects/<proyecto>/apply/AAAA-MM-DD-<change>.md` for credentials (using the Integration Gate credential patterns) and personal data. If clean, stage only that note with `git -C $vault add -f "projects/<proyecto>/apply/<nota>"` (keeping `projects/*/apply/` in `.gitignore` and without adding any other `apply/` note). If it contains a credential or personal data, do NOT stage or upload it: replace the sensitive value with `<DATO OMITIDO>` and warn in the report without showing the value.
 
    - **Integration Gate Verification (Puerta de integración)**:
      Evaluate the two integration gate questions:

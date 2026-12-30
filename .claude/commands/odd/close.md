@@ -58,10 +58,11 @@ SRS: <"regenerado en el branch", "postergado" o "sin cambios de spec">
    Si el diff del ODD modificó `docs/arquitectura/vision.md`, reescribir `$vault\projects\$p\arquitectura.md` con el mismo formato y las mismas fuentes que el archive SDD: frontmatter (`project`, `updated`) y las secciones `## Nivel` (`nivel` de `## Arquitectura` de `openspec/config.yaml`, o "sin evaluar"), `## Atributos de calidad` (ítems de `## Calidad`, o "sin declarar"), `## Decisiones vigentes` (número y título de los ADRs con `Estado: aceptada` en `docs/adr/`, o "ninguna") y `## Deuda prioritaria` (hasta 3 ítems de `## Hoja de ruta` de `docs/arquitectura/vision.md`, primero los `alta`, o "ninguna"), seguidas de la línea `Documento completo: docs/arquitectura/vision.md en el repo`. Sin código, credenciales ni datos personales. Si no se modificó la visión, conservar `arquitectura.md` sin cambios.
 
 5. **Actualización de `context.md`:**
-   En `$vault\projects\$p\context.md`:
-   - `## Estado actual`: "sin change activo" (o el change que continúe activo).
+   En `$vault\projects\$p\context.md`, reescribir siguiendo `### Formato de context.md` y el límite (80 líneas / 8 KB; si lo supera, copiarlo entero a `archive\AAAA-MM-DD-contexto-anterior.md` y enlazarlo en `_index.md` antes de acortarlo) de `.claude/CLAUDE.md`:
+   - `## Estado actual`: "sin change activo" (o el change que continúe activo), sin encadenar `Antes:`.
    - `## Último change`: "ODD `<nombre>` (AAAA-MM-DD)".
-   - `## Decisiones recientes`: registrar entrada únicamente si el ODD documentó una decisión relevante.
+   - `## Decisiones recientes`: últimos 3 cierres, uno por línea con el enlace a su nota (`[[archive/AAAA-MM-DD-odd-<nombre>]]`).
+   - `## Contexto activo`: pendientes y avisos vigentes.
 
 5b. **Métricas de flujo:**
    Recalcular las métricas de flujo del tablero:

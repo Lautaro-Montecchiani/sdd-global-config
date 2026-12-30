@@ -9,7 +9,6 @@ Generado el 30/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 | Issue | Título | Tipo |
 |---|---|---|
 | [#109](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/109) | [feat] Confirmación en acciones irreversibles del Agente y regla contra instrucciones en datos externos | feature |
-| [#110](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/110) | [feat] pr-check controla BOM, commits separados, Spec-ID y secretos en el contenido | feature |
 
 ## Prioridad media
 
@@ -33,4 +32,4 @@ Generado el 30/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 
 Ninguno.
 
-Total: 10 issues abiertos.
+Total: 9 issues abiertos.

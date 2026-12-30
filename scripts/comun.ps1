@@ -241,9 +241,22 @@ function Obtener-HuellaInstalacion {
         }
     }
 
+    $dirAgents = "$repo/.claude/agents"
+    if (Test-Path $dirAgents) {
+        $archivosAgents = Get-ChildItem -Path $dirAgents -Filter "*.md" -Recurse -File
+        foreach ($f in $archivosAgents) {
+            $fNorm = ($f.FullName -replace "\\", "/")
+            $rel = $fNorm.Substring($repo.Length + 1)
+            $txt = Get-Content -Path $f.FullName -Raw -Encoding UTF8
+            $hash = Obtener-HashNormalizado $txt
+            [void]$entradas.Add([PSCustomObject]@{ Ruta = $rel; Hash = $hash })
+        }
+    }
+
     $fijos = @(
         "templates/antigravity/GEMINI.md",
         "templates/antigravity/skills/odd-apply/SKILL.md",
+        "templates/antigravity/agents/constructor.md",
         "templates/antigravity/statusline.bat",
         "templates/antigravity/statusline_new.ps1"
     )

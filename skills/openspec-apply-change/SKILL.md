@@ -120,14 +120,20 @@ Cuando termine: `/opsx:verify <change-name>` aquí en Claude.
 
 ## Modo autónomo
 
-1. **Cuándo:** el usuario lo pidió en la conversación o usó `--auto`. Si no, handoff manual.
-2. **Controles:** `agy --version` responde; la rama es `change/<nombre>` u `odd/<nombre>`; `git status --porcelain` está vacío. Si algo falla, handoff manual con el motivo.
-3. **Lanzar**, en segundo plano y desde la carpeta del repo (no desde un worktree: la nota de `apply\` usa el nombre de la carpeta):
-   - SDD: `agy -p "/openspec-apply-change <nombre>" --mode accept-edits --output-format json --print-timeout 60m`
-   - ODD: `agy -p "/odd-apply <nombre>" --mode accept-edits --output-format json --print-timeout 60m`
+1. **Cuándo y opciones:** el usuario lo pidió en la conversación o usó `--auto`. Si no, handoff manual. Acepta `--con agy|claude` (por defecto `agy`) y `--modelo <modelo>` (por defecto el configurado en `agy`, o `sonnet` en Claude), o el mismo pedido en la conversación. Al lanzar, decí en una línea qué constructor y modelo se usan.
+2. **Controles:** verificá que el constructor elegido esté disponible (`agy --version` responde y conoce `--agent constructor`, o el subagente `constructor` está instalado en Claude), que `SDD_CONFIG_REPO` esté definida, que la rama es `change/<nombre>` u `odd/<nombre>` y que `git status --porcelain` está vacío.
+   - Si falta el agente `constructor`, pedí correr `scripts/instalar.ps1` y reiniciar la sesión, anunciá el handoff manual y no lances sin el agente (nunca lances `agy` sin `--agent constructor`).
+   - Si `--con` o `--modelo` es desconocido, informá los valores válidos (`--con agy|claude`; en Claude `haiku`, `sonnet`, `opus`, `fable`; en `agy` los de tu instalación), no lanza otro constructor ni modelo en su lugar sin pedido del usuario, y anunciá el handoff manual.
+   - Si algo más falla, anunciá el handoff manual con el motivo.
+3. **Lanzar**, en segundo plano y desde la carpeta del repo (no desde un worktree: la nota de `apply\` usa el nombre de la carpeta). Antes de lanzar (y en cada reintento después de commitear correcciones), guardá el commit actual con `git rev-parse HEAD`:
+   - `agy`:
+     - SDD: `agy -p "/openspec-apply-change <nombre>" --mode accept-edits --output-format json --print-timeout 60m --agent constructor` (sumar `--model <modelo>` solo si se pidió).
+     - ODD: `agy -p "/odd-apply <nombre>" --mode accept-edits --output-format json --print-timeout 60m --agent constructor` (sumar `--model <modelo>` solo si se pidió).
+   - `claude`: lanzá la herramienta `Agent` con `subagent_type: constructor` en segundo plano, pasando `model` solo si se pidió (`haiku`, `sonnet`, `opus` o `fable`). El encargo nombra el change u ODD, la rama y la carpeta del repo, y remite al contrato del constructor; no le pidas usar `openspec-apply-change`, que en Claude solo anuncia el handoff.
    Mientras corre, Claude no cambia de rama ni edita el repo.
-4. **Al terminar:** mirar el código de salida, los commits nuevos, las tareas de `tasks.md` y la nota de `apply\`. En ODD, la evidencia está en el documento. Lo que diga el mensaje no alcanza.
-5. **Verificar:** `/branch-pr` si todavía no hay PR, y `/opsx:verify <nombre>` o `/odd:verify <nombre>`.
+4. **Al terminar:** corré `pwsh -NoProfile -File "$env:SDD_CONFIG_REPO\scripts\revisar-constructor.ps1" -Desde <commit> -Nombre <nombre>` (sumar `-Odd` en ODD) antes de `/branch-pr`. Mirá también el código de salida de `agy` o el estado del subagente, los commits nuevos, las tareas de `tasks.md` y la nota de `apply\`. En ODD, la evidencia está en el documento. Lo que diga el mensaje no alcanza.
+   - Si la revisión da distinto de 0, si `SDD_CONFIG_REPO` no está definida, o si el subagente falla o se corta, frena antes de `/branch-pr` sin abrir PR ni correr verify y avisa al usuario con los motivos, sin revertir nada.
+5. **Verificar:** si la revisión dio 0 y hay commits y evidencia, `/branch-pr` si todavía no hay PR, y `/opsx:verify <nombre>` o `/odd:verify <nombre>`. En los reintentos (máximo 2) usá el mismo constructor y modelo.
 6. **Corregir:** si hay observaciones que el Agente puede resolver, sumar `## Corrección del verify <n>` con sus tareas en `tasks.md` (en ODD, en `## Checklist`), commitear solo esos artefactos y volver al paso 2. Máximo 2 reintentos.
 7. **Frenar y avisar** si pasa algo de esta lista:
    - código distinto de 0 (3 es corte por tiempo);

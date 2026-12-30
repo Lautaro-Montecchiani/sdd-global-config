@@ -35,7 +35,7 @@ Probar "S02 Control de tareas del usuario en el verify / Tarea del usuario marca
         $txt = Get-Content -Path $f -Raw -Encoding UTF8
         $matches = [regex]::Matches($txt, '-\s+\*\*Tareas del usuario\*\*')
         Afirmar ($matches.Count -eq 2) "$f debe contener exactamente dos veces la viñeta '- **Tareas del usuario**' (paso 6 y Task Completion). Encontradas: $($matches.Count)"
-        Afirmar ($txt -match [regex]::Escape('¿Corriste vos <ID> y la evidencia es tuya?')) "$f debe contener la pregunta de confirmación"
+        Afirmar ($txt -match [regex]::Escape('¿Confirmás <ID>?')) "$f debe contener la pregunta de confirmación"
         Afirmar ($txt -match [regex]::Escape('"Sí, la corrí yo"')) "$f debe contener la opción 'Sí, la corrí yo'"
     }
 }
@@ -109,7 +109,7 @@ Probar "S08 Regla 1 con tareas del usuario / Pedido del usuario" {
     $lineaRegla1 = ($txt -split '\r?\n') | Where-Object { $_ -match '^\s*1\.\s+.*Evidencia antes de' } | Select-Object -First 1
     Afirmar ($null -ne $lineaRegla1) ('No se encontro la regla 1 en ' + $fuenteReglas)
 
-    Afirmar ($lineaRegla1 -match [regex]::Escape('aunque el usuario te pida correrla, queda `[ ]`')) 'La regla 1 en la fuente debe contener: aunque el usuario te pida correrla, queda `[ ]`'
+    Afirmar ($lineaRegla1 -match [regex]::Escape('Queda `[ ]` igual: se marca recién cuando el usuario confirma')) 'La regla 1 en la fuente debe contener: Queda `[ ]` igual: se marca recién cuando el usuario confirma'
     Afirmar ($lineaRegla1 -match [regex]::Escape('evidencia para que confirme el usuario')) 'La regla 1 en la fuente debe contener: evidencia para que confirme el usuario'
 }
 

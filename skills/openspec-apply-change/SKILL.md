@@ -127,19 +127,19 @@ Cuando termine: `/opsx:verify <change-name>` aquí en Claude.
    - Si algo más falla, anunciá el handoff manual con el motivo.
 3. **Lanzar**, en segundo plano y desde la carpeta del repo (no desde un worktree: la nota de `apply\` usa el nombre de la carpeta). Antes de lanzar (y en cada reintento después de commitear correcciones), guardá el commit actual con `git rev-parse HEAD`:
    - `agy`:
-     - SDD: `agy -p "/openspec-apply-change <nombre>" --mode accept-edits --output-format json --print-timeout 60m --agent constructor` (sumar `--model <modelo>` solo si se pidió).
+     - SDD: `agy -p "/openspec-apply-change <nombre>" --mode accept-edits --output-format json --print-timeout 60m --agent constructor` (sumar `--model <modelo>` solo si se pidió; si el usuario pidió correr también sus tareas, agregar los IDs al encargo después del nombre: `agy -p "/openspec-apply-change <nombre>. El usuario pidió correr también sus tareas: <IDs>" …`).
      - ODD: `agy -p "/odd-apply <nombre>" --mode accept-edits --output-format json --print-timeout 60m --agent constructor` (sumar `--model <modelo>` solo si se pidió).
-   - `claude`: lanzá la herramienta `Agent` con `subagent_type: constructor` en segundo plano, pasando `model` solo si se pidió (`haiku`, `sonnet`, `opus` o `fable`). El encargo nombra el change u ODD, la rama y la carpeta del repo, y remite al contrato del constructor; no le pidas usar `openspec-apply-change`, que en Claude solo anuncia el handoff.
+   - `claude`: lanzá la herramienta `Agent` con `subagent_type: constructor` en segundo plano, pasando `model` solo si se pidió (`haiku`, `sonnet`, `opus` o `fable`). El encargo nombra el change u ODD, la rama y la carpeta del repo, y remite al contrato del constructor (si el usuario pidió correr también sus tareas, agregá `El usuario pidió correr también sus tareas: <IDs>`); no le pidas usar `openspec-apply-change`, que en Claude solo anuncia el handoff.
    Mientras corre, Claude no cambia de rama ni edita el repo.
 4. **Al terminar:** corré `pwsh -NoProfile -File "$env:SDD_CONFIG_REPO\scripts\revisar-constructor.ps1" -Desde <commit> -Nombre <nombre>` (sumar `-Odd` en ODD) antes de `/branch-pr`. Mirá también el código de salida de `agy` o el estado del subagente, los commits nuevos, las tareas de `tasks.md` y la nota de `apply\`. En ODD, la evidencia está en el documento. Lo que diga el mensaje no alcanza.
    - Si la revisión da distinto de 0, si `SDD_CONFIG_REPO` no está definida, o si el subagente falla o se corta, frena antes de `/branch-pr` sin abrir PR ni correr verify y avisa al usuario con los motivos, sin revertir nada.
-5. **Verificar:** si la revisión dio 0 y hay commits y evidencia, `/branch-pr` si todavía no hay PR, y `/opsx:verify <nombre>` o `/odd:verify <nombre>`. En los reintentos (máximo 2) usá el mismo constructor y modelo.
+5. **Verificar:** si la revisión dio 0 y hay commits y evidencia, `/branch-pr` si todavía no hay PR, y `/opsx:verify <nombre>` o `/odd:verify <nombre>`. Lo que el constructor no pudo correr de las tareas pedidas por el usuario (por ejemplo, una prueba que necesita otra sesión de Claude), lo corre Claude en el verify. Si lo único pendiente son tareas pedidas que ya tienen evidencia, Claude termina el verify y pide juntas la confirmación y la aprobación del merge. En los reintentos (máximo 2) usá el mismo constructor y modelo.
 6. **Corregir:** si hay observaciones que el Agente puede resolver, sumar `## Corrección del verify <n>` con sus tareas en `tasks.md` (en ODD, en `## Checklist`), commitear solo esos artefactos y volver al paso 2. Máximo 2 reintentos.
 7. **Frenar y avisar** si pasa algo de esta lista:
    - código distinto de 0 (3 es corte por tiempo);
    - el Agente pregunta algo o informa un bloqueo;
    - no hay commits o falta la evidencia;
-   - queda una tarea `(lo corre el usuario)`;
+   - queda una tarea `(lo corre el usuario)` que el usuario no pidió correr;
    - la corrección exige cambiar el alcance o una spec;
    - se usaron los 2 reintentos.
 8. **Merge:** nunca sin la aprobación explícita del usuario.

@@ -2,23 +2,20 @@
 
 # Backlog — sdd-global-config
 
-Generado el 29/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
+Generado el 30/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
 
 ## Prioridad alta
 
 | Issue | Título | Tipo |
 |---|---|---|
-| [#108](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/108) | [feat] Claude lanza al Agente y verifica en bucle, con tope de reintentos | feature |
 | [#109](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/109) | [feat] Confirmación en acciones irreversibles del Agente y regla contra instrucciones en datos externos | feature |
 | [#110](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/110) | [feat] pr-check controla BOM, commits separados, Spec-ID y secretos en el contenido | feature |
-| [#111](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/111) | [feat] Tres niveles de verificación en el Test Plan: auto, agente y usuario | feature |
 
 ## Prioridad media
 
 | Issue | Título | Tipo |
 |---|---|---|
 | [#58](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/58) | [deuda] el CI de los proyectos no detecta reglas del Agente atrasadas ni editadas a mano y no controla la presencia de la línea Issue: en el proposal | deuda |
-| [#112](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/112) | [feat] Capa de seguridad: sesiones sin asumir JWT y controles de contenedores | feature |
 | [#113](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/113) | [deuda] Tope de líneas en context.md y notas de apply versionadas en el vault | deuda |
 
 ## Prioridad baja
@@ -36,4 +33,4 @@ Generado el 29/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 
 Ninguno.
 
-Total: 13 issues abiertos.
+Total: 10 issues abiertos.

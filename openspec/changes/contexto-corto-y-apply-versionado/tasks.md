@@ -20,4 +20,4 @@
 ## 4. Cierre
 
 - [x] 4.1 Correr C01, C02, C03 y el archivo nuevo en verde; después la suite completa una vez, `pwsh -NoProfile -File tests/ejecutar.ps1`, y pegar el resumen sin fallas
-- [ ] 4.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: verificar que el cambio aplica en un proyecto de prueba, acortando el `context.md` de `sdd-global-config` con las reglas nuevas; la copia queda en `archive\`, el archivo queda dentro del límite y la nota de `apply\` de este change queda subida
+- [x] 4.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: verificar que el cambio aplica en un proyecto de prueba, acortando el `context.md` de `sdd-global-config` con las reglas nuevas; la copia queda en `archive\`, el archivo queda dentro del límite y la nota de `apply\` de este change queda subida

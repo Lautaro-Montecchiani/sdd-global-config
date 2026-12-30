@@ -95,15 +95,15 @@ Las guías SHALL describir cómo sumar Cursor a un proyecto que ya usa OpenSpec 
 - **AND** no existe la carpeta `.claude/` creada por el proceso
 
 ### Requirement: El vault documenta la carpeta de resúmenes del apply
-Las guías SHALL describir la carpeta `projects/<proyecto>/apply/` del vault (dónde el Agente deja la copia del resumen del apply) e indicar que `projects/*/apply/` está en el `.gitignore` del vault, por lo que no se sube a git y el verify solo se corre en la máquina del apply. El `CLAUDE.md` global SHALL incluir `apply/` en la estructura del vault.
+Las guías SHALL describir la carpeta `projects/<proyecto>/apply/` del vault (dónde el Agente deja la copia del resumen del apply) e indicar que `projects/*/apply/` está en el `.gitignore` del vault y que el verify sube solo la nota del change, después de revisarla. El `CLAUDE.md` global SHALL incluir `apply/` en la estructura del vault.
 
 #### Scenario: Carpeta documentada
 - **WHEN** se leen `README.md`, `docs/workflow.md` y `docs/modo-de-uso.md`
-- **THEN** mencionan `projects/<proyecto>/apply/` y su exclusión de git
+- **THEN** mencionan `projects/<proyecto>/apply/` y que el verify sube solo la nota revisada del change
 
 #### Scenario: Estructura del vault en el CLAUDE.md
 - **WHEN** se lee la estructura del vault del `CLAUDE.md` global
-- **THEN** incluye `apply\` bajo cada proyecto, marcada como local y no versionada
+- **THEN** incluye `apply\` bajo cada proyecto, marcada como local hasta que el verify sube la nota
 
 ### Requirement: Actualizar OpenSpec en un proyecto existente
 Las guías SHALL describir cómo actualizar un proyecto que ya usa OpenSpec: ejecutar `openspec update`, revisar con `git status` y `git diff` lo que cambió y commitearlo aparte. Si el proyecto tenía `.agent/`, las guías SHALL indicar que `openspec update` crea `.agents/` y deja `.agent/` cuando sus archivos difieren, y que se compara y elimina `.agent/` en un commit aparte desde la rama principal.

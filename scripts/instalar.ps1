@@ -198,6 +198,22 @@ if ((Test-Path $geminiDestDir) -and (Test-Path $agyAgentPlantilla)) {
     })
 }
 
+# templates/grok/agents/constructor.md (solo si existe <Destino>/.grok)
+$grokDestDir = Join-Path $Destino ".grok"
+$grokAgentPlantilla = Join-Path $repoRoot "templates/grok/agents/constructor.md"
+if ((Test-Path $grokDestDir) -and (Test-Path $grokAgentPlantilla)) {
+    $txtGrokAgent = Normalizar-Texto (Get-Content -Path $grokAgentPlantilla -Raw -Encoding UTF8)
+    $items.Add(@{
+        RutaRepoRel = "templates/grok/agents/constructor.md"
+        RutaDestRel = ".grok/agents/constructor.md"
+        FuentePath = $grokAgentPlantilla
+        DestinoPath = Join-Path $Destino (".grok/agents/constructor.md" -replace "/", "\")
+        EsGemini = $false
+        ContenidoEsperado = $txtGrokAgent
+        EsArchivoCarga = $false
+    })
+}
+
 # templates/antigravity/statusline.bat y statusline_new.ps1 (solo si existe <Destino>/.gemini/antigravity-cli)
 $agyCliDir = Join-Path $Destino ".gemini/antigravity-cli"
 $batPlantilla = Join-Path $repoRoot "templates/antigravity/statusline.bat"
@@ -550,7 +566,7 @@ if ($manifiestoPrevio -and $manifiestoPrevio.archivos) {
 }
 
 # Chequear cambios sin commitear en repo
-$rutasRepo = @(".claude/CLAUDE.md", "skills", ".claude/commands", ".claude/agents", "templates/antigravity/GEMINI.md", "templates/antigravity/agents/constructor.md", "templates/antigravity/statusline.bat", "templates/antigravity/statusline_new.ps1")
+$rutasRepo = @(".claude/CLAUDE.md", "skills", ".claude/commands", ".claude/agents", "templates/antigravity/GEMINI.md", "templates/antigravity/agents/constructor.md", "templates/grok/agents/constructor.md", "templates/antigravity/statusline.bat", "templates/antigravity/statusline_new.ps1")
 $cambiosRepo = git -C $repoRoot status --porcelain -- $rutasRepo 2>$null
 if ($cambiosRepo) {
     Write-Host "Aviso: El repositorio tiene cambios sin commitear en las rutas instaladas."

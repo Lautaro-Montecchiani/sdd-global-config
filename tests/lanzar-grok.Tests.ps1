@@ -37,7 +37,16 @@ Set-Content -Path '$($marcaLlamado -replace "'","''")' -Value 'SI' -Encoding UTF
 }
 `$datos | ConvertTo-Json -Depth 5 | Set-Content -Path '$($registroArgs -replace "'","''")' -Encoding UTF8
 if ('$Modo' -eq 'dormir') {
-    `$sub = Start-Process -FilePath 'pwsh' -ArgumentList '-NoProfile','-Command','Start-Sleep -Seconds 30' -PassThru -WindowStyle Hidden
+    `$psiHijo = [System.Diagnostics.ProcessStartInfo]::new()
+    `$psiHijo.FileName = 'pwsh'
+    `$psiHijo.ArgumentList.Add('-NoProfile')
+    `$psiHijo.ArgumentList.Add('-Command')
+    `$psiHijo.ArgumentList.Add('Start-Sleep -Seconds 30')
+    `$psiHijo.UseShellExecute = `$false
+    `$psiHijo.CreateNoWindow = `$true
+    `$psiHijo.RedirectStandardOutput = `$true
+    `$psiHijo.RedirectStandardError = `$true
+    `$sub = [System.Diagnostics.Process]::Start(`$psiHijo)
     Set-Content -Path '$($pidHijo -replace "'","''")' -Value `$sub.Id -Encoding UTF8
     Start-Sleep -Seconds 30
 }
@@ -76,9 +85,12 @@ function Ejecutar-LanzarGrok {
         $psi.EnvironmentVariables["GROK_HOME"] = $GrokHome
     }
     $proc = [System.Diagnostics.Process]::Start($psi)
-    $stdout = $proc.StandardOutput.ReadToEnd()
-    $stderr = $proc.StandardError.ReadToEnd()
+    $outTask = $proc.StandardOutput.ReadToEndAsync()
+    $errTask = $proc.StandardError.ReadToEndAsync()
     $proc.WaitForExit()
+    $null = [System.Threading.Tasks.Task]::WaitAll(@($outTask, $errTask), 1000)
+    $stdout = if ($outTask.IsCompletedSuccessfully) { $outTask.Result } else { "" }
+    $stderr = if ($errTask.IsCompletedSuccessfully) { $errTask.Result } else { "" }
     return @{
         ExitCode = $proc.ExitCode
         Stdout = $stdout
@@ -251,17 +263,20 @@ Probar "S08 Lanzamiento / Corte por tiempo" {
 
         $res = Ejecutar-LanzarGrok -GrokHome $env.GrokHome -Argumentos @(
             "-Nombre", "saludo",
-            "-Minutos", "0.03",
+            "-Minutos", "0.05",
             "-Proyecto", $env.Proyecto,
             "-Grok", $falso.Script
         )
         Afirmar ($res.ExitCode -eq 3) "Corte por tiempo debe salir con 3 (obtuvo $($res.ExitCode)): $($res.Output)"
-        if (Test-Path $falso.PidHijo) {
-            $pidTxt = (Get-Content -Path $falso.PidHijo -Raw).Trim()
-            if ($pidTxt -match "^\d+$") {
-                Start-Sleep -Milliseconds 300
-                $vivo = Get-Process -Id ([int]$pidTxt) -ErrorAction SilentlyContinue
-                Afirmar ($null -eq $vivo) "El proceso hijo ($pidTxt) también debe haber terminado"
+        Afirmar (Test-Path $falso.PidHijo) "Debe haberse guardado el PID del proceso hijo ($($falso.PidHijo))"
+        $pidTxt = if (Test-Path $falso.PidHijo) { (Get-Content -Path $falso.PidHijo -Raw).Trim() } else { "" }
+        Afirmar ($pidTxt -match "^\d+$") "El archivo de PID del hijo debe tener un PID válido (obtuvo '$pidTxt')"
+        if ($pidTxt -match "^\d+$") {
+            Start-Sleep -Milliseconds 300
+            $vivo = Get-Process -Id ([int]$pidTxt) -ErrorAction SilentlyContinue
+            Afirmar ($null -eq $vivo) "El proceso hijo ($pidTxt) también debe haber terminado"
+            if ($null -ne $vivo) {
+                Stop-Process -Id ([int]$pidTxt) -Force -ErrorAction SilentlyContinue
             }
         }
     }
@@ -290,9 +305,14 @@ Probar "S10 Lanzamiento / Dato inválido: nombre o IDs mal escritos" {
         param($dir)
         Afirmar (Test-Path $scriptLanzar) "Debe existir scripts/lanzar-grok.ps1"
         $env = Preparar-ProyectoYRol -Dir $dir -Nombre "saludo"
+        $oddDir = Join-Path $env.Proyecto "docs/odd"
+        New-Item -ItemType Directory -Path $oddDir -Force | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $oddDir "saludo.md"), "# ODD saludo`n", [System.Text.UTF8Encoding]::new($false))
         $falso = Nueva-GrokFalso -Dir $dir
 
         $casos = @(
+            @("-Nombre", "Saludo", "-Proyecto", $env.Proyecto, "-Grok", $falso.Script),
+            @("-Nombre", "Saludo", "-Odd", "-Proyecto", $env.Proyecto, "-Grok", $falso.Script),
             @("-Nombre", "Saludo_Malo", "-Proyecto", $env.Proyecto, "-Grok", $falso.Script),
             @("-Nombre", "inexistente", "-Proyecto", $env.Proyecto, "-Grok", $falso.Script),
             @("-Nombre", "saludo", "-Tareas", "1.1; rm -rf", "-Proyecto", $env.Proyecto, "-Grok", $falso.Script),

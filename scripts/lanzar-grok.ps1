@@ -19,7 +19,7 @@ $repoRoot = (Resolve-Path "$PSScriptRoot/..").Path
 . "$repoRoot/scripts/comun.ps1"
 
 # 1. Validar parámetros (código 2)
-if ($Nombre -notmatch "^[a-z0-9]+(-[a-z0-9]+)*$") {
+if ($Nombre -cnotmatch "^[a-z0-9]+(-[a-z0-9]+)*$") {
     [Console]::Error.WriteLine("Uso: -Nombre debe estar en kebab-case: $Nombre")
     exit 2
 }
@@ -178,9 +178,9 @@ if (-not $proc.WaitForExit($timeoutMs)) {
         # El proceso puede haber terminado justo antes del Kill
     }
     $proc.WaitForExit()
-    [System.Threading.Tasks.Task]::WaitAll(@($outTask, $errTask))
-    if ($outTask.Result) { [Console]::Out.Write($outTask.Result) }
-    if ($errTask.Result) { [Console]::Error.Write($errTask.Result) }
+    $null = [System.Threading.Tasks.Task]::WaitAll(@($outTask, $errTask), 1000)
+    if ($outTask.IsCompletedSuccessfully -and $outTask.Result) { [Console]::Out.Write($outTask.Result) }
+    if ($errTask.IsCompletedSuccessfully -and $errTask.Result) { [Console]::Error.Write($errTask.Result) }
     [Console]::Error.WriteLine("Corte por tiempo: grok superó el límite de $Minutos minutos.")
     exit 3
 }

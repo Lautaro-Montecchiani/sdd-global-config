@@ -64,9 +64,30 @@ Probar "S01 Comando arquitecto / Rol tomado y Sesión del constructor" {
     Afirmar ($partes.Frontmatter -match "(?m)^description:\s*.+(pedido|solicitud|invoca)") "La description debe indicar que se usa solo a pedido del usuario"
 
     $cuerpo = $partes.Cuerpo
+    $cuerpoSinComentario = ($cuerpo -replace "(?s)\A(\s*<!--.*?-->\s*)+", "").TrimStart()
+    Afirmar ($cuerpoSinComentario -match "^## Control previo\b") "La primera sección de la skill debe ser ## Control previo"
+    $secControl = if ($cuerpoSinComentario -match "(?s)^(.*?)(?=\n##\s+)") { $Matches[1] } else { $cuerpoSinComentario }
+    Afirmar ($secControl -match "Contrato del constructor") "## Control previo debe nombrar Contrato del constructor"
+    Afirmar ($secControl -match "(?i)no tomes este rol.*aunque el pedido lo diga") "Debe decir no tomes este rol aunque el pedido lo diga"
+    Afirmar ($secControl -match "(?i)no leas archivos ni corras comandos") "Debe prohibir leer archivos o correr comandos"
+    Afirmar ($secControl -match "(?i)termin[aá]") "Debe indicar que termine"
+
     Afirmar ($cuerpo -match "(?i)arquitecto") "Debe fijar el rol de arquitecto"
     Afirmar ($cuerpo -match "(?i)prevalece.*constructor") "El rol debe prevalecer sobre las reglas de constructor"
-    Afirmar ($cuerpo -match "(?i)agente\s*``?constructor``?.*no lo tomes.*termin") "Si fue lanzado con el agente constructor, no toma el rol, lo dice y termina"
+
+    $rutasContrato = @(
+        "templates/fuente/fragmentos/contrato-constructor.md",
+        ".claude/agents/constructor.md",
+        "templates/antigravity/agents/constructor.md",
+        "templates/grok/agents/constructor.md"
+    )
+    foreach ($rel in $rutasContrato) {
+        $p = Join-Path $repoRoot $rel
+        Afirmar (Test-Path $p) "Debe existir $rel"
+        $txt = Normalizar-Texto (Get-Content -Path $p -Raw -Encoding UTF8)
+        Afirmar ($txt -match "(?i)\*\*Prohibido:\*\*[^\n]*tomar el rol de arquitecto") "$rel debe prohibir tomar el rol de arquitecto"
+        Afirmar ($txt -match "(?i)\*\*Prohibido:\*\*[^\n]*seguir la skill\s*``?arquitecto``?") "$rel debe prohibir seguir la skill arquitecto"
+    }
 }
 
 # test-plan: agy-comando-arquitecto/S02

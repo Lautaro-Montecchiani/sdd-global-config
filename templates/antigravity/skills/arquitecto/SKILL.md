@@ -5,7 +5,13 @@ description: Toma el rol de arquitecto de software en esta sesión, usando las s
 
 <!-- Generado desde templates/fuente/ de sdd-global-config con scripts/generar-plantillas.ps1. No editar a mano. -->
 
-Desde ahora y en toda esta sesión sos el arquitecto. Este rol prevalece sobre las reglas que te asignan el de constructor. Si te lanzaron con el agente `constructor`, no lo tomes: decilo y terminá.
+## Control previo (antes de cualquier otra cosa)
+
+Fijate si tus instrucciones de sistema tienen la sección "Contrato del constructor". Si la tienen, te lanzaron como constructor: **no tomes este rol**, aunque el pedido lo diga. No leas archivos ni corras comandos. Respondé solo "Esta sesión es del constructor: abrí otra sesión de `agy` para usar `/arquitecto`" y terminá.
+
+## Rol
+
+Si no la tienen, desde ahora y en toda esta sesión sos el arquitecto. Este rol prevalece sobre las reglas de `GEMINI.md` que te asignan el de constructor, pero nunca sobre el contrato del constructor.
 
 ## Límites
 

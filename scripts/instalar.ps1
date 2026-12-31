@@ -1,4 +1,4 @@
-# scripts/instalar.ps1
+﻿# scripts/instalar.ps1
 # Instala las reglas globales, skills, comandos, barra de estado, compactación y espejo del vault
 # Uso: pwsh scripts/instalar.ps1 [-Destino <ruta>] [-Vault <ruta>] [-SinVault] [-Simular] [-Forzar] [-Comprobar]
 
@@ -179,6 +179,21 @@ if ((Test-Path $geminiDestDir) -and (Test-Path $oddApplyPlantilla)) {
         DestinoPath = Join-Path $Destino (".gemini/skills/odd-apply/SKILL.md" -replace "/", "\")
         EsGemini = $false
         ContenidoEsperado = $txtOddApply
+        EsArchivoCarga = $false
+    })
+}
+
+# templates/antigravity/skills/arquitecto/SKILL.md (solo si existe <Destino>/.gemini)
+$arquitectoPlantilla = Join-Path $repoRoot "templates/antigravity/skills/arquitecto/SKILL.md"
+if ((Test-Path $geminiDestDir) -and (Test-Path $arquitectoPlantilla)) {
+    $txtArquitecto = Normalizar-Texto (Get-Content -Path $arquitectoPlantilla -Raw -Encoding UTF8)
+    $items.Add(@{
+        RutaRepoRel = "templates/antigravity/skills/arquitecto/SKILL.md"
+        RutaDestRel = ".gemini/skills/arquitecto/SKILL.md"
+        FuentePath = $arquitectoPlantilla
+        DestinoPath = Join-Path $Destino (".gemini/skills/arquitecto/SKILL.md" -replace "/", "\")
+        EsGemini = $false
+        ContenidoEsperado = $txtArquitecto
         EsArchivoCarga = $false
     })
 }
@@ -566,7 +581,7 @@ if ($manifiestoPrevio -and $manifiestoPrevio.archivos) {
 }
 
 # Chequear cambios sin commitear en repo
-$rutasRepo = @(".claude/CLAUDE.md", "skills", ".claude/commands", ".claude/agents", "templates/antigravity/GEMINI.md", "templates/antigravity/agents/constructor.md", "templates/grok/agents/constructor.md", "templates/antigravity/statusline.bat", "templates/antigravity/statusline_new.ps1")
+$rutasRepo = @(".claude/CLAUDE.md", "skills", ".claude/commands", ".claude/agents", "templates/antigravity/GEMINI.md", "templates/antigravity/skills/arquitecto/SKILL.md", "templates/antigravity/agents/constructor.md", "templates/grok/agents/constructor.md", "templates/antigravity/statusline.bat", "templates/antigravity/statusline_new.ps1")
 $cambiosRepo = git -C $repoRoot status --porcelain -- $rutasRepo 2>$null
 if ($cambiosRepo) {
     Write-Host "Aviso: El repositorio tiene cambios sin commitear en las rutas instaladas."

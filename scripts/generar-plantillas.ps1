@@ -1,4 +1,4 @@
-# scripts/generar-plantillas.ps1
+﻿# scripts/generar-plantillas.ps1
 # Genera las cuatro plantillas del Agente y los nueve comandos de Claude a partir de templates/fuente/ y skills/
 # Uso: pwsh scripts/generar-plantillas.ps1 [-Comprobar]
 
@@ -67,6 +67,11 @@ $mapeoComandosAgente = @(
         Comando = "constructor"
         Encabezado = "grok.md"
         Destino = "templates/grok/agents/constructor.md"
+    },
+    @{
+        Comando = "arquitecto"
+        Encabezado = "antigravity.md"
+        Destino = "templates/antigravity/skills/arquitecto/SKILL.md"
     }
 )
 

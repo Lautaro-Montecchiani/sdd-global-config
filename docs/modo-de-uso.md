@@ -236,6 +236,8 @@ Spec-ID: nombre-del-change
 
 **Pedir que corran tareas `(lo corre el usuario)`:** por defecto, nadie corre estas tareas sin tu pedido. Si querés delegarlas, pedile al Agente o a Claude que las corran (al lanzar `--auto`, en el apply o en el verify). Te devuelven los pasos ejecutados, el entorno, la salida, la ruta de las capturas en `apply\capturas\` si hay algo visual, qué parte no se pudo probar, quién la corrió y a pedido de quién. La tarea queda en `[ ]` y recién se marca `[x]` cuando la confirmás a mano en el verify.
 
+**Relevo de arquitecto en `agy` (`/arquitecto`):** si Claude no está disponible o se queda sin tokens, abrí una sesión nueva con `agy --model gemini-4-neon-high` y corré `/arquitecto` (solo para ver el estado y esperar, o con el pedido en la misma línea: `/arquitecto verificá el change <nombre>`). La skill toma el rol de arquitecto leyendo las skills reales de `~/.claude/skills/`, sin copiarlas y con los mismos controles. Si pedís explorar, diseñar, verificar o archivar en una sesión común de `agy` sin usar `/arquitecto`, `GEMINI.md` te lo recuerda y espera confirmación antes de seguir. Hay un solo arquitecto a la vez; cuando Claude vuelve, retoma leyendo el vault y el repo.
+
 **4. Abrir PR** (`/branch-pr`)
 
 ```

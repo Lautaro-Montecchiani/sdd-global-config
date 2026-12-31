@@ -207,6 +207,8 @@ Claude   /opsx:archive <nombre>                                                 
 
 **Tareas `(lo corre el usuario)`:** si querés delegar una tarea `(lo corre el usuario)` al Agente o a Claude, pedíselo explícitamente (al lanzar `--auto`, en el apply o durante el verify). Quien la corre devuelve los pasos ejecutados, el entorno, la salida, la ruta de las capturas en `apply\capturas\` si hay algo visual, qué no se pudo probar, quién la corrió y a pedido de quién. La tarea queda en `[ ]` hasta que la confirmás a mano en el verify.
 
+**Relevo de arquitecto en Antigravity (`/arquitecto`):** si Claude se queda sin tokens o no está disponible, podés abrir una sesión nueva de `agy --model gemini-4-neon-high` y usar `/arquitecto` (solo, para ver el estado y esperar, o con un pedido en la misma línea, por ejemplo `/arquitecto verificá el change <nombre>`). Toma el rol de arquitecto con las mismas skills de `~/.claude/skills/` y los mismos límites; si te olvidás de usarlo y pedís explorar, diseñar, verificar o archivar, `GEMINI.md` te recuerda el comando antes de usar sus skills genéricas. Hay un solo arquitecto a la vez, y cuando Claude vuelve retoma leyendo el vault y el repo.
+
 ### Flujo ODD (cambios chicos)
 
 ```

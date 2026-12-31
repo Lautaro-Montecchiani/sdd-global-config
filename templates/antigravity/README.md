@@ -9,6 +9,7 @@ Configuración por máquina para **Antigravity CLI** (`agy`).
 | Archivo | Destino | Alcance |
 |---|---|---|
 | `GEMINI.md` | `~/.gemini/GEMINI.md` | global por máquina (se instala automáticamente con `scripts/instalar.ps1` si existe `~/.gemini`) |
+| `skills/arquitecto/SKILL.md` | `~/.gemini/skills/arquitecto/SKILL.md` | global por máquina (generado; se instala con `scripts/instalar.ps1` si existe `~/.gemini`) |
 | `agents/constructor.md` | `~/.gemini/config/agents/constructor.md` | global por máquina (generado; se instala con `scripts/instalar.ps1` si existe `~/.gemini`; ruta y `tools` según [docs subagents](https://antigravity.google/docs/subagents)) |
 | `settings.json` | `~/.gemini/antigravity-cli/settings.json` | global por máquina (una sola vez; fusionar a mano si ya existe) |
 | `statusline.bat` | `~/.gemini/antigravity-cli/scratch/statusline.bat` | global por máquina (se instala con `scripts/instalar.ps1`) |

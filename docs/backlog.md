@@ -15,7 +15,6 @@ Generado el 31/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 | Issue | Título | Tipo |
 |---|---|---|
 | [#58](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/58) | [deuda] el CI de los proyectos no detecta reglas del Agente atrasadas ni editadas a mano y no controla la presencia de la línea Issue: en el proposal | deuda |
-| [#126](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/126) | [feat] Grok como constructor en el modo autónomo | feature |
 
 ## Prioridad baja
 
@@ -27,6 +26,7 @@ Generado el 31/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 | [#63](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/63) | [deuda] Barra de estado de Cursor CLI sin instalar | deuda |
 | [#114](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/114) | [feat] Comprobar que las CLIs externas siguen siendo compatibles | feature |
 | [#115](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/115) | [deuda] Rutas con / en las plantillas y limpieza de ramas al cerrar | deuda |
+| [#128](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/128) | [feat] Comando /arquitecto para que agy tome el rol de arquitecto | feature |
 
 ## Sin prioridad
 

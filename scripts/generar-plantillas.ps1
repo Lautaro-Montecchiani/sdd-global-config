@@ -67,6 +67,11 @@ $mapeoComandosAgente = @(
         Comando = "constructor"
         Encabezado = "grok.md"
         Destino = "templates/grok/agents/constructor.md"
+    },
+    @{
+        Comando = "arquitecto"
+        Encabezado = "antigravity.md"
+        Destino = "templates/antigravity/skills/arquitecto/SKILL.md"
     }
 )
 

@@ -5,7 +5,7 @@
 | Proyecto | sdd-global-config |
 | Fecha de generación | 31/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 689 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 705 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -47,6 +47,7 @@
     - [Casos de uso de autonomous-handoff [3.5.25]](#casos-de-uso-de-autonomous-handoff-3525)
     - [Casos de uso de vault-context [3.5.26]](#casos-de-uso-de-vault-context-3526)
     - [Casos de uso de constructor-role [3.5.27]](#casos-de-uso-de-constructor-role-3527)
+    - [Casos de uso de architect-relay [3.5.28]](#casos-de-uso-de-architect-relay-3528)
     - [Casos de uso de security-layer-matrix [3.6.1]](#casos-de-uso-de-security-layer-matrix-361)
   - [3.5 Requisitos Funcionales](#35-requisitos-funcionales)
     - [3.5.1 agent-cli-permissions](#351-agent-cli-permissions)
@@ -76,6 +77,7 @@
     - [3.5.25 autonomous-handoff](#3525-autonomous-handoff)
     - [3.5.26 vault-context](#3526-vault-context)
     - [3.5.27 constructor-role](#3527-constructor-role)
+    - [3.5.28 architect-relay](#3528-architect-relay)
   - [3.6 Requisitos No Funcionales](#36-requisitos-no-funcionales)
     - [3.6.1 security-layer-matrix](#361-security-layer-matrix)
   - [3.7 Matriz de Trazabilidad](#37-matriz-de-trazabilidad)
@@ -92,7 +94,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 28 capabilities vigentes en `openspec/specs/` (231 requirements y 689 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 29 capabilities vigentes en `openspec/specs/` (238 requirements y 705 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -2585,7 +2587,7 @@ Fuente: [CAP-3.5.16.puml](diagramas/CAP-3.5.16.puml)
 
 **CU-3.5.16.20.1 [3.5.16.20] Fuentes de la huella** — Actor: Claude (arquitecto de software)
 
-- **WHEN** cambia el contenido de un archivo de `skills/`, de un `.md` de `.claude/commands/` o de `.claude/agents/`, o de `templates/antigravity/GEMINI.md`, `templates/antigravity/skills/odd-apply/SKILL.md`, `templates/antigravity/agents/constructor.md`, `templates/grok/agents/constructor.md`, `templates/antigravity/statusline.bat` o `templates/antigravity/statusline_new.ps1`
+- **WHEN** cambia el contenido de un archivo de `skills/`, de un `.md` de `.claude/commands/` o de `.claude/agents/`, o de `templates/antigravity/GEMINI.md`, `templates/antigravity/skills/odd-apply/SKILL.md`, `templates/antigravity/skills/arquitecto/SKILL.md`, `templates/antigravity/agents/constructor.md`, `templates/grok/agents/constructor.md`, `templates/antigravity/statusline.bat` o `templates/antigravity/statusline_new.ps1`
 - **THEN** la huella cambia
 - **AND** un cambio en `.claude/statusline.sh` o en `.claude/CLAUDE.md` no cambia la huella
 
@@ -4109,6 +4111,91 @@ Fuente: [CAP-3.5.27.puml](diagramas/CAP-3.5.27.puml)
 
 - **WHEN** el nombre no es kebab-case, no existe su `tasks.md` o documento ODD, o los IDs de tareas tienen otros caracteres que letras, números, puntos, comas y espacios
 - **THEN** termina con código 2 sin lanzar a `grok`
+
+#### Casos de uso de architect-relay [3.5.28]
+
+![Diagrama CAP-3.5.28](diagramas/CAP-3.5.28.svg)
+Fuente: [CAP-3.5.28.puml](diagramas/CAP-3.5.28.puml)
+
+**CU-3.5.28.1.1 [3.5.28.1] Rol tomado** — Actor: Usuario del workflow
+
+- **WHEN** el usuario escribe `/arquitecto` en una sesión nueva de `agy`
+- **THEN** `agy` dice que es el arquitecto y no modifica código
+
+**CU-3.5.28.1.2 [3.5.28.1] Error encontrado en un verify** — Actor: Usuario del workflow
+
+- **WHEN** como arquitecto encuentra un defecto en el código
+- **THEN** lo informa y no lo corrige
+
+**CU-3.5.28.1.3 [3.5.28.1] Sesión del constructor** — Actor: Usuario del workflow
+
+- **WHEN** se pide `/arquitecto` en una sesión lanzada con el agente `constructor`
+- **THEN** no toma el rol, lo dice y termina
+
+**CU-3.5.28.2.1 [3.5.28.2] Pasos cubiertos** — Actor: Usuario del workflow
+
+- **WHEN** se lee la tabla de la skill `arquitecto`
+- **THEN** nombra explorar, crear un issue, diseñar, cambio chico, abrir el PR, verificar y archivar, cada uno con una skill que existe en `skills/`
+
+**CU-3.5.28.2.2 [3.5.28.2] Falta una skill** — Actor: Usuario del workflow
+
+- **WHEN** no existe el archivo de `~/.claude/skills/` para el paso pedido
+- **THEN** `agy` lo dice, pide correr `scripts/instalar.ps1` y no sigue con su skill genérica
+
+**CU-3.5.28.2.3 [3.5.28.2] Pedido de implementar** — Actor: Usuario del workflow
+
+- **WHEN** el usuario le pide implementar un change
+- **THEN** anuncia el handoff al constructor, en otra sesión, y no lo implementa
+
+**CU-3.5.28.3.1 [3.5.28.3] Sin otro pedido** — Actor: Usuario del workflow
+
+- **WHEN** el usuario escribe solo `/arquitecto`
+- **THEN** `agy` muestra el estado y espera
+
+**CU-3.5.28.3.2 [3.5.28.3] Con un pedido en la misma línea** — Actor: Usuario del workflow
+
+- **WHEN** el usuario escribe `/arquitecto verificá el change saludo`
+- **THEN** muestra el estado y sigue con el verify
+
+**CU-3.5.28.3.3 [3.5.28.3] Proyecto sin contexto en el vault** — Actor: Usuario del workflow
+
+- **WHEN** no hay vault o no existe el `context.md` del proyecto
+- **THEN** lo dice y arma el estado con git y OpenSpec, sin inventar datos
+
+**CU-3.5.28.4.1 [3.5.28.4] Cambios sin commitear al tomar el rol** — Actor: Usuario del workflow
+
+- **WHEN** `git status` muestra archivos modificados
+- **THEN** los nombra, avisa que puede haber otra sesión trabajando y espera la decisión del usuario
+
+**CU-3.5.28.5.1 [3.5.28.5] Verify sin el comando** — Actor: Usuario del workflow
+
+- **WHEN** el usuario pide verificar un change en una sesión común de `agy`
+- **THEN** `agy` sugiere `/arquitecto`, espera y no corre el verify genérico
+
+**CU-3.5.28.5.2 [3.5.28.5] Implementar sin el comando** — Actor: Usuario del workflow
+
+- **WHEN** el usuario corre `/openspec-apply-change saludo`
+- **THEN** `agy` implementa como hoy, sin el recordatorio
+
+**CU-3.5.28.6.1 [3.5.28.6] Máquina con Antigravity** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** se instala en un destino que tiene `.gemini`
+- **THEN** existe la skill, igual a la del repo, y figura en el manifiesto
+
+**CU-3.5.28.6.2 [3.5.28.6] Máquina sin Antigravity** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** se instala en un destino sin `.gemini`
+- **THEN** no se crea `.gemini`
+
+**CU-3.5.28.6.3 [3.5.28.6] Edición a mano detectada** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** se edita a mano la skill generada y se corre `-Comprobar`
+- **THEN** termina con código distinto de 0 y nombra el archivo
+
+**CU-3.5.28.7.1 [3.5.28.7] Reglas y guías** — Actor: Usuario del workflow
+
+- **WHEN** se leen `.claude/CLAUDE.md`, `README.md` y `docs/modo-de-uso.md`
+- **THEN** los tres nombran `/arquitecto` y dicen que hay un solo arquitecto a la vez
 
 #### Casos de uso de security-layer-matrix [3.6.1]
 
@@ -6271,6 +6358,75 @@ El contrato del rol constructor SHALL vivir en un solo archivo de `templates/fue
 - Origen: `openspec/specs/constructor-role/spec.md`
 - Issue: #126
 
+#### 3.5.28 architect-relay
+
+Clasificación: Funcional (heurística de palabras clave).
+
+Propósito: Permite que Antigravity tome el rol de arquitecto en una sesión cuando Claude no está disponible, con las mismas skills, límites y controles, y recuerda el comando si el usuario lo olvida.
+
+**3.5.28.1 Comando arquitecto**
+
+La skill `arquitecto` de Antigravity SHALL fijar para esa sesión el rol de arquitecto, que prevalece sobre las reglas que le asignan el de constructor. SHALL prohibir escribir código, tests o documentación del proyecto, y mergear o pushear sin la aprobación del usuario en la conversación.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/architect-relay/spec.md`
+- Issue: #128
+
+**3.5.28.2 Mismas skills que Claude**
+
+Para cada paso, la skill SHALL indicar el archivo de `~/.claude/skills/` que hay que leer completo y seguir, y SHALL prohibir usar las skills de Antigravity con el mismo nombre. NO SHALL copiar el contenido de esas skills. Donde una skill pide `AskUserQuestion`, SHALL preguntar por chat y esperar la respuesta.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/architect-relay/spec.md`
+- Issue: #128
+
+**3.5.28.3 Estado al tomar el rol**
+
+Al tomar el rol, `agy` SHALL leer el `context.md` del proyecto en el vault y decir el change activo, la rama, los cambios sin commitear, los pendientes y el próximo paso. SHALL decir con qué modelo está y, si no es de razonamiento alto o no lo sabe, SHALL recomendar reabrir con uno, sin frenar.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/architect-relay/spec.md`
+- Issue: #128
+
+**3.5.28.4 Un solo arquitecto**
+
+La skill SHALL decir que hay un solo arquitecto a la vez y que un change construido en esa misma sesión se verifica en otra. Si encuentra cambios sin commitear o un verify por la mitad, SHALL avisarlo antes de seguir.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/architect-relay/spec.md`
+- Issue: #128
+
+**3.5.28.5 Recordatorio del comando**
+
+`templates/antigravity/GEMINI.md` SHALL decir que, si el usuario pide explorar, diseñar, verificar o archivar sin haber usado `/arquitecto`, `agy` se lo sugiere, espera la respuesta y no usa su skill genérica. NO SHALL aplicar a un pedido de implementar ni a una sesión del agente `constructor`.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 2
+- Origen: `openspec/specs/architect-relay/spec.md`
+- Issue: #128
+
+**3.5.28.6 Comando arquitecto generado e instalado**
+
+`scripts/generar-plantillas.ps1` SHALL generar `templates/antigravity/skills/arquitecto/SKILL.md` desde `templates/fuente/`, y `-Comprobar` SHALL fallar si difiere. `scripts/instalar.ps1` SHALL instalarlo en `<Destino>/.gemini/skills/arquitecto/SKILL.md` solo si existe `<Destino>/.gemini`, con el manifiesto y la protección de cambios locales que usan los demás archivos.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 3
+- Origen: `openspec/specs/architect-relay/spec.md`
+- Issue: #128
+
+**3.5.28.7 Relevo documentado**
+
+`.claude/CLAUDE.md` SHALL decir que, si Claude no está disponible, `agy` toma el rol con `/arquitecto`, y que donde las reglas dicen "Claude" valen para quien tenga ese rol. `README.md` y `docs/modo-de-uso.md` SHALL explicar cuándo usarlo, cómo y con qué modelo conviene abrir `agy`.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 1
+- Origen: `openspec/specs/architect-relay/spec.md`
+- Issue: #128
+
 ### 3.6 Requisitos No Funcionales
 
 #### 3.6.1 security-layer-matrix
@@ -7029,6 +7185,22 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.27.5.5 | Corte por tiempo | 3.5.27.5 |
 | CU-3.5.27.5.6 | Error informado con código 0 | 3.5.27.5 |
 | CU-3.5.27.5.7 | Dato inválido: nombre o IDs mal escritos | 3.5.27.5 |
+| CU-3.5.28.1.1 | Rol tomado | 3.5.28.1 |
+| CU-3.5.28.1.2 | Error encontrado en un verify | 3.5.28.1 |
+| CU-3.5.28.1.3 | Sesión del constructor | 3.5.28.1 |
+| CU-3.5.28.2.1 | Pasos cubiertos | 3.5.28.2 |
+| CU-3.5.28.2.2 | Falta una skill | 3.5.28.2 |
+| CU-3.5.28.2.3 | Pedido de implementar | 3.5.28.2 |
+| CU-3.5.28.3.1 | Sin otro pedido | 3.5.28.3 |
+| CU-3.5.28.3.2 | Con un pedido en la misma línea | 3.5.28.3 |
+| CU-3.5.28.3.3 | Proyecto sin contexto en el vault | 3.5.28.3 |
+| CU-3.5.28.4.1 | Cambios sin commitear al tomar el rol | 3.5.28.4 |
+| CU-3.5.28.5.1 | Verify sin el comando | 3.5.28.5 |
+| CU-3.5.28.5.2 | Implementar sin el comando | 3.5.28.5 |
+| CU-3.5.28.6.1 | Máquina con Antigravity | 3.5.28.6 |
+| CU-3.5.28.6.2 | Máquina sin Antigravity | 3.5.28.6 |
+| CU-3.5.28.6.3 | Edición a mano detectada | 3.5.28.6 |
+| CU-3.5.28.7.1 | Reglas y guías | 3.5.28.7 |
 | CU-3.6.1.1.1 | Matriz presente en el CLAUDE.md global | 3.6.1.1 (no funcional) |
 | CU-3.6.1.1.2 | Proyecto con sesiones en la base | 3.6.1.1 (no funcional) |
 | CU-3.6.1.2.1 | Claude lee el tipo de proyecto antes de crear artefactos | 3.6.1.2 (no funcional) |
@@ -7048,7 +7220,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 948 | 95,0 % |
+| Specs formales | 972 | 95,1 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 5,0 % |
+| Entrevista guiada | 50 | 4,9 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

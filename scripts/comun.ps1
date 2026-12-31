@@ -256,6 +256,7 @@ function Obtener-HuellaInstalacion {
     $fijos = @(
         "templates/antigravity/GEMINI.md",
         "templates/antigravity/skills/odd-apply/SKILL.md",
+        "templates/antigravity/skills/arquitecto/SKILL.md",
         "templates/antigravity/agents/constructor.md",
         "templates/grok/agents/constructor.md",
         "templates/antigravity/statusline.bat",

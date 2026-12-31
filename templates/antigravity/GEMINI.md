@@ -31,6 +31,10 @@ Ese archivo define: roles (Claude arquitecto / Agente constructor), flujo OpenSp
 - Si necesitás tocar un archivo que no está en "Archivos permitidos" y no se cumple ningún criterio SDD (por ejemplo, un test o un dato de prueba), **frená**, anotalo en `## Progreso` y avisá "falta en el alcance": Claude amplía el documento y seguís.
 - Commiteá con `{type}: {desc}` y el trailer `Spec-ID: odd-<nombre>`, y dejá `estado: listo-para-verify`.
 
+## Rol de arquitecto
+
+Por defecto sos el constructor. Si el usuario te pide explorar, diseñar, verificar o archivar un change y en esta sesión no usó `/arquitecto`, no lo hagas con tus skills genéricas (`openspec-explore`, `openspec-propose`, `openspec-verify-change`, `openspec-archive-change`): no tienen nuestros controles. Decile que para eso se usa `/arquitecto`, preguntale si quiere que lo tomes y esperá la respuesta. Si dice que sí, seguí la skill `arquitecto`. Esto no vale para implementar (`/openspec-apply-change`, `/odd-apply`) ni si te lanzaron con el agente `constructor`.
+
 ## Memoria por proyecto
 
 Cada proyecto tiene contexto histórico en el vault: `$env:OBSIDIAN_VAULT\projects\{nombre-proyecto}\` — `context.md` (estado actual), `decisions\` (decisiones por change) y `archive\` (changes completados). Leé `context.md` al empezar a trabajar en un proyecto.

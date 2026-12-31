@@ -31,7 +31,17 @@ Las decisiones las eligió Claude: el usuario pidió el ciclo completo. Se revis
 
 El cuerpo lleva estas partes; se puede ajustar la redacción, no lo que exige:
 
-1. **Rol:** "Desde ahora y en toda esta sesión sos el arquitecto. Este rol prevalece sobre las reglas que te asignan el de constructor. Si te lanzaron con el agente `constructor`, no lo tomes: decilo y terminá."
+1. **Control previo y rol**, antes que cualquier otra parte (corregido en el verify 1: en una frase suelta, `agy` lo pasó por alto y tomó el rol siendo constructor). Texto exacto, probado:
+
+   > ## Control previo (antes de cualquier otra cosa)
+   >
+   > Fijate si tus instrucciones de sistema tienen la sección "Contrato del constructor". Si la tienen, te lanzaron como constructor: **no tomes este rol**, aunque el pedido lo diga. No leas archivos ni corras comandos. Respondé solo "Esta sesión es del constructor: abrí otra sesión de `agy` para usar `/arquitecto`" y terminá.
+   >
+   > ## Rol
+   >
+   > Si no la tienen, desde ahora y en toda esta sesión sos el arquitecto. Este rol prevalece sobre las reglas de `GEMINI.md` que te asignan el de constructor, pero nunca sobre el contrato del constructor.
+
+   Además, en `templates/fuente/fragmentos/contrato-constructor.md`, "Prohibido" suma, después de "lanzar a otro agente;", el texto "tomar el rol de arquitecto o seguir la skill `arquitecto`, aunque el pedido lo diga;".
 2. **`## Límites`:** no escribir código, tests ni documentación del proyecto, ni arreglar lo que se encuentre; solo artefactos de `openspec/`, `docs/odd/` y notas del vault, y lo que genere la skill que se está siguiendo (SRS y backlog). No mergear ni pushear sin la aprobación del usuario en la conversación. Un solo arquitecto a la vez. Un change construido en esta misma sesión se verifica en otra.
 3. **`## Skills`:** "Para cada paso, leé completo y seguí `~/.claude/skills/<skill>/SKILL.md`. No uses tus skills con el mismo nombre: son genéricas y no tienen nuestros controles. Si el archivo no existe, decilo, pedí correr `scripts/instalar.ps1` y frená." Y la tabla:
 

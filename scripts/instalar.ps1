@@ -1,4 +1,4 @@
-﻿# scripts/instalar.ps1
+# scripts/instalar.ps1
 # Instala las reglas globales, skills, comandos, barra de estado, compactación y espejo del vault
 # Uso: pwsh scripts/instalar.ps1 [-Destino <ruta>] [-Vault <ruta>] [-SinVault] [-Simular] [-Forzar] [-Comprobar]
 

@@ -1,4 +1,4 @@
-﻿# scripts/comun.ps1
+# scripts/comun.ps1
 # Funciones compartidas del workflow SDD Híbrido
 
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)

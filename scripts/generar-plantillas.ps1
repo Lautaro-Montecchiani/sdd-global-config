@@ -1,4 +1,4 @@
-﻿# scripts/generar-plantillas.ps1
+# scripts/generar-plantillas.ps1
 # Genera las cuatro plantillas del Agente y los nueve comandos de Claude a partir de templates/fuente/ y skills/
 # Uso: pwsh scripts/generar-plantillas.ps1 [-Comprobar]
 

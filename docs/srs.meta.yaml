@@ -320,6 +320,16 @@ ids:
       Instalación del agente constructor: "3.5.27.3"
       Revisión de lo que tocó el constructor: "3.5.27.4"
       Lanzamiento de Grok con el rol comprobado: "3.5.27.5"
+  architect-relay:
+    cap_id: "3.5.28"
+    reqs:
+      Comando arquitecto: "3.5.28.1"
+      Mismas skills que Claude: "3.5.28.2"
+      Estado al tomar el rol: "3.5.28.3"
+      Un solo arquitecto: "3.5.28.4"
+      Recordatorio del comando: "3.5.28.5"
+      Comando arquitecto generado e instalado: "3.5.28.6"
+      Relevo documentado: "3.5.28.7"
 
 # Prioridades para Requisitos No Funcionales (indexadas por ID de capability o requirement)
 priorities:
@@ -424,3 +434,10 @@ issues:
   "3.5.8.20": 124
   "3.5.25.9": 124
   "3.5.27.5": 126
+  "3.5.28.1": 128
+  "3.5.28.2": 128
+  "3.5.28.3": 128
+  "3.5.28.4": 128
+  "3.5.28.5": 128
+  "3.5.28.6": 128
+  "3.5.28.7": 128

@@ -319,6 +319,7 @@ ids:
       Agente constructor generado: "3.5.27.2"
       Instalación del agente constructor: "3.5.27.3"
       Revisión de lo que tocó el constructor: "3.5.27.4"
+      Lanzamiento de Grok con el rol comprobado: "3.5.27.5"
 
 # Prioridades para Requisitos No Funcionales (indexadas por ID de capability o requirement)
 priorities:
@@ -422,3 +423,4 @@ issues:
   "3.5.27.4": 121
   "3.5.8.20": 124
   "3.5.25.9": 124
+  "3.5.27.5": 126

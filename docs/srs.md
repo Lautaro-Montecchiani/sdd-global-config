@@ -3,9 +3,9 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | sdd-global-config |
-| Fecha de generación | 30/12/2026 |
+| Fecha de generación | 31/12/2026 |
 | Estado | completo |
-| Generado por | skill `srs-generate` (modo agrupado: 677 casos de uso, umbral ~40) |
+| Generado por | skill `srs-generate` (modo agrupado: 689 casos de uso, umbral ~40) |
 
 ## Tabla de contenidos
 
@@ -92,7 +92,7 @@
 - `openspec/config.yaml` de cada proyecto: contexto e inyección por proyecto.
 - Plantillas para el Agente (`templates/`, generadas desde `templates/fuente/`), los scripts de instalación y sincronización (`scripts/`) y el espejo de las reglas en el vault de Obsidian.
 
-Este documento cubre las 28 capabilities vigentes en `openspec/specs/` (230 requirements y 677 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
+Este documento cubre las 28 capabilities vigentes en `openspec/specs/` (231 requirements y 689 escenarios). Los changes sin archivar y los cambios ODD sin cambio de spec no están incluidos.
 
 ### 1.2 Objetivos
 
@@ -1382,7 +1382,7 @@ Fuente: [CAP-3.5.10.puml](diagramas/CAP-3.5.10.puml)
 **CU-3.5.10.1.1 [3.5.10.1] Estructura por agente** — Actor: Claude (arquitecto de software)
 
 - **WHEN** se listan los archivos de `templates/`
-- **THEN** existen `templates/antigravity/settings.json`, `templates/antigravity/GEMINI.md`, `templates/copilot/copilot-instructions.md`, `templates/cursor/sdd-workflow.mdc` y `templates/comun/AGENTS.md`
+- **THEN** existen `templates/antigravity/settings.json`, `templates/antigravity/GEMINI.md`, `templates/copilot/copilot-instructions.md`, `templates/cursor/sdd-workflow.mdc`, `templates/grok/agents/constructor.md` y `templates/comun/AGENTS.md`
 - **AND** cada carpeta tiene su `README.md`
 - **AND** en la raíz de `templates/` solo está `README.md`
 - **AND** no existe `templates/gemini/`
@@ -1415,6 +1415,17 @@ Fuente: [CAP-3.5.10.puml](diagramas/CAP-3.5.10.puml)
 - **WHEN** se lee `templates/README.md`
 - **THEN** no hay fila ni carpeta de Gemini CLI
 - **AND** una nota indica que Google lo retiró, con enlace al anuncio
+
+**CU-3.5.10.2.5 [3.5.10.2] Grok con su agente** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee la fila de Grok en la matriz
+- **THEN** la columna de reglas nombra `templates/grok/agents/constructor.md` con destino `~/.grok/agents/constructor.md` y `templates/comun/AGENTS.md`
+- **AND** las columnas de permisos y barra de estado dicen "no soportado" o "no verificado"
+
+**CU-3.5.10.2.6 [3.5.10.2] Aviso de privacidad de Grok** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se lee `templates/grok/README.md`
+- **THEN** dice que hay que revisar `/privacy` y tener autorización antes de usarlo con repos de la empresa
 
 **CU-3.5.10.3.1 [3.5.10.3] Reglas presentes en cada plantilla** — Actor: Claude (arquitecto de software)
 
@@ -2574,7 +2585,7 @@ Fuente: [CAP-3.5.16.puml](diagramas/CAP-3.5.16.puml)
 
 **CU-3.5.16.20.1 [3.5.16.20] Fuentes de la huella** — Actor: Claude (arquitecto de software)
 
-- **WHEN** cambia el contenido de un archivo de `skills/`, de un `.md` de `.claude/commands/` o de `.claude/agents/`, o de `templates/antigravity/GEMINI.md`, `templates/antigravity/skills/odd-apply/SKILL.md`, `templates/antigravity/agents/constructor.md`, `templates/antigravity/statusline.bat` o `templates/antigravity/statusline_new.ps1`
+- **WHEN** cambia el contenido de un archivo de `skills/`, de un `.md` de `.claude/commands/` o de `.claude/agents/`, o de `templates/antigravity/GEMINI.md`, `templates/antigravity/skills/odd-apply/SKILL.md`, `templates/antigravity/agents/constructor.md`, `templates/grok/agents/constructor.md`, `templates/antigravity/statusline.bat` o `templates/antigravity/statusline_new.ps1`
 - **THEN** la huella cambia
 - **AND** un cambio en `.claude/statusline.sh` o en `.claude/CLAUDE.md` no cambia la huella
 
@@ -3803,6 +3814,11 @@ Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
 - **WHEN** se pide el modo autónomo y `git status --porcelain` muestra archivos
 - **THEN** Claude los nombra y no lanza al Agente
 
+**CU-3.5.25.2.3 [3.5.25.2] Sin sesión en grok** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se pide `--con grok` y `grok` no está instalado o no tiene una sesión iniciada
+- **THEN** Claude dice cuál de las dos cosas falta y anuncia el handoff manual, sin iniciar sesión por su cuenta
+
 **CU-3.5.25.3.1 [3.5.25.3] El Agente termina bien** — Actor: Claude (arquitecto de software)
 
 - **WHEN** `agy` termina con código 0, la revisión da código 0 y hay commits nuevos y nota de `apply\`
@@ -3870,14 +3886,19 @@ Fuente: [CAP-3.5.25.puml](diagramas/CAP-3.5.25.puml)
 - **WHEN** el usuario suma `--modelo haiku` a `--con claude`
 - **THEN** el subagente se lanza con ese modelo
 
+**CU-3.5.25.7.4 [3.5.25.7] Grok como constructor** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el usuario corre `/opsx:apply saludo --auto --con grok`
+- **THEN** Claude lanza a `grok` con `scripts/lanzar-grok.ps1`, en segundo plano, y nunca llama a `grok -p` directamente
+
 **CU-3.5.25.8.1 [3.5.25.8] Agente constructor sin instalar** — Actor: Claude (arquitecto de software)
 
-- **WHEN** `agy` responde que no conoce el agente `constructor`, o la sesión de Claude no lo tiene
+- **WHEN** `agy` responde que no conoce el agente `constructor`, la sesión de Claude no lo tiene o `lanzar-grok.ps1` informa que falta o está modificado
 - **THEN** Claude pide correr `scripts/instalar.ps1` y reiniciar la sesión, y no lanza sin el agente
 
 **CU-3.5.25.8.2 [3.5.25.8] Dato inválido: constructor o modelo desconocido** — Actor: Claude (arquitecto de software)
 
-- **WHEN** se pide `--con otro`, o un modelo que `agy` o Claude no reconocen
+- **WHEN** se pide `--con otro`, o un modelo que `agy`, Claude o `grok` no reconocen
 - **THEN** Claude nombra los valores válidos y no lanza nada en su lugar
 
 **CU-3.5.25.9.1 [3.5.25.9] Pedido al lanzar** — Actor: Claude (arquitecto de software)
@@ -3975,12 +3996,12 @@ Fuente: [CAP-3.5.27.puml](diagramas/CAP-3.5.27.puml)
 **CU-3.5.27.2.1 [3.5.27.2] Mismo cuerpo en los dos agentes** — Actor: Mantenedor de sdd-global-config
 
 - **WHEN** se generan las plantillas
-- **THEN** los dos archivos difieren solo en el frontmatter
-- **AND** los dos contienen el contrato, el texto de las 8 reglas y el del handoff ODD
+- **THEN** los tres archivos difieren solo en el frontmatter
+- **AND** los tres contienen el contrato, el texto de las 8 reglas y el del handoff ODD
 
 **CU-3.5.27.2.2 [3.5.27.2] Edición a mano detectada** — Actor: Mantenedor de sdd-global-config
 
-- **WHEN** se agrega una línea a mano a uno de los dos archivos y se corre `-Comprobar`
+- **WHEN** se agrega una línea a mano a uno de los tres archivos y se corre `-Comprobar`
 - **THEN** termina con código distinto de 0 y nombra ese archivo
 
 **CU-3.5.27.2.3 [3.5.27.2] Herramientas de cada agente** — Actor: Mantenedor de sdd-global-config
@@ -3988,21 +4009,28 @@ Fuente: [CAP-3.5.27.puml](diagramas/CAP-3.5.27.puml)
 - **WHEN** se lee el frontmatter
 - **THEN** el de Claude usa el modelo `sonnet` y no puede lanzar otros agentes
 - **AND** el de Antigravity declara solo `read_file`, `edit_file`, `write_file` y `run_command`
+- **AND** el de Grok tiene solo `name` y `description`
 
 **CU-3.5.27.3.1 [3.5.27.3] Máquina con Antigravity** — Actor: Mantenedor de sdd-global-config
 
 - **WHEN** se instala en un destino que tiene `.gemini`
-- **THEN** existen los dos archivos, iguales a los del repo, y figuran en el manifiesto
+- **THEN** existen los archivos de Claude y de Antigravity, iguales a los del repo, y figuran en el manifiesto
 
 **CU-3.5.27.3.2 [3.5.27.3] Máquina sin Antigravity** — Actor: Mantenedor de sdd-global-config
 
-- **WHEN** se instala en un destino sin `.gemini`
-- **THEN** existe solo el agente de Claude y no se crea `.gemini`
+- **WHEN** se instala en un destino sin `.gemini` ni `.grok`
+- **THEN** existe solo el agente de Claude y no se crea `.gemini` ni `.grok`
 
 **CU-3.5.27.3.3 [3.5.27.3] Agente propio con el mismo nombre** — Actor: Mantenedor de sdd-global-config
 
 - **WHEN** el destino ya tiene un `constructor.md` que no viene del repo
 - **THEN** el instalador lo lista como `con cambios locales` y no copia ningún archivo sin `-Forzar`
+
+**CU-3.5.27.3.4 [3.5.27.3] Máquina con Grok** — Actor: Mantenedor de sdd-global-config
+
+- **WHEN** se instala en un destino que tiene `.grok`
+- **THEN** existe `.grok/agents/constructor.md`, igual al del repo, y figura en el manifiesto
+- **AND** ningún otro archivo de `.grok` cambia
 
 **CU-3.5.27.4.1 [3.5.27.4] Trabajo dentro del rol** — Actor: Claude (arquitecto de software)
 
@@ -4044,6 +4072,43 @@ Fuente: [CAP-3.5.27.puml](diagramas/CAP-3.5.27.puml)
 
 - **WHEN** el commit indicado no existe, o el nombre no es kebab-case o no tiene su `tasks.md` o documento ODD en ese commit
 - **THEN** termina con código 2 y un mensaje de uso, sin dar el trabajo por bueno
+
+**CU-3.5.27.5.1 [3.5.27.5] Rol instalado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el agente instalado es igual al del repo y se lanza el change `saludo`
+- **THEN** `grok` recibe el rol `constructor`, un encargo que nombra el change y la opción que impide lanzar subagentes
+- **AND** el script devuelve el código de salida de `grok`
+
+**CU-3.5.27.5.2 [3.5.27.5] Falta el agente o está modificado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** no existe `~/.grok/agents/constructor.md` o difiere del repo
+- **THEN** termina con código 2, pide correr `scripts/instalar.ps1` y no lanza a `grok`
+
+**CU-3.5.27.5.3 [3.5.27.5] Agente del proyecto que tapa al instalado** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el proyecto tiene su propio `.grok/agents/constructor.md`
+- **THEN** termina con código 2, nombra el archivo y no lanza a `grok`
+
+**CU-3.5.27.5.4 [3.5.27.5] Modelo, ODD y tareas del usuario** — Actor: Claude (arquitecto de software)
+
+- **WHEN** se pide un modelo, un ODD o que corran también las tareas del usuario
+- **THEN** `grok` recibe ese modelo, el documento ODD en el encargo o los IDs de esas tareas
+- **AND** sin modelo pedido no recibe la opción de modelo
+
+**CU-3.5.27.5.5 [3.5.27.5] Corte por tiempo** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `grok` supera el límite de minutos
+- **THEN** el script lo termina junto con los procesos que inició y sale con código 3
+
+**CU-3.5.27.5.6 [3.5.27.5] Error informado con código 0** — Actor: Claude (arquitecto de software)
+
+- **WHEN** `grok` termina con código 0 y su resultado dice que hubo un error
+- **THEN** el script termina con código 1
+
+**CU-3.5.27.5.7 [3.5.27.5] Dato inválido: nombre o IDs mal escritos** — Actor: Claude (arquitecto de software)
+
+- **WHEN** el nombre no es kebab-case, no existe su `tasks.md` o documento ODD, o los IDs de tareas tienen otros caracteres que letras, números, puntos, comas y espacios
+- **THEN** termina con código 2 sin lanzar a `grok`
 
 #### Casos de uso de security-layer-matrix [3.6.1]
 
@@ -4757,7 +4822,7 @@ Propósito: Define la estructura de plantillas por agente en `templates/` (una c
 
 **3.5.10.1 Una carpeta por agente en templates**
 
-`templates/` SHALL tener una carpeta por agente soportado (`antigravity/`, `copilot/`, `cursor/`) y una carpeta `comun/` para lo que lee más de un agente. Cada carpeta SHALL contener un `README.md` que diga para qué agente es, qué archivos trae y dónde se instala cada uno. NO SHALL quedar plantillas sueltas en la raíz de `templates/`, salvo `templates/README.md`, ni una carpeta `gemini/`.
+`templates/` SHALL tener una carpeta por agente soportado (`antigravity/`, `copilot/`, `cursor/`, `grok/`) y una carpeta `comun/` para lo que lee más de un agente. Cada carpeta SHALL contener un `README.md` que diga para qué agente es, qué archivos trae y dónde se instala cada uno. NO SHALL quedar plantillas sueltas en la raíz de `templates/`, salvo `templates/README.md`, ni una carpeta `gemini/`.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 2
@@ -4765,10 +4830,10 @@ Propósito: Define la estructura de plantillas por agente en `templates/` (una c
 
 **3.5.10.2 Matriz de soporte por agente**
 
-`templates/README.md` SHALL tener una tabla con una fila por agente soportado (Antigravity, Copilot, Codex, Cursor) y columnas para reglas, permisos y barra de estado, indicando en cada celda la plantilla o el documento que lo cubre o, si no hay, el motivo ("no soportado" o "no verificado"). Una capacidad SHALL figurar como cubierta solo si la documentación oficial del agente la confirma. La matriz NO SHALL incluir Gemini CLI, retirado por Google.
+`templates/README.md` SHALL tener una tabla con una fila por agente soportado (Antigravity, Copilot, Codex, Cursor, Grok) y columnas para reglas, permisos y barra de estado, indicando en cada celda la plantilla o el documento que lo cubre o, si no hay, el motivo ("no soportado" o "no verificado"). Una capacidad SHALL figurar como cubierta solo si la documentación oficial del agente la confirma. La matriz NO SHALL incluir Gemini CLI, retirado por Google.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 4
+- Escenarios: 6
 - Origen: `openspec/specs/agent-templates/spec.md`
 
 **3.5.10.3 Mismas reglas de ejecución en todas las plantillas de reglas**
@@ -5312,7 +5377,7 @@ Cuando `scripts/sincronizar-proyecto.ps1` deja bloqueado `.github/workflows/pr-c
 
 **3.5.16.20 Huella de lo instalado en el espejo**
 
-`instalar.ps1` SHALL calcular una huella de las skills, los comandos, los agentes de Claude y los archivos de Antigravity que distribuye a cada máquina, a partir solo de la ruta y el contenido normalizado de sus fuentes en el repo (no del destino ni del vault), y SHALL escribirla como `instalacion: <12 caracteres hexadecimales>` en el encabezado del espejo.
+`instalar.ps1` SHALL calcular una huella de las skills, los comandos, los agentes de Claude y los archivos de Antigravity y de Grok que distribuye a cada máquina, a partir solo de la ruta y el contenido normalizado de sus fuentes en el repo (no del destino ni del vault), y SHALL escribirla como `instalacion: <12 caracteres hexadecimales>` en el encabezado del espejo.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 6
@@ -6043,10 +6108,10 @@ Si el usuario pide el modo autónomo o corre `/opsx:apply <nombre> --auto`, Clau
 
 **3.5.25.2 Controles antes de lanzar al Agente**
 
-Antes de lanzar, Claude SHALL comprobar que el constructor elegido está disponible (`agy` instalado, o el agente `constructor` en la sesión de Claude), que la rama actual es la del change u ODD y que no hay cambios sin commitear. Si algo falla, SHALL anunciar el handoff manual con el motivo y NO SHALL lanzar al Agente. Mientras el Agente trabaja, Claude NO SHALL cambiar de rama ni editar archivos del repo.
+Antes de lanzar, Claude SHALL comprobar que el constructor elegido está disponible (`agy` instalado, el agente `constructor` en la sesión de Claude, o `grok` instalado y con sesión iniciada), que la rama actual es la del change u ODD y que no hay cambios sin commitear. Si algo falla, SHALL anunciar el handoff manual con el motivo y NO SHALL lanzar al Agente. Mientras el Agente trabaja, Claude NO SHALL cambiar de rama ni editar archivos del repo.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 2
+- Escenarios: 3
 - Origen: `openspec/specs/autonomous-handoff/spec.md`
 - Issue: #108
 
@@ -6088,10 +6153,10 @@ Claude SHALL frenar y avisar al usuario si `agy` termina con un código distinto
 
 **3.5.25.7 Elección del constructor y del modelo**
 
-El modo autónomo SHALL aceptar `--con agy|claude` y `--modelo <modelo>`, o el mismo pedido en la conversación, para un change y para un ODD. Sin `--con` SHALL usar `agy`. Sin `--modelo` SHALL usar el modelo configurado en `agy`, o Sonnet en Claude. Los reintentos SHALL usar el mismo constructor y modelo. Al lanzar, Claude SHALL decir cuáles usa.
+El modo autónomo SHALL aceptar `--con agy|claude|grok` y `--modelo <modelo>`, o el mismo pedido en la conversación, para un change y para un ODD. Sin `--con` SHALL usar `agy`. Sin `--modelo` SHALL usar el modelo configurado en `agy` o en `grok`, o Sonnet en Claude. Los reintentos SHALL usar el mismo constructor y modelo. Al lanzar, Claude SHALL decir cuáles usa.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 3
+- Escenarios: 4
 - Origen: `openspec/specs/autonomous-handoff/spec.md`
 - Issue: #121
 
@@ -6172,7 +6237,7 @@ El contrato del rol constructor SHALL vivir en un solo archivo de `templates/fue
 
 **3.5.27.2 Agente constructor generado**
 
-`scripts/generar-plantillas.ps1` SHALL generar desde una sola fuente el agente `constructor` para Claude (`.claude/agents/constructor.md`) y para Antigravity (`templates/antigravity/agents/constructor.md`), con el mismo cuerpo: el contrato, las 8 reglas de ejecución y el handoff ODD. `-Comprobar` SHALL fallar si alguno difiere de la fuente.
+`scripts/generar-plantillas.ps1` SHALL generar desde una sola fuente el agente `constructor` para Claude (`.claude/agents/constructor.md`), para Antigravity (`templates/antigravity/agents/constructor.md`) y para Grok (`templates/grok/agents/constructor.md`), con el mismo cuerpo: el contrato, las 8 reglas de ejecución y el handoff ODD. `-Comprobar` SHALL fallar si alguno difiere de la fuente.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
 - Escenarios: 3
@@ -6181,10 +6246,10 @@ El contrato del rol constructor SHALL vivir en un solo archivo de `templates/fue
 
 **3.5.27.3 Instalación del agente constructor**
 
-`scripts/instalar.ps1` SHALL instalar el agente en `<Destino>/.claude/agents/constructor.md` y, solo si existe `<Destino>/.gemini`, en `<Destino>/.gemini/config/agents/constructor.md`, con el manifiesto, la tabla, la protección de cambios locales y `-Comprobar` que ya usan los demás archivos.
+`scripts/instalar.ps1` SHALL instalar el agente en `<Destino>/.claude/agents/constructor.md` y, solo si existe `<Destino>/.gemini`, en `<Destino>/.gemini/config/agents/constructor.md` y, solo si existe `<Destino>/.grok`, en `<Destino>/.grok/agents/constructor.md`, con el manifiesto, la tabla, la protección de cambios locales y `-Comprobar` que ya usan los demás archivos.
 
 - Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
-- Escenarios: 3
+- Escenarios: 4
 - Origen: `openspec/specs/constructor-role/spec.md`
 - Issue: #121
 
@@ -6196,6 +6261,15 @@ El contrato del rol constructor SHALL vivir en un solo archivo de `templates/fue
 - Escenarios: 8
 - Origen: `openspec/specs/constructor-role/spec.md`
 - Issue: #121
+
+**3.5.27.5 Lanzamiento de Grok con el rol comprobado**
+
+`scripts/lanzar-grok.ps1` SHALL lanzar a `grok` sin interfaz y con el rol `constructor` solo si el agente instalado existe y es igual al del repo. Si no, SHALL terminar con código 2 sin lanzarlo. SHALL impedir que lance a otros agentes y que cargue la configuración personal de Claude y de Cursor. Las variables que use SHALL valer solo para ese proceso.
+
+- Riesgo: Bajo · Dependencia: Ninguna identificada · Dificultad: Nominal
+- Escenarios: 7
+- Origen: `openspec/specs/constructor-role/spec.md`
+- Issue: #126
 
 ### 3.6 Requisitos No Funcionales
 
@@ -6474,6 +6548,8 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.10.2.2 | Cursor cubierto por su carpeta | 3.5.10.2 |
 | CU-3.5.10.2.3 | Antigravity con sus reglas | 3.5.10.2 |
 | CU-3.5.10.2.4 | Sin Gemini CLI | 3.5.10.2 |
+| CU-3.5.10.2.5 | Grok con su agente | 3.5.10.2 |
+| CU-3.5.10.2.6 | Aviso de privacidad de Grok | 3.5.10.2 |
 | CU-3.5.10.3.1 | Reglas presentes en cada plantilla | 3.5.10.3 |
 | CU-3.5.10.3.2 | Copia del resumen en el vault | 3.5.10.3 |
 | CU-3.5.10.3.3 | Regla 8 en cada plantilla | 3.5.10.3 |
@@ -6898,6 +6974,7 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.25.1.3 | ODD en modo autónomo | 3.5.25.1 |
 | CU-3.5.25.2.1 | Sin agy en la máquina | 3.5.25.2 |
 | CU-3.5.25.2.2 | Cambios sin commitear | 3.5.25.2 |
+| CU-3.5.25.2.3 | Sin sesión en grok | 3.5.25.2 |
 | CU-3.5.25.3.1 | El Agente termina bien | 3.5.25.3 |
 | CU-3.5.25.3.2 | El Agente dice que terminó sin dejar evidencia | 3.5.25.3 |
 | CU-3.5.25.3.3 | El constructor se salió de su rol | 3.5.25.3 |
@@ -6911,6 +6988,7 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.25.7.1 | agy con otro modelo | 3.5.25.7 |
 | CU-3.5.25.7.2 | Claude como constructor | 3.5.25.7 |
 | CU-3.5.25.7.3 | Claude con otro modelo | 3.5.25.7 |
+| CU-3.5.25.7.4 | Grok como constructor | 3.5.25.7 |
 | CU-3.5.25.8.1 | Agente constructor sin instalar | 3.5.25.8 |
 | CU-3.5.25.8.2 | Dato inválido: constructor o modelo desconocido | 3.5.25.8 |
 | CU-3.5.25.9.1 | Pedido al lanzar | 3.5.25.9 |
@@ -6935,6 +7013,7 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.27.3.1 | Máquina con Antigravity | 3.5.27.3 |
 | CU-3.5.27.3.2 | Máquina sin Antigravity | 3.5.27.3 |
 | CU-3.5.27.3.3 | Agente propio con el mismo nombre | 3.5.27.3 |
+| CU-3.5.27.3.4 | Máquina con Grok | 3.5.27.3 |
 | CU-3.5.27.4.1 | Trabajo dentro del rol | 3.5.27.4 |
 | CU-3.5.27.4.2 | Cambió una spec o el diseño | 3.5.27.4 |
 | CU-3.5.27.4.3 | Cambió el texto de una tarea | 3.5.27.4 |
@@ -6943,6 +7022,13 @@ Cruce de cada caso de uso (3.4) con el requisito funcional (3.5) del que provien
 | CU-3.5.27.4.6 | Historia reescrita u otra rama | 3.5.27.4 |
 | CU-3.5.27.4.7 | Documento ODD | 3.5.27.4 |
 | CU-3.5.27.4.8 | Dato inválido: commit o nombre inexistente | 3.5.27.4 |
+| CU-3.5.27.5.1 | Rol instalado | 3.5.27.5 |
+| CU-3.5.27.5.2 | Falta el agente o está modificado | 3.5.27.5 |
+| CU-3.5.27.5.3 | Agente del proyecto que tapa al instalado | 3.5.27.5 |
+| CU-3.5.27.5.4 | Modelo, ODD y tareas del usuario | 3.5.27.5 |
+| CU-3.5.27.5.5 | Corte por tiempo | 3.5.27.5 |
+| CU-3.5.27.5.6 | Error informado con código 0 | 3.5.27.5 |
+| CU-3.5.27.5.7 | Dato inválido: nombre o IDs mal escritos | 3.5.27.5 |
 | CU-3.6.1.1.1 | Matriz presente en el CLAUDE.md global | 3.6.1.1 (no funcional) |
 | CU-3.6.1.1.2 | Proyecto con sesiones en la base | 3.6.1.1 (no funcional) |
 | CU-3.6.1.2.1 | Claude lee el tipo de proyecto antes de crear artefactos | 3.6.1.2 (no funcional) |
@@ -6962,7 +7048,7 @@ Conteo por elemento del documento (requirements, casos de uso, ítems de entrevi
 
 | Origen | Elementos | % |
 |---|---|---|
-| Specs formales | 935 | 94,9 % |
+| Specs formales | 948 | 95,0 % |
 | Inferido del código (bootstrap) | 0 | 0,0 % |
-| Entrevista guiada | 50 | 5,1 % |
+| Entrevista guiada | 50 | 5,0 % |
 | Pendiente (Purpose en TBD) | 0 | 0,0 % |

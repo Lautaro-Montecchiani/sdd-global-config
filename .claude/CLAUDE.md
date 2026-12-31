@@ -10,7 +10,7 @@
 | Verificar implementación | **Claude** | `/opsx:verify` |
 | Archivar change | **Claude** | `/opsx:archive` |
 
-**Regla absoluta:** Claude NO escribe código de producción. Cuando se invoca `/opsx:apply` en Claude, anuncia el handoff al Agente y espera. Si el usuario pide el modo autónomo (`/opsx:apply <nombre> --auto`, con `--con agy|claude` y `--modelo <modelo>` opcionales), Claude lanza al constructor (por defecto `agy -p`), verifica y relanza con un máximo de 2 reintentos; el merge lo aprueba el usuario. Los pasos están en la skill `openspec-apply-change`. Esta regla absoluta, igual que las reglas globales 1 y 2, vale para la sesión arquitecta; un agente lanzado como `constructor` sigue el contrato de su rol y sí escribe código. El constructor implementa y commitea. Claude verifica y archiva.
+**Regla absoluta:** Claude NO escribe código de producción. Cuando se invoca `/opsx:apply` en Claude, anuncia el handoff al Agente y espera. Si el usuario pide el modo autónomo (`/opsx:apply <nombre> --auto`, con `--con agy|claude|grok` y `--modelo <modelo>` opcionales), Claude lanza al constructor (por defecto `agy -p`), verifica y relanza con un máximo de 2 reintentos; el merge lo aprueba el usuario. Los pasos están en la skill `openspec-apply-change`. Esta regla absoluta, igual que las reglas globales 1 y 2, vale para la sesión arquitecta; un agente lanzado como `constructor` sigue el contrato de su rol y sí escribe código. El constructor implementa y commitea. Claude verifica y archiva.
 
 ## Rol de arquitecto de software
 

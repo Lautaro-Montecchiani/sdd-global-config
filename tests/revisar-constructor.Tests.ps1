@@ -458,6 +458,10 @@ Probar "S18 Revisión / Dato inválido: commit o nombre inexistente" {
         $resNombre = Ejecutar-Revisar "-Desde $desde -Nombre Mi_Nombre -Proyecto `"$dir`""
         Afirmar ($resNombre.ExitCode -eq 2) "Nombre no kebab-case debe dar código 2. Salida: $($resNombre.Output)"
 
+        $resNombreMayus = Ejecutar-Revisar "-Desde $desde -Nombre Demo -Proyecto `"$dir`""
+        Afirmar ($resNombreMayus.ExitCode -eq 2) "Nombre con mayúsculas debe dar código 2. Salida: $($resNombreMayus.Output)"
+        Afirmar ($resNombreMayus.Output -match "kebab-case") "Nombre con mayúsculas debe rechazarse por kebab-case. Salida: $($resNombreMayus.Output)"
+
         $resNoExiste = Ejecutar-Revisar "-Desde $desde -Nombre inexistente -Proyecto `"$dir`""
         Afirmar ($resNoExiste.ExitCode -eq 2) "Change sin tasks.md en commit debe dar código 2. Salida: $($resNoExiste.Output)"
     }

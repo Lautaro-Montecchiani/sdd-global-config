@@ -15,6 +15,7 @@ rectangle "constructor-role" {
   usecase "CU-3.5.27.3.1 Máquina con Antigravity" as UC_3_5_27_3_1
   usecase "CU-3.5.27.3.2 Máquina sin Antigravity" as UC_3_5_27_3_2
   usecase "CU-3.5.27.3.3 Agente propio con el mismo nombre" as UC_3_5_27_3_3
+  usecase "CU-3.5.27.3.4 Máquina con Grok" as UC_3_5_27_3_4
   usecase "CU-3.5.27.4.1 Trabajo dentro del rol" as UC_3_5_27_4_1
   usecase "CU-3.5.27.4.2 Cambió una spec o el diseño" as UC_3_5_27_4_2
   usecase "CU-3.5.27.4.3 Cambió el texto de una tarea" as UC_3_5_27_4_3
@@ -23,6 +24,13 @@ rectangle "constructor-role" {
   usecase "CU-3.5.27.4.6 Historia reescrita u otra rama" as UC_3_5_27_4_6
   usecase "CU-3.5.27.4.7 Documento ODD" as UC_3_5_27_4_7
   usecase "CU-3.5.27.4.8 Dato inválido: commit o nombre inexistente" as UC_3_5_27_4_8
+  usecase "CU-3.5.27.5.1 Rol instalado" as UC_3_5_27_5_1
+  usecase "CU-3.5.27.5.2 Falta el agente o está modificado" as UC_3_5_27_5_2
+  usecase "CU-3.5.27.5.3 Agente del proyecto que tapa al instalado" as UC_3_5_27_5_3
+  usecase "CU-3.5.27.5.4 Modelo, ODD y tareas del usuario" as UC_3_5_27_5_4
+  usecase "CU-3.5.27.5.5 Corte por tiempo" as UC_3_5_27_5_5
+  usecase "CU-3.5.27.5.6 Error informado con código 0" as UC_3_5_27_5_6
+  usecase "CU-3.5.27.5.7 Dato inválido: nombre o IDs mal escritos" as UC_3_5_27_5_7
 }
 A1 --> UC_3_5_27_1_1
 A1 --> UC_3_5_27_1_2
@@ -34,6 +42,7 @@ A2 --> UC_3_5_27_2_3
 A2 --> UC_3_5_27_3_1
 A2 --> UC_3_5_27_3_2
 A2 --> UC_3_5_27_3_3
+A2 --> UC_3_5_27_3_4
 A3 --> UC_3_5_27_4_1
 A3 --> UC_3_5_27_4_2
 A3 --> UC_3_5_27_4_3
@@ -42,4 +51,11 @@ A3 --> UC_3_5_27_4_5
 A3 --> UC_3_5_27_4_6
 A3 --> UC_3_5_27_4_7
 A3 --> UC_3_5_27_4_8
+A3 --> UC_3_5_27_5_1
+A3 --> UC_3_5_27_5_2
+A3 --> UC_3_5_27_5_3
+A3 --> UC_3_5_27_5_4
+A3 --> UC_3_5_27_5_5
+A3 --> UC_3_5_27_5_6
+A3 --> UC_3_5_27_5_7
 @enduml

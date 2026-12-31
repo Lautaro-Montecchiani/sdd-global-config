@@ -2,7 +2,7 @@
 
 # Backlog — sdd-global-config
 
-Generado el 30/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
+Generado el 31/12/2026. Fuente: issues abiertos del repositorio. Lo ya implementado está en docs/srs.md.
 
 ## Prioridad alta
 
@@ -15,7 +15,7 @@ Generado el 30/12/2026. Fuente: issues abiertos del repositorio. Lo ya implement
 | Issue | Título | Tipo |
 |---|---|---|
 | [#58](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/58) | [deuda] el CI de los proyectos no detecta reglas del Agente atrasadas ni editadas a mano y no controla la presencia de la línea Issue: en el proposal | deuda |
-| [#124](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/124) | [feat] Correr las tareas del usuario cuando lo pide y adjuntar evidencia | feature |
+| [#126](https://github.com/Lautaro-Montecchiani/sdd-global-config/issues/126) | [feat] Grok como constructor en el modo autónomo | feature |
 
 ## Prioridad baja
 

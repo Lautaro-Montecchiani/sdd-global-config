@@ -120,7 +120,7 @@ if (-not (Test-Path $Proyecto)) {
 $proyPath = (Resolve-Path $Proyecto).Path
 
 # 1. Validación de uso (código 2)
-if ($Nombre -notmatch "^[a-z0-9]+(-[a-z0-9]+)*$") {
+if ($Nombre -cnotmatch "^[a-z0-9]+(-[a-z0-9]+)*$") {
     Write-Host "Uso: -Nombre debe estar en kebab-case: $Nombre"
     exit 2
 }

@@ -10,6 +10,8 @@ rectangle "agent-templates" {
   usecase "CU-3.5.10.2.2 Cursor cubierto por su carpeta" as UC_3_5_10_2_2
   usecase "CU-3.5.10.2.3 Antigravity con sus reglas" as UC_3_5_10_2_3
   usecase "CU-3.5.10.2.4 Sin Gemini CLI" as UC_3_5_10_2_4
+  usecase "CU-3.5.10.2.5 Grok con su agente" as UC_3_5_10_2_5
+  usecase "CU-3.5.10.2.6 Aviso de privacidad de Grok" as UC_3_5_10_2_6
   usecase "CU-3.5.10.3.1 Reglas presentes en cada plantilla" as UC_3_5_10_3_1
   usecase "CU-3.5.10.3.2 Copia del resumen en el vault" as UC_3_5_10_3_2
   usecase "CU-3.5.10.3.3 Regla 8 en cada plantilla" as UC_3_5_10_3_3
@@ -36,6 +38,8 @@ A1 --> UC_3_5_10_2_1
 A1 --> UC_3_5_10_2_2
 A1 --> UC_3_5_10_2_3
 A1 --> UC_3_5_10_2_4
+A1 --> UC_3_5_10_2_5
+A1 --> UC_3_5_10_2_6
 A1 --> UC_3_5_10_3_1
 A1 --> UC_3_5_10_3_2
 A1 --> UC_3_5_10_3_3

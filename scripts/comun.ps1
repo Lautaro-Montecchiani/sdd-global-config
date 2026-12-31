@@ -257,6 +257,7 @@ function Obtener-HuellaInstalacion {
         "templates/antigravity/GEMINI.md",
         "templates/antigravity/skills/odd-apply/SKILL.md",
         "templates/antigravity/agents/constructor.md",
+        "templates/grok/agents/constructor.md",
         "templates/antigravity/statusline.bat",
         "templates/antigravity/statusline_new.ps1"
     )

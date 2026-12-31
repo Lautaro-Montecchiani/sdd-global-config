@@ -5,7 +5,7 @@ Configuración global del workflow SDD Híbrido (Claude arquitecto + Agente cons
 
 ## Contexto e integraciones
 - Actores: usuario del workflow, Claude (arquitecto de software), Agente (constructor: Antigravity, Cursor, Copilot u otro) y mantenedor de este repositorio.
-- Sistemas externos: OpenSpec CLI (artefactos y validación), GitHub (`gh`, PR y Actions), GitHub Projects (uno o más tableros Scrumban de usuario, elegidos por el dueño del repo, con `gh project`), vault de Obsidian versionado en git (contexto, notas y espejo de reglas), Antigravity CLI (agy -p, modo autónomo), subagentes de Claude Code (constructor elegible con `--con claude`), Copilot CLI y las carpetas de instalación `~/.claude/`, `~/.gemini/` y `~/.copilot/` de cada máquina.
+- Sistemas externos: OpenSpec CLI (artefactos y validación), GitHub (`gh`, PR y Actions), GitHub Projects (uno o más tableros Scrumban de usuario, elegidos por el dueño del repo, con `gh project`), vault de Obsidian versionado en git (contexto, notas y espejo de reglas), Antigravity CLI (agy -p, modo autónomo), subagentes de Claude Code (constructor elegible con `--con claude`), Grok Build CLI (constructor opcional con `--con grok`), Copilot CLI y las carpetas de instalación `~/.claude/`, `~/.gemini/`, `~/.grok/` y `~/.copilot/` de cada máquina.
 
 ## Componentes
 - `.claude/CLAUDE.md`: reglas globales y única fuente donde se editan. Su bloque de reglas de ejecución del Agente se genera desde `templates/fuente/`. Se espeja en el vault, de donde lo leen Claude y el Agente; en `~/.claude/CLAUDE.md` se instala un archivo de carga (o la copia completa si no hay vault).
@@ -15,7 +15,7 @@ Configuración global del workflow SDD Híbrido (Claude arquitecto + Agente cons
 - `.claude/settings.json`: configuración de Claude Code de este repo; excluye `.claude/CLAUDE.md` (`claudeMdExcludes`) para que las reglas se carguen una sola vez, desde las instaladas.
 - `skills/`: skills de Claude que se instalan en `~/.claude/skills/` (incluye `/retro`, la retro global con review).
 - `templates/`: plantillas de reglas y configuración para agentes no-Claude, incluyendo los scripts de la barra de Antigravity (`statusline.bat` y `statusline_new.ps1`). Las de reglas se generan desde `templates/fuente/` y `templates/fuente/comandos/` tiene los encabezados de los comandos.
-- `scripts/`: generación de plantillas, instalación por máquina (incluye la barra de estado y la compactación automática, apagada en Claude Code y con umbral en agy, definida en `compactacion.ps1`), sincronización por proyecto, generación del backlog desde los issues abiertos, movimiento de tarjetas y control de WIP de los tableros (elegidos por el dueño del repo, con el WIP sumado), cálculo de las métricas de flujo de todos los tableros (`metricas.ps1`, con funciones compartidas en `tablero-comun.ps1`), revisión de lo que tocó el constructor (`revisar-constructor.ps1`) y aviso de cadencia y período de la retro (`retro.ps1`) (PowerShell 7).
+- `scripts/`: generación de plantillas, instalación por máquina (incluye la barra de estado y la compactación automática, apagada en Claude Code y con umbral en agy, definida en `compactacion.ps1`), sincronización por proyecto, generación del backlog desde los issues abiertos, movimiento de tarjetas y control de WIP de los tableros (elegidos por el dueño del repo, con el WIP sumado), cálculo de las métricas de flujo de todos los tableros (`metricas.ps1`, con funciones compartidas en `tablero-comun.ps1`), lanzamiento de Grok con rol comprobado (`lanzar-grok.ps1`), revisión de lo que tocó el constructor (`revisar-constructor.ps1`) y aviso de cadencia y período de la retro (`retro.ps1`) (PowerShell 7).
 - `tests/`: tests de los scripts.
 - `.github/workflows/`: `pr-check.yml` (convenciones de PR con branches `change/` u `odd/`, permisos de solo lectura; se copia a los proyectos y lo propio de cada proyecto va en otro workflow) y `plantillas.yml` (tests y control de plantillas de este repo).
 - `openspec/`: specs vigentes del workflow y changes.
@@ -32,6 +32,7 @@ Configuración global del workflow SDD Híbrido (Claude arquitecto + Agente cons
 - [0011. Agente sin bloqueos técnicos](../adr/0011-agente-sin-bloqueos-tecnicos.md)
 - [0012. Handoff autónomo con agy](../adr/0012-handoff-autonomo-con-agy.md)
 - [0013. Constructor elegible con el rol fijado al lanzarlo](../adr/0013-constructor-elegible-con-rol-fijado.md)
+- [0014. Grok Build como constructor opcional](../adr/0014-grok-build-como-constructor-opcional.md)
 
 ## Hoja de ruta
 - [baja] `scripts/instalar.ps1` está en el umbral de aviso de `tamaño` (500 líneas) y mezcla la clasificación del espejo con lecturas de archivos y `git` — origen: ADR 0003 — propuesta: si pasa de 1000 líneas, evaluar `1-nucleo-funcional` y llevar la clasificación a funciones de `scripts/comun.ps1` — issue: #56

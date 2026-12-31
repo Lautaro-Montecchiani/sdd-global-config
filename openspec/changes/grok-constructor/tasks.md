@@ -28,4 +28,10 @@ Los agentes y los comandos se generan con `pwsh -NoProfile -File scripts/generar
 ## 5. Cierre
 
 - [x] 5.1 Correr en paralelo los archivos de C01 a C04 y los dos nuevos en verde; después, una vez, la suite completa `pwsh -NoProfile -File tests/ejecutar.ps1`, y pegar el resumen sin fallas
-- [ ] 5.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: Verificar que el cambio aplica en un proyecto de prueba, con el change y el ODD del Test Plan
+- [x] 5.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: Verificar que el cambio aplica en un proyecto de prueba, con el change y el ODD del Test Plan
+
+## Corrección del verify 1
+
+- [ ] C1.1 Test primero y en rojo (pegar la salida): en `tests/lanzar-grok.Tests.ps1`, sumar a S10 el caso `-Nombre Saludo` cuando existe el change `saludo`, y otro igual con `-Odd`; los dos tienen que dar código 2 sin lanzar. En `tests/revisar-constructor.Tests.ps1`, sumar a S18 el caso `-Nombre Demo` cuando existe `demo`, que tiene que dar código 2
+- [ ] C1.2 En `scripts/lanzar-grok.ps1` y `scripts/revisar-constructor.ps1`, distinguir mayúsculas al validar `-Nombre` (`-cnotmatch`). Los dos archivos de tests en verde
+- [ ] C1.3 Correr, una vez, la suite completa `pwsh -NoProfile -File tests/ejecutar.ps1` y pegar el resumen

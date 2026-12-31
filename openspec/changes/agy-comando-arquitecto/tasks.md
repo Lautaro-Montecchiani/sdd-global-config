@@ -24,4 +24,4 @@ Los archivos de `templates/antigravity/` se generan con `pwsh -NoProfile -File s
 
 ## Corrección del verify 1
 
-- [ ] C1.1 Quitar el BOM que se agregó al principio de `scripts/comun.ps1`, `scripts/generar-plantillas.ps1` y `scripts/instalar.ps1` (los tres empiezan con `EF BB BF` y en `master` no lo tienen), sin cambiar nada más. Pegar los primeros 3 bytes de cada uno y `git diff --stat` contra el commit anterior. Correr `tests/agy-comando-arquitecto.Tests.ps1`, `tests/generar-plantillas.Tests.ps1` y `tests/instalar.Tests.ps1` en verde. La suite completa la corre Claude en el verify: no la corras
+- [x] C1.1 Quitar el BOM que se agregó al principio de `scripts/comun.ps1`, `scripts/generar-plantillas.ps1` y `scripts/instalar.ps1` (los tres empiezan con `EF BB BF` y en `master` no lo tienen), sin cambiar nada más. Pegar los primeros 3 bytes de cada uno y `git diff --stat` contra el commit anterior. Correr `tests/agy-comando-arquitecto.Tests.ps1`, `tests/generar-plantillas.Tests.ps1` y `tests/instalar.Tests.ps1` en verde. La suite completa la corre Claude en el verify: no la corras

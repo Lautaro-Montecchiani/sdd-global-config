@@ -20,7 +20,7 @@ Los archivos de `templates/antigravity/` se generan con `pwsh -NoProfile -File s
 ## 4. Cierre
 
 - [x] 4.1 Correr en paralelo los archivos de C01 a C03 y el nuevo en verde; después, una vez, la suite completa `pwsh -NoProfile -File tests/ejecutar.ps1`, y pegar el resumen sin fallas
-- [ ] 4.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: Verificar que el cambio aplica en un proyecto de prueba, con los cinco casos del Test Plan
+- [x] 4.2 M01, la corre Claude en el verify y el Agente la deja `[ ]`: Verificar que el cambio aplica en un proyecto de prueba, con los cinco casos del Test Plan
 
 ## Corrección del verify 1
 
